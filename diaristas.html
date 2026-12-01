@@ -1309,6 +1309,67 @@ function parsePlanejamentoEscalaRows(rows){
   if(!out.length) return null;
   return {headers:['Nome','CPF','Email','Celular','Data','Horário de entrada'], rawRows:out, smart:true, empresaMeta};
 }
+// Leitor do modelo "ESCALA DE TRABALHO / CONFIRMAÇÃO DE EQUIPE" (escala_diaria_xxxxx.xlsx).
+// Layout: título, depois metadados (CLIENTE / DATA / LOCAL / HORÁRIO / SOBREAVISO) e a tabela
+// ITEM | NOME COMPLETO | CPF | E-MAIL | DATA DE NASCIMENTO, terminando em "TOTAL DE CONFIRMADOS".
+// A data e o horário de trabalho vêm do cabeçalho; a DATA DE NASCIMENTO é ignorada.
+function parseEscalaConfirmacaoRows(rows){
+  if(!rows || !rows.length) return null;
+  const n = v => normalizeName(String(v||'')).toLowerCase().replace(/[:\s]+$/,'').trim();
+  let headerIdx=-1;
+  for(let i=0;i<Math.min(rows.length,25);i++){
+    const norm=(rows[i]||[]).map(n);
+    const temNome=norm.some(x=>x==='nome completo' || x==='nome');
+    const temCpf=norm.some(x=>x==='cpf');
+    if(temNome && temCpf){ headerIdx=i; break; }
+  }
+  if(headerIdx<0) return null;
+  const hdr=(rows[headerIdx]||[]).map(n);
+  const idxNome=hdr.findIndex(x=>x==='nome completo' || x==='nome');
+  const idxCpf=hdr.findIndex(x=>x==='cpf');
+  const idxEmail=hdr.findIndex(x=>x==='e-mail' || x==='email');
+  const idxCel=hdr.findIndex(x=>x==='celular' || x==='telefone');
+
+  // Metadados acima da tabela: "DATA:" e "HORÁRIO:" com o valor na próxima célula preenchida.
+  let dataRaw='', horarioRaw='';
+  for(let i=0;i<headerIdx;i++){
+    const r=rows[i]||[];
+    for(let j=0;j<r.length;j++){
+      const k=n(r[j]);
+      const proximo=()=>{ for(let x=j+1;x<r.length;x++){ const v=String(r[x]||'').trim(); if(v) return v; } return ''; };
+      // aceita também "DATA: 01/12/2026" na mesma célula
+      const inline=String(r[j]||'').match(/^\s*(data|hor[aá]rio)\s*:\s*(.+)$/i);
+      if(inline){ if(/^data/i.test(inline[1])) dataRaw=dataRaw||inline[2].trim(); else horarioRaw=horarioRaw||inline[2].trim(); continue; }
+      if(k==='data' && !dataRaw) dataRaw=proximo();
+      if(k==='horario' && !horarioRaw) horarioRaw=proximo();
+    }
+  }
+  // Só usa este leitor se o cabeçalho realmente trouxer a data (senão deixa os outros leitores tentarem).
+  if(!dataRaw) return null;
+  const dh=splitDataHoraEscala(dataRaw);
+  const data=dh.data || dataRaw;
+  const hm=String(horarioRaw).match(/(\d{1,2})[:h](\d{2})/i);
+  const horario=hm?`${hm[1].padStart(2,'0')}:${hm[2]}`:(dh.hora||'');
+
+  const out=[];
+  for(let i=headerIdx+1;i<rows.length;i++){
+    const r=rows[i]||[];
+    const nome=String(r[idxNome]||'').trim();
+    const cpf=String(r[idxCpf]||'').trim();
+    if(r.some(c=>/total de confirmados/i.test(String(c||'')))) break;
+    if(!nome && !cpf) continue;
+    out.push([
+      nome,
+      cpf,
+      idxEmail>=0?String(r[idxEmail]||'').trim():'',
+      idxCel>=0?String(r[idxCel]||'').trim():'',
+      data,
+      horario
+    ]);
+  }
+  if(!out.length) return null;
+  return {headers:['Nome','CPF','Email','Celular','Data','Horário de entrada'], rawRows:out, smart:true, empresaMeta:'HD', modelo:'confirmacao'};
+}
 function splitDataHoraEscala(v){
   const s=String(v||'').trim();
   let data='', hora='';
@@ -1388,13 +1449,16 @@ function renderImportar(c){
           const ws = wb.Sheets[wb.SheetNames[0]];
           const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:false, defval:''});
           const cleaned = rows.filter(r=>r.some(cell=>String(cell).trim()!==''));
-          const smart = parsePlanejamentoEscalaRows(cleaned);
+          const smart = parsePlanejamentoEscalaRows(cleaned) || parseEscalaConfirmacaoRows(cleaned);
           const split = smart || splitHeaderAndData(cleaned);
           wiz.headers = split.headers; wiz.rawRows = split.rawRows;
           wiz.smartPlanejamento = !!split.smart;
+          // Escala de confirmação (escala_diaria_xxxxx) é sempre da empresa HD.
+          wiz.empresaForcada = split.modelo==='confirmacao' ? 'HD' : '';
           if(split.smart && split.empresaMeta) wiz.empresaGeral = split.empresaMeta;
           if(split.headerless) toast('A primeira linha do arquivo parece ser um dado (ex: CPF), não um título — foi incluída como registro.','info');
-          if(split.smart) toast('Relatório reconhecido: a DATA AO LADO DO NOME será usada como data de trabalho, junto com o horário. A convocação ser feita no dia anterior não muda essa data. Empresa/data/horário ausentes ficam para preenchimento manual.','ok');
+          if(split.modelo==='confirmacao') toast(`Escala de confirmação reconhecida: ${split.rawRows.length} diarista(s), data ${split.rawRows[0][4]} às ${split.rawRows[0][5]||'—'} (lidas do cabeçalho). Empresa: HD. Data de nascimento ignorada.`,'ok');
+          else if(split.smart) toast('Relatório reconhecido: a DATA AO LADO DO NOME será usada como data de trabalho, junto com o horário. A convocação ser feita no dia anterior não muda essa data. Empresa/data/horário ausentes ficam para preenchimento manual.','ok');
           else toast('Arquivo carregado: '+file.name,'ok');
           finishStep1();
         }catch(err){ toast('Erro ao ler o arquivo: '+err.message,'err'); }
@@ -1499,7 +1563,7 @@ function renderImportar(c){
         nome: match?match.nome:nome,
         cpf: match?match.cpf:cpf,
         turno, horario,
-        empresa: 'TSI',
+        empresa: wiz.empresaForcada || 'TSI',
         groot: match?(match.groot_id||''):groot,
         cargo: match?(match.cargo||'Diarista'):(cargoArquivo||'Diarista'),
         data,
@@ -1537,7 +1601,7 @@ function renderImportar(c){
       <div class="panel mt8" style="box-shadow:none;border:1px solid var(--line);background:var(--wash);padding:12px 16px;margin-bottom:14px;">
         <div class="flex gap8" style="flex-wrap:wrap;align-items:flex-end;">
           <div class="field mb0"><label>Aplicar Turno a todas as linhas</label><select id="bulkTurno"><option value="">—</option><option>T1</option><option>T2</option><option>T3</option></select></div>
-          <div class="field mb0"><label>Aplicar Empresa a todas as linhas</label><select id="bulkEmpresa">${opcoesEmpresa('TSI')}</select></div>
+          <div class="field mb0"><label>Aplicar Empresa a todas as linhas</label><select id="bulkEmpresa">${opcoesEmpresa(wiz.empresaForcada||'TSI')}</select></div>
           <div class="field mb0"><label>Aplicar Horário a todas as linhas</label><input id="bulkHorario" style="width:90px;" placeholder="08:00"></div>
           <div class="field mb0"><label>Aplicar Data a todas as linhas</label><input type="date" id="bulkData" style="width:150px;"></div>
           <button class="btn secondary sm" id="bulkApply">Aplicar a todas</button>
@@ -1601,7 +1665,7 @@ function renderImportar(c){
         if(!diaristaId && novosNaSessao[chave]) diaristaId = novosNaSessao[chave];
         if(!diaristaId){
           const now = new Date().toISOString();
-          const inserted = await sbInsert('diaristas', {nome:r.nome, cpf:r.cpf, empresa:'TSI', groot_id:r.groot, cargo:r.cargo, status:'Ativo', nome_normalizado:normalizeName(r.nome), created_at:now, updated_at:now});
+          const inserted = await sbInsert('diaristas', {nome:r.nome, cpf:r.cpf, empresa:r.empresa||'TSI', groot_id:r.groot, cargo:r.cargo, status:'Ativo', nome_normalizado:normalizeName(r.nome), created_at:now, updated_at:now});
           if(!inserted){
             // pode já existir com esse CPF (conflito de unicidade) — tenta localizar antes de desistir da linha
             let existente = findDiaristaByCPF(r.cpf);
@@ -1620,7 +1684,7 @@ function renderImportar(c){
         // salvo permanentemente (não recalculado depois, caso o cadastro mude no futuro).
         const diaristaCad = DIARISTAS.find(x=>x.id===diaristaId);
         const ldap = (diaristaCad && diaristaCad.ext) || '';
-        const histRow = await sbInsert('historico_diarias', {diarista_id:diaristaId, data:r.data, dia_semana:diaSemana(r.data), turno:r.turno, horario_entrada:r.horario, cpf:r.cpf, nome:r.nome, groot_id:r.groot, empresa:'TSI', cargo:r.cargo, ldap, created_at:new Date().toISOString()});
+        const histRow = await sbInsert('historico_diarias', {diarista_id:diaristaId, data:r.data, dia_semana:diaSemana(r.data), turno:r.turno, horario_entrada:r.horario, cpf:r.cpf, nome:r.nome, groot_id:r.groot, empresa:r.empresa||'TSI', cargo:r.cargo, ldap, created_at:new Date().toISOString()});
         if(!histRow){ falhas.push(`${r.nome||r.cpf} (${fmtDateBR(r.data)}, ${r.turno}) — falha ao gravar o lançamento`); continue; }
         HISTORICO.push(histRow);
         salvos++;
