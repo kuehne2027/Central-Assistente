@@ -210,6 +210,9 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <h2 style="margin-top:36px">Acesso</h2>
   <p class="muted">O app pede senha ao abrir e lembra neste aparelho. Use o botão para bloquear de novo.</p>
   <button id="bLock">Bloquear o app neste aparelho</button>
+  <h2 style="margin-top:36px">Zerar</h2>
+  <p class="muted">Apaga os lançamentos do caixa e/ou zera as quantidades do estoque. Pede a senha antes.</p>
+  <button class="red" id="bZerar">Zerar dados…</button>
 </section>
 </main>
 
@@ -363,7 +366,7 @@ function rCfg(){const c=cfg(),f=$('#fCfg');for(const k of Object.keys(DEF)){cons
 
 /* diálogos */
 const dlg=$('#dlg'),dF=$('#dForm');
-function open(html,onOk){dF.innerHTML=html;dF.onsubmit=e=>{e.preventDefault();if(e.submitter&&e.submitter.value==='x'){dlg.close();return}const r=onOk(new FormData(dF));if(r!==false)dlg.close()};dlg.showModal();const f=dF.querySelector('input,select');if(f)f.focus()}
+function open(html,onOk){dF.oninput=dF.onchange=null;dF.innerHTML=html;dF.onsubmit=e=>{e.preventDefault();if(e.submitter&&e.submitter.value==='x'){dlg.close();return}const r=onOk(new FormData(dF));if(r!==false)dlg.close()};dlg.showModal();const f=dF.querySelector('input,select');if(f)f.focus()}
 const acts=(ok='Salvar',extra='')=>`<div class="dlgacts">${extra}<button value="x" formnovalidate>Cancelar</button><button class="pri" type="submit">${ok}</button></div>`;
 const opts=(arr,sel)=>arr.map(o=>`<option ${o===sel?'selected':''}>${esc(o)}</option>`).join('');
 const insOpts=sel=>Object.values(S.insumos).sort((a,b)=>a.nome.localeCompare(b.nome)).map(i=>`<option value="${esc(i.id)}" ${i.id===sel?'selected':''}>${esc(i.nome)} (${esc(i.un)})</option>`).join('');
@@ -491,6 +494,19 @@ const H='e15fcb3d1d460ddb596275e355580d73b099acc6450a34d99cb73807fcb6c9bb';
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:''}}
 $('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();if(await sha(v)===H){try{localStorage.setItem('b3330ok','e15fcb3d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
 $('#bLock').onclick=()=>{try{localStorage.removeItem('b3330ok')}catch(e){}document.documentElement.classList.remove('ok');$('#lockP').focus()};
+function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar. Isso não pode ser desfeito. Cardápio, pratos, preços e a lista de insumos continuam.</p>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="cx" checked style="width:22px;min-height:22px"> Caixa: apagar todos os lançamentos (${Object.keys(S.lancamentos).length})</label>
+  <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="es" style="width:22px;min-height:22px"> Estoque: zerar as quantidades (o último preço pago fica guardado)</label>
+  <label>Senha<input type="password" name="pw" autocomplete="current-password" required></label><p class="tag" id="zErr" style="margin:0"></p>
+  ${acts('Zerar agora')}`,()=>false);
+  dF.onsubmit=async e=>{e.preventDefault();if(e.submitter&&e.submitter.value==='x'){dlg.close();return}
+    const fd=new FormData(dF);if(await sha(String(fd.get('pw')).trim().toLowerCase())!==H){$('#zErr').textContent='Senha incorreta.';return}
+    const cx=fd.get('cx'),es=fd.get('es');if(!cx&&!es){$('#zErr').textContent='Marque o que deseja zerar.';return}
+    dlg.close();toast('Zerando…');
+    if(cx)for(const id of Object.keys(S.lancamentos))await rm('lancamentos',id);
+    if(es)for(const i of Object.values(S.insumos))if(num(i.qtd)!==0)await put('insumos',{...i,qtd:0});
+    toast((cx?'Caixa zerado. ':'')+(es?'Estoque zerado.':''))}}
+$('#bZerar').onclick=dZerar;
 /* eventos */
 $('#bLanc').onclick=dLanc;$('#bCompra').onclick=()=>dCompra();$('#bVenda').onclick=dVenda;$('#bDia').onclick=dVendasDia;$('#bNovoIns').onclick=()=>dIns();$('#bNovoPrato').onclick=()=>dPrato();
 $('#busca').oninput=rCaixa;$('#buscaIns').oninput=rEstoque;
