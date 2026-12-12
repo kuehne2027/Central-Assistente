@@ -172,7 +172,8 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 </style>
 <section id="cardapio" hidden>
   <div class="cmtop"><div><div class="lbl">Bistrô 3330</div><h2>Cardápio<span>.</span></h2></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="cmF" style="margin:0"><button data-f="todos" aria-pressed="true">Completo</button><button data-f="hoje">Só o de hoje</button></div><button class="pri" id="bCmCopy">Copiar para WhatsApp</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="cmF" style="margin:0"><button data-f="todos" aria-pressed="true">Completo</button><button data-f="dia">Cardápio do dia</button></div><button class="red" id="bMontar">Montar cardápio do dia</button><button class="pri" id="bCmCopy">Copiar para WhatsApp</button></div></div>
+  <p id="cmInfo" class="hint" hidden></p>
   <p class="muted" style="font-size:14px;margin:0 0 6px">Os preços vêm do “preço praticado” de cada prato (aba Pratos e preços). Pratos de exemplo não aparecem aqui.</p>
   <div id="cm"></div>
 </section>
@@ -228,6 +229,7 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:700}
 .ingr span{font-size:13px;color:var(--grey)}
 .hint{font-size:14px;background:var(--soft);padding:10px 12px}
 .vd{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 4.5em 44px;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}.vd input{text-align:center;padding:0 4px}.st{padding:0;font-size:22px}
+.md{display:grid;grid-template-columns:28px 48px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}.md input{width:22px;min-height:22px}.md svg,.md img{width:48px;height:48px;object-fit:cover;border-radius:50%;display:block}
 .lc{font-weight:800;font-stretch:112%;margin-top:14px;padding-bottom:4px;border-bottom:2px solid var(--gold)}.li{display:grid;grid-template-columns:minmax(0,1fr) 6.2em 6.8em;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.li input{padding:0 6px}
 .toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:20;max-width:calc(100vw - 24px)}
 .toast button{min-height:36px;border-color:var(--bg);color:var(--bg);background:none}
@@ -465,14 +467,16 @@ function dVendasDia(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeC
     $('#vdPrev').textContent=n?`${n} pratos · total ${brl(t)} · custo dos insumos ${brl(c)} · CMV ${t?pct(c/t*100):'—'}`:'Nenhum prato ainda'};
   dF.oninput=up;dF.querySelectorAll('.st').forEach(b=>b.onclick=()=>{const i=dF.elements['q_'+b.dataset.p];i.value=Math.max(0,num(i.value)+num(b.dataset.st));up()});up()}
 
-let cmF='todos';
+let cmF='todos',cmUser=false;const DIAG=['Pratos','Especiais','Sobremesas'];const cdia=()=>S.config.dia||null;
 const ehSexta=()=>new Date().getDay()===5;
-const cmItens=()=>Object.values(S.pratos).filter(p=>!p.exemplo&&(cmF==='todos'||p.dia!=='sexta'||ehSexta())).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
-function rCardapio(){const P=cmItens();
+const cmItens=()=>Object.values(S.pratos).filter(p=>!p.exemplo&&(cmF==='todos'||!DIAG.includes(grupo(p))||(cdia()&&(cdia().ids||[]).includes(p.id)))).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
+function rCardapio(){const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'todos'}$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===cmF));
+  const inf=$('#cmInfo');if(cmF==='dia'){inf.hidden=false;inf.textContent=!d?'O cardápio do dia ainda não foi montado. Toque em “Montar cardápio do dia”.':d.data===hoje()?`Cardápio de hoje (${dBR(d.data)}): ${(d.ids||[]).length} pratos e sobremesas. Saladas e bebidas aparecem sempre.`:`Atenção: este cardápio foi montado em ${dBR(d.data)}. Toque em “Montar cardápio do dia” para atualizar.`}else inf.hidden=true;
+  const P=cmItens();
   $('#cm').innerHTML=P.length?GRUPOS.map(g=>{const L=P.filter(p=>grupo(p)===g);if(!L.length)return '';
     return `<h2 class="gh">${gn(g)}</h2><div class="mg">${L.map(p=>`<div class="mi"><div class="ph">${pic(p)}${p.dia==='sexta'?'<span class="sexta">Sexta-feira</span>':''}</div><h3>${esc(p.nome)}</h3>${p.desc?`<p class="ds">${esc(p.desc)}</p>`:''}${num(p.preco)?`<b class="num">${brl(p.preco)}</b>`:'<span class="sem">Preço a definir</span>'}</div>`).join('')}</div>`}).join(''):'<p class="empty">Nenhum prato no cardápio.</p>'}
-$('#cmF').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmF=b.dataset.f;$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rCardapio()};
-$('#bCmCopy').onclick=()=>{const P=cmItens();let t='*Cardápio — Bistrô 3330*\n';for(const g of GRUPOS){const L=P.filter(p=>grupo(p)===g);if(!L.length)continue;t+='\n*'+gn(g)+'*\n'+L.map(p=>'• '+p.nome+(p.dia==='sexta'?' (sexta)':'')+(num(p.preco)?' — '+brl(p.preco):'')).join('\n')+'\n'}copy(t,'Cardápio copiado')};
+$('#cmF').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmF=b.dataset.f;cmUser=true;$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rCardapio()};
+$('#bCmCopy').onclick=()=>{const P=cmItens();let t=cmF==='dia'?'*Cardápio do dia — '+dBR(hoje())+' — Bistrô 3330*\n':'*Cardápio — Bistrô 3330*\n';for(const g of GRUPOS){const L=P.filter(p=>grupo(p)===g);if(!L.length)continue;t+='\n*'+gn(g)+'*\n'+L.map(p=>'• '+p.nome+(p.dia==='sexta'?' (sexta)':'')+(num(p.preco)?' — '+brl(p.preco):'')).join('\n')+'\n'}copy(t,'Cardápio copiado')};
 function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre os insumos primeiro');return}
   open(`<h2>Compras da lista</h2><p class="hint">Preencha só o que comprou: quantidade e valor total pago. O resto pode ficar em branco. Entra tudo no estoque, atualiza o custo médio e sai do caixa como uma compra só.</p>
   <div class="g2"><label>Data<input type="date" name="data" value="${hoje()}" required></label><label>Pagamento<select name="pgto">${opts(['Pix','Dinheiro','Boleto','Débito','Crédito','Transferência'])}</select></label></div>
@@ -507,6 +511,17 @@ function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar.
     if(es)for(const i of Object.values(S.insumos))if(num(i.qtd)!==0)await put('insumos',{...i,qtd:0});
     toast((cx?'Caixa zerado. ':'')+(es?'Estoque zerado.':''))}}
 $('#bZerar').onclick=dZerar;
+function dMontar(){const d=cdia(),sel=new Set(d?d.ids||[]:[]);const P=Object.values(S.pratos).filter(p=>!p.exemplo&&DIAG.includes(grupo(p))).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
+  open(`<h2>Cardápio do dia</h2><p class="hint">Marque os pratos e sobremesas que saem hoje (${dBR(hoje())}). Saladas e bebidas aparecem sempre.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="mTodos">Marcar todos</button><button type="button" id="mNenhum">Desmarcar todos</button>${ehSexta()?'<button type="button" id="mSexta">Só os de sexta + marcados</button>':''}</div>
+  ${DIAG.map(g=>{const L=P.filter(p=>grupo(p)===g);if(!L.length)return '';return `<div class="lc">${gn(g)}</div>`+L.map(p=>`<label class="md"><input type="checkbox" name="d" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}>${pic(p)||'<span></span>'}<span>${esc(p.nome)}${p.dia==='sexta'?' <span class="tag">sexta</span>':''}<small class="muted num" style="display:block">${num(p.preco)?brl(p.preco):'sem preço'}</small></span></label>`).join('')}).join('')}
+  <p class="hint" id="mCount"></p>${acts('Salvar cardápio do dia')}`,fd=>{const ids=fd.getAll('d');put('config',{id:'dia',data:hoje(),ids});cmF='dia';cmUser=true;location.hash='cardapio';toast('Cardápio do dia salvo: '+ids.length+' itens')});
+  const cnt=()=>{$('#mCount').textContent=dF.querySelectorAll('input[name=d]:checked').length+' selecionados'};
+  const setAll=v=>{dF.querySelectorAll('input[name=d]').forEach(c=>c.checked=v);cnt()};
+  $('#mTodos').onclick=()=>setAll(true);$('#mNenhum').onclick=()=>setAll(false);
+  if($('#mSexta'))$('#mSexta').onclick=()=>{dF.querySelectorAll('input[name=d]').forEach(c=>{if(S.pratos[c.value].dia==='sexta')c.checked=true});cnt()};
+  dF.onchange=cnt;cnt()}
+$('#bMontar').onclick=dMontar;
 /* eventos */
 $('#bLanc').onclick=dLanc;$('#bCompra').onclick=()=>dCompra();$('#bVenda').onclick=dVenda;$('#bDia').onclick=dVendasDia;$('#bNovoIns').onclick=()=>dIns();$('#bNovoPrato').onclick=()=>dPrato();
 $('#busca').oninput=rCaixa;$('#buscaIns').oninput=rEstoque;
