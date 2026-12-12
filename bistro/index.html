@@ -172,7 +172,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 </style>
 <section id="cardapio" hidden>
   <div class="cmtop"><div><div class="lbl">Bistrô 3330</div><h2>Cardápio<span>.</span></h2></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="cmF" style="margin:0"><button data-f="todos" aria-pressed="true">Completo</button><button data-f="dia">Cardápio do dia</button></div><button class="red" id="bMontar">Montar cardápio do dia</button><button class="pri" id="bCmCopy">Copiar para WhatsApp</button></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="cmF" style="margin:0"><button data-f="todos" aria-pressed="true">Completo</button><button data-f="dia">Cardápio do dia</button></div><button class="red" id="bMontar">Montar cardápio do dia</button></div></div>
   <p id="cmInfo" class="hint" hidden></p>
   <p class="muted" style="font-size:14px;margin:0 0 6px">Os preços vêm do “preço praticado” de cada prato (aba Pratos e preços). Pratos de exemplo não aparecem aqui.</p>
   <div id="cm"></div>
@@ -476,7 +476,6 @@ function rCardapio(){const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'to
   $('#cm').innerHTML=P.length?GRUPOS.map(g=>{const L=P.filter(p=>grupo(p)===g);if(!L.length)return '';
     return `<h2 class="gh">${gn(g)}</h2><div class="mg">${L.map(p=>`<div class="mi"><div class="ph">${pic(p)}${p.dia==='sexta'?'<span class="sexta">Sexta-feira</span>':''}</div><h3>${esc(p.nome)}</h3>${p.desc?`<p class="ds">${esc(p.desc)}</p>`:''}${num(p.preco)?`<b class="num">${brl(p.preco)}</b>`:'<span class="sem">Preço a definir</span>'}</div>`).join('')}</div>`}).join(''):'<p class="empty">Nenhum prato no cardápio.</p>'}
 $('#cmF').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmF=b.dataset.f;cmUser=true;$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rCardapio()};
-$('#bCmCopy').onclick=()=>{const P=cmItens();let t=cmF==='dia'?'*Cardápio do dia — '+dBR(hoje())+' — Bistrô 3330*\n':'*Cardápio — Bistrô 3330*\n';for(const g of GRUPOS){const L=P.filter(p=>grupo(p)===g);if(!L.length)continue;t+='\n*'+gn(g)+'*\n'+L.map(p=>'• '+p.nome+(p.dia==='sexta'?' (sexta)':'')+(num(p.preco)?' — '+brl(p.preco):'')).join('\n')+'\n'}copy(t,'Cardápio copiado')};
 function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre os insumos primeiro');return}
   open(`<h2>Compras da lista</h2><p class="hint">Preencha só o que comprou: quantidade e valor total pago. O resto pode ficar em branco. Entra tudo no estoque, atualiza o custo médio e sai do caixa como uma compra só.</p>
   <div class="g2"><label>Data<input type="date" name="data" value="${hoje()}" required></label><label>Pagamento<select name="pgto">${opts(['Pix','Dinheiro','Boleto','Débito','Crédito','Transferência'])}</select></label></div>
