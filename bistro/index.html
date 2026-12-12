@@ -212,7 +212,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <p class="muted">O app pede senha ao abrir e lembra neste aparelho. Use o botão para bloquear de novo.</p>
   <button id="bLock">Bloquear o app neste aparelho</button>
   <h2 style="margin-top:36px">Zerar</h2>
-  <p class="muted">Apaga os lançamentos do caixa e/ou zera as quantidades do estoque. Pede a senha antes.</p>
+  <p class="muted">Apaga os lançamentos do caixa e/ou zera as quantidades do estoque. Pede a senha de zerar antes.</p>
   <button class="red" id="bZerar">Zerar dados…</button>
 </section>
 </main>
@@ -493,17 +493,17 @@ function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre
   dF.oninput=e=>{if(e.target.id==='lBusca'){const q=e.target.value.trim().toLowerCase();dF.querySelectorAll('.li').forEach(r=>r.hidden=q&&!r.dataset.n.includes(q));return}up()}}
 $('#bLista').onclick=dLista;
 $('#bCopLista').onclick=()=>{const I=Object.values(S.insumos);let t='*Lista de compras — Bistrô 3330*\n';for(const c of CATS){const G=I.filter(i=>icat(i)===c).sort((a,b)=>a.nome.localeCompare(b.nome));if(!G.length)continue;t+='\n*'+c+'*\n'+G.map(i=>'☐ '+i.nome+' ('+i.un+')'+(num(i.qtd)<num(i.min)?' — REPOR':'')).join('\n')+'\n'}copy(t,'Lista copiada')};
-const H='e15fcb3d1d460ddb596275e355580d73b099acc6450a34d99cb73807fcb6c9bb';
-async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:''}}
+const H2='e0a8fe2a8c74791d70917ccc82f1f02058b6fc57a479d2e59467ba1792d64278';const H='e15fcb3d1d460ddb596275e355580d73b099acc6450a34d99cb73807fcb6c9bb';
+async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:t==='080224'?H2:''}}
 $('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();if(await sha(v)===H){try{localStorage.setItem('b3330ok','e15fcb3d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
 $('#bLock').onclick=()=>{try{localStorage.removeItem('b3330ok')}catch(e){}document.documentElement.classList.remove('ok');$('#lockP').focus()};
 function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar. Isso não pode ser desfeito. Cardápio, pratos, preços e a lista de insumos continuam.</p>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="cx" checked style="width:22px;min-height:22px"> Caixa: apagar todos os lançamentos (${Object.keys(S.lancamentos).length})</label>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="es" style="width:22px;min-height:22px"> Estoque: zerar as quantidades (o último preço pago fica guardado)</label>
-  <label>Senha<input type="password" name="pw" autocomplete="current-password" required></label><p class="tag" id="zErr" style="margin:0"></p>
+  <label>Senha para zerar<input type="password" name="pw" inputmode="numeric" autocomplete="current-password" required></label><p class="tag" id="zErr" style="margin:0"></p>
   ${acts('Zerar agora')}`,()=>false);
   dF.onsubmit=async e=>{e.preventDefault();if(e.submitter&&e.submitter.value==='x'){dlg.close();return}
-    const fd=new FormData(dF);if(await sha(String(fd.get('pw')).trim().toLowerCase())!==H){$('#zErr').textContent='Senha incorreta.';return}
+    const fd=new FormData(dF);if(await sha(String(fd.get('pw')).trim())!==H2){$('#zErr').textContent='Senha incorreta.';return}
     const cx=fd.get('cx'),es=fd.get('es');if(!cx&&!es){$('#zErr').textContent='Marque o que deseja zerar.';return}
     dlg.close();toast('Zerando…');
     if(cx)for(const id of Object.keys(S.lancamentos))await rm('lancamentos',id);
