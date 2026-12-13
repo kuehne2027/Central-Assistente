@@ -214,6 +214,11 @@ table.table-compact th,table.table-compact td{padding:9px 10px}
 .pill.empresa.kn{background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
 .pill.empresa.tsi{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
 .pill.empresa.hd{background:color-mix(in srgb,#00A3E0 14%,transparent);color:#00A3E0}
+.kn-emp-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.kn-emp-chip{cursor:pointer;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600}
+.kn-emp-chip b{margin-left:4px;color:var(--accent)}
+.kn-emp-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.kn-emp-chip.on b{color:#fff}
 .chip{display:inline-flex;align-items:center;background:var(--wash);border:1px solid var(--line);padding:4px 11px;border-radius:999px;font-size:12px;margin:2px;color:var(--ink)}
 .badge-count{background:var(--amber);color:#1a1000;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px}
 
@@ -864,8 +869,10 @@ function renderControleArea(c){
 
 
 /* ===================== AGGREGATIONS ===================== */
+// ordem em que os lançamentos subiram (mesma ordem dos nomes no arquivo importado)
+const ordemSubida=(a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||''));
 function registrosDoDia(dataISO){
-  return HISTORICO.filter(h=>h.data===dataISO);
+  return HISTORICO.filter(h=>h.data===dataISO).sort(ordemSubida);
 }
 function agregarDia(dataISO){
   const regs = registrosDoDia(dataISO);
@@ -925,7 +932,13 @@ function renderDashboard(c){
   const kd=[['👥','Diaristas hoje',agg.total,'#4cc3ff'],['🚚','MELI',meli,'#ffb547'],['◇','KN',kn,'#3ddc97'],['◉','T1',agg.T1,'#8f9bff'],['◉','T2',agg.T2,'#c58bff'],['◉','T3',agg.T3,'#ff6b6e']];
   cards.innerHTML=kd.map((x,i)=>`<div class="card" style="--kc:${KC[i]}"><div class="khead"><div class="kicon">${x[0]}</div><span style="color:#5de5ff">•••</span></div><div class="label">${x[1]}</div><div class="value">${x[2]}</div><svg class="mini-line" viewBox="0 0 160 36" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${x[3]}" stop-opacity=".34"/><stop offset="1" stop-color="${x[3]}" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 31 L18 26 L34 28 L52 19 L69 22 L88 13 L105 16 L124 8 L142 11 L160 3 L160 36 L0 36Z"/><path class="line" d="M0 31 L18 26 L34 28 L52 19 L69 22 L88 13 L105 16 L124 8 L142 11 L160 3"/></svg></div>`).join(''); c.appendChild(cards);
   const colunas=[{key:'nome',label:'Nome',get:r=>r.nome},{key:'cpf',label:'CPF',get:r=>formatCPF(r.cpf)},{key:'groot',label:'GROOT ID',get:r=>r.groot_id||'-'},{key:'empresa',label:'Empresa',get:r=>r.empresa},{key:'cargo',label:'Cargo',get:r=>r.cargo},{key:'turno',label:'Turno',get:r=>r.turno},{key:'horario_previsto',label:'Horário previsto',get:r=>r.horario_entrada},{key:'entrada_ponto',label:'Entrada (ponto)',get:r=>fmtBatida(r.qr_entrada_batida_em,r.data)},{key:'saida_ponto',label:'Saída (ponto)',get:r=>fmtBatida(r.qr_saida_batida_em,r.data)}];
-  const list=document.createElement('div'); list.className='panel kn-table-panel'; list.innerHTML=`<div class="kn-table-head"><h2>Diaristas do dia — ${fmtDateBR(dataAtual)} (${diaSemana(dataAtual)})</h2><span class="small muted">${regs.length} registros</span></div><div class="table-wrap"><table class="table-compact"><thead><tr>${colunas.map(x=>`<th>${x.label}<span class="colcopy" data-col="${x.key}" title="Copiar coluna"> ▣</span></th>`).join('')}<th>Status</th></tr></thead><tbody>${regs.length?regs.map(r=>{let st=r.qr_entrada_batida_em?'<span class="status-present">● Presente</span>':'<span class="status-pending">● Pendente</span>';return `<tr>${colunas.map(x=>x.key==='empresa'?`<td><span class="pill empresa ${String(x.get(r)||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'')}">${esc(x.get(r))}</span></td>`:`<td>${esc(x.get(r))}</td>`).join('')}<td>${st}</td></tr>`}).join(''):`<tr><td colspan="10" class="muted">Nenhum registro para esta data.</td></tr>`}</tbody></table></div>`; c.appendChild(list);
+  // filtro por empresa (HD, TSI, ...) com a quantidade de cada uma
+  const empCont={}; regs.forEach(r=>{const e=String(r.empresa||'(sem empresa)').trim().toUpperCase()||'(sem empresa)'; empCont[e]=(empCont[e]||0)+1;});
+  let empSel=renderDashboard._emp||''; if(empSel && !empCont[empSel]) empSel='';
+  const regsV=empSel?regs.filter(r=>(String(r.empresa||'(sem empresa)').trim().toUpperCase()||'(sem empresa)')===empSel):regs;
+  const empChips=`<div class="kn-emp-filter"><span class="small muted">Empresa:</span><button type="button" class="kn-emp-chip${!empSel?' on':''}" data-emp="">Todas <b>${regs.length}</b></button>${Object.keys(empCont).sort().map(e=>`<button type="button" class="kn-emp-chip${empSel===e?' on':''}" data-emp="${esc(e)}">${esc(e)} <b>${empCont[e]}</b></button>`).join('')}</div>`;
+  const list=document.createElement('div'); list.className='panel kn-table-panel'; list.innerHTML=`<div class="kn-table-head"><h2>Diaristas do dia — ${fmtDateBR(dataAtual)} (${diaSemana(dataAtual)})</h2><span class="small muted">${empSel?`${regsV.length} de ${regs.length} registros · só ${esc(empSel)}`:`${regs.length} registros`}</span></div>${empChips}<div class="table-wrap"><table class="table-compact"><thead><tr>${colunas.map(x=>`<th>${x.label}<span class="colcopy" data-col="${x.key}" title="Copiar coluna"> ▣</span></th>`).join('')}<th>Status</th></tr></thead><tbody>${regsV.length?regsV.map(r=>{let st=r.qr_entrada_batida_em?'<span class="status-present">● Presente</span>':'<span class="status-pending">● Pendente</span>';return `<tr>${colunas.map(x=>x.key==='empresa'?`<td><span class="pill empresa ${String(x.get(r)||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'')}">${esc(x.get(r))}</span></td>`:`<td>${esc(x.get(r))}</td>`).join('')}<td>${st}</td></tr>`}).join(''):`<tr><td colspan="10" class="muted">Nenhum registro para esta data.</td></tr>`}</tbody></table></div>`; c.appendChild(list);
+  list.querySelectorAll('[data-emp]').forEach(b=>b.onclick=()=>{renderDashboard._emp=b.dataset.emp;navigate();});
   /* A busca fica junto ao cabeçalho da lista, como na referência solicitada. */
   const qs=document.getElementById('quickSearch');
   const qPanel=qs&&qs.closest('.panel');
@@ -963,7 +976,7 @@ function renderDashboard(c){
 
   document.getElementById('dashDate').addEventListener('change',e=>{renderDashboard._data=e.target.value;navigate();});
   document.getElementById('quickSearch').addEventListener('input',e=>{const q=e.target.value.trim(),res=document.getElementById('quickResult');if(!q){res.innerHTML='';return;}let match=onlyDigits(q).length>=6?findDiaristaByCPF(q):null;if(!match)match=DIARISTAS.find(d=>normalizeName(d.nome).includes(normalizeName(q)));res.innerHTML=match?`<div class="alert ok mt16"><b>${esc(match.nome)}</b> · ${formatCPF(match.cpf)} · ${esc(match.empresa||'-')} · ${esc(match.cargo||'-')}</div>`:`<div class="alert warn mt16">Nenhum diarista encontrado para "${esc(q)}".</div>`;});
-  list.querySelectorAll('.colcopy').forEach(el=>el.addEventListener('click',async()=>{const col=colunas.find(cc=>cc.key===el.dataset.col);if(!regs.length)return toast('Não há dados para copiar nesta data.','warn');try{await navigator.clipboard.writeText(regs.map(r=>col.get(r)||'').join('\n'));toast('Coluna copiada.','ok')}catch(e){toast('Não foi possível copiar automaticamente.','err')}}));
+  list.querySelectorAll('.colcopy').forEach(el=>el.addEventListener('click',async()=>{const col=colunas.find(cc=>cc.key===el.dataset.col);if(!regsV.length)return toast('Não há dados para copiar nesta data.','warn');try{await navigator.clipboard.writeText(regsV.map(r=>col.get(r)||'').join('\n'));toast('Coluna copiada.','ok')}catch(e){toast('Não foi possível copiar automaticamente.','err')}}));
 }
 
 function renderBanco(c){
@@ -1563,7 +1576,7 @@ function renderImportar(c){
         nome: match?match.nome:nome,
         cpf: match?match.cpf:cpf,
         turno, horario,
-        empresa: wiz.empresaForcada || 'TSI',
+        empresa: wiz.empresaForcada || (match&&match.empresa) || 'TSI',
         groot: match?(match.groot_id||''):groot,
         cargo: match?(match.cargo||'Diarista'):(cargoArquivo||'Diarista'),
         data,
@@ -2154,7 +2167,7 @@ function renderExportModelo(el){
 function lancamentosNoPeriodo(iniISO, fimISO){
   return HISTORICO.filter(h=>h.data>=iniISO && h.data<=fimISO)
     .slice()
-    .sort((a,b)=> a.data===b.data ? (a.nome||'').localeCompare(b.nome||'') : a.data.localeCompare(b.data))
+    .sort((a,b)=> a.data===b.data ? ordemSubida(a,b) : a.data.localeCompare(b.data))
     .map(h=>({
       data: h.data,
       empresa: h.empresa || '',
@@ -2445,7 +2458,7 @@ function renderRegistros(c){
 
   const colunas = r=>[fmtDateBR(r.data), diaSemana(r.data), ehFimDeSemana(r.data)?'Plantão':'Dia útil', plantaoDe(r.data), r.nome, formatCPF(r.cpf), r.groot_id||'', r.empresa, r.cargo, r.turno, r.horario_entrada||'', fmtBatida(r.qr_entrada_batida_em,r.data), fmtBatida(r.qr_saida_batida_em,r.data), {completo:'Completo',semsaida:'Sem saída',sembatida:'Sem batida'}[situacaoDe(r)]];
   const header = ['Data','Dia','Tipo','Responsável do dia','Nome','CPF','GROOT ID','Empresa','Cargo','Turno','Horário previsto','Entrada (ponto)','Saída (ponto)','Situação'];
-  const ordenar = l=>[...l].sort((a,b)=>String(a.turno).localeCompare(String(b.turno)) || normalizeName(a.nome).localeCompare(normalizeName(b.nome)));
+  const ordenar = l=>[...l].sort(ordemSubida);
 
   const situacaoHtml = x=>({completo:'<span class="status-present">● Completo</span>',semsaida:'<span class="status-pending">● Sem saída</span>',sembatida:'<span class="status-pending">● Sem batida</span>'}[situacaoDe(x)]);
   const horaDe = iso=>{ if(!iso) return ''; const d=new Date(iso); return isNaN(d)?'':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
