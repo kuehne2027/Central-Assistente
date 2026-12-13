@@ -214,6 +214,7 @@ table.table-compact th,table.table-compact td{padding:9px 10px}
 .pill.empresa.kn{background:color-mix(in srgb,var(--green) 12%,transparent);color:var(--green)}
 .pill.empresa.tsi{background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
 .pill.empresa.hd{background:color-mix(in srgb,#00A3E0 14%,transparent);color:#00A3E0}
+.icon-btn.girando{animation:knGira .8s linear infinite}@keyframes knGira{to{transform:rotate(360deg)}}
 .kn-emp-filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
 .kn-emp-chip{cursor:pointer;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent);color:inherit;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600}
 .kn-emp-chip b{margin-left:4px;color:var(--accent)}
@@ -467,6 +468,7 @@ body.consulta .hist-cpf{display:none}
     <div class="brand" id="knBrand" title="Central KN · Controle de Diaristas"><span class="dot"></span><span class="nm">KN<span> · Diaristas</span></span></div>
     <span class="live wait" id="knLive">● conectando…</span>
     <div id="nav" role="tablist"></div>
+    <button type="button" id="refreshBtn" class="icon-btn" title="Atualizar os dados sem sair da página" aria-label="Atualizar dados">⟳</button>
     <button type="button" id="themeToggle" class="icon-btn" title="Versão clara" aria-label="Alternar tema claro/escuro">☀</button>
     <button type="button" id="cfgBtn" class="icon-btn" title="Configurações" aria-label="Configurações">⚙</button>
     <button type="button" id="acessoBtn" class="acesso-btn" title="Administração ativa — clique para sair ou trocar a senha">🔓 Admin</button>
@@ -2867,6 +2869,11 @@ async function boot(){
   navigate();
 }
 boot();
+
+// Botão ⟳: busca tudo de novo no banco sem recarregar a página (mantém a tela, a data e os filtros abertos)
+(()=>{const b=document.getElementById('refreshBtn');if(!b)return;b.onclick=async()=>{if(b.disabled)return;b.disabled=true;b.classList.add('girando');
+  try{await boot();toast('Dados atualizados.','ok');}catch(e){toast('Não consegui atualizar agora. Tente de novo.','err');}
+  finally{b.disabled=false;b.classList.remove('girando');}};})();
 
 // Atualização automática (a cada 15s) do Dashboard e do Controle Diário/Faltas: busca de novo
 // o histórico e as ABS lançadas — assim, quando alguém confirma entrada/saída pelo QR Diaristas
