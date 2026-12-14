@@ -529,10 +529,10 @@ function dQR(){const d=cdia(),link=qrLink();let svg='';try{const q=qrcode(0,'M')
   const local=!(window.claude&&window.claude.use);
   open(`<h2>QR Code do cardápio</h2><p class="hint">${d?`Cardápio do dia ${dBR(d.data)}: ${(d.ids||[]).length} pratos e sobremesas, mais saladas e bebidas.${d.data!==hoje()?' <b>Atenção: montado em outro dia.</b>':''}`:'Cardápio do dia ainda não montado — este QR abre o cardápio completo.'} O cliente aponta a câmera e vê só o cardápio, sem senha.</p>
   <div id="qrBox" style="background:#fff;padding:16px;display:grid;place-items:center"><div style="width:min(300px,100%)">${svg}</div><div style="color:#1d4d38;font-weight:800;font-stretch:112%;font-size:20px;margin-top:6px">Bistrô 3330 · Cardápio${d?' do dia '+dBR(d.data):''}</div></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="qCopy">Copiar link</button><a href="${esc(link)}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border:2px solid var(--green);color:inherit;font-weight:700;text-decoration:none">Abrir página do cliente</a>${local?'<button type="button" id="qPng">Baixar imagem</button>':''}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="qCopy">Copiar link do cardápio</button><button type="button" id="qPed">Copiar link de pedidos online</button><a href="${esc(link)}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border:2px solid var(--green);color:inherit;font-weight:700;text-decoration:none">Abrir página do cliente</a>${local?'<button type="button" id="qPng">Baixar imagem</button>':''}</div>
   <p class="muted" style="font-size:13px;margin:0">Dica: tire um print desta tela ou imprima e coloque nas mesas. Toda vez que montar o cardápio do dia, um QR novo é gerado.</p>
   <div class="dlgacts"><button value="x" formnovalidate>Fechar</button></div>`,()=>true);
-  $('#qCopy').onclick=()=>copy(link,'Link copiado');
+  $('#qCopy').onclick=()=>copy(link,'Link copiado');$('#qPed').onclick=()=>copy(link.replace('cardapio.html','pedido.html'),'Link de pedidos copiado');
   if($('#qPng'))$('#qPng').onclick=()=>{try{const q=qrcode(0,'M');q.addData(link);q.make();const a=document.createElement('a');a.href=q.createDataURL(10,4);a.download='qr-cardapio-bistro3330.gif';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Não consegui baixar')}}}
 $('#bQR').onclick=dQR;
 /* eventos */
