@@ -51,7 +51,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--gold)}
   <div class="wrap">
     <div class="top"><h1>Bistrô 3330 <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
     <nav id="nav">
-      <a href="#caixa">Caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
+      <a href="#caixa">Caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
     </nav>
   </div>
 </header>
@@ -177,6 +177,22 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <p id="cmInfo" class="hint" hidden></p>
   <p class="muted" style="font-size:14px;margin:0 0 6px">Os preços vêm do “preço praticado” de cada prato (aba Pratos e preços). Pratos de exemplo não aparecem aqui.</p>
   <div id="cm"></div>
+</section>
+
+<style>
+.pp{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-weight:600}
+.pp input{text-align:center}
+.rcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.rc{border:2px solid var(--green);padding:14px 16px}
+.rc h3{font-size:20px;margin-bottom:8px}
+.rc ul{margin:0 0 8px;padding-left:18px}.rc ol{margin:0;padding-left:20px;color:var(--ink)}.rc li{margin:3px 0}
+</style>
+<section id="producao" hidden>
+  <h2>Produção do dia</h2>
+  <p class="hint" id="prodHead"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Porções para todos<input id="prodN" type="number" min="0" step="1" value="15" inputmode="numeric" style="width:7em"></label><button id="prodAll">Aplicar a todos</button><button class="pri" id="prodCopy">Copiar para a cozinha</button></div>
+  <div id="prodPor" style="max-width:560px"></div>
+  <div id="prodBox" style="margin-top:18px"></div>
 </section>
 
 <section id="pratos" hidden>
@@ -330,7 +346,7 @@ function inPer(d){const h=hoje();if(per==='tudo')return true;if(per==='hoje')ret
   const x=new Date();x.setDate(x.getDate()-6);const lim=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return d>=lim&&d<=h}
 
 /* render */
-function render(){rCaixa();rEstoque();rPratos();rCfg();rCardapio();
+function render(){rCaixa();rEstoque();rPratos();rCfg();rCardapio();rProducao();
   const ex=[...Object.values(S.insumos),...Object.values(S.pratos),...Object.values(S.lancamentos)].some(o=>o.exemplo);$('#exBanner').hidden=!ex}
 
 function bars(map,cls){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="empty">Nada no período.</p>';const mx=e[0][1]||1;
@@ -535,6 +551,77 @@ function dQR(){const d=cdia(),link=qrLink();let svg='';try{const q=qrcode(0,'M')
   $('#qCopy').onclick=()=>copy(link,'Link copiado');$('#qPed').onclick=()=>copy(link.replace('cardapio.html','pedido.html'),'Link de pedidos copiado');
   if($('#qPng'))$('#qPng').onclick=()=>{try{const q=qrcode(0,'M');q.addData(link);q.make();const a=document.createElement('a');a.href=q.createDataURL(10,4);a.download='qr-cardapio-bistro3330.gif';document.body.appendChild(a);a.click();a.remove()}catch(e){toast('Não consegui baixar')}}}
 $('#bQR').onclick=dQR;
+/* produção do dia */
+const BASE_REC=[
+ {n:'Arroz branco',ids:['ex-arroz'],agua:['ex-arroz',2],s:['Lave o arroz e deixe escorrer.','Refogue o alho no óleo até dourar levemente, junte o arroz e mexa por 2 minutos.','Acrescente a água fervente e o sal, tampe e cozinhe em fogo baixo por cerca de 18 minutos, até secar.','Desligue e deixe abafado por 5 minutos antes de servir.']},
+ {n:'Feijão carioca',ids:['i-feijao-carioca'],agua:['i-feijao-carioca',3],s:['Escolha e lave o feijão; deixe de molho de 4 a 8 horas (ou na véspera).','Cozinhe na pressão com a água por 25–30 minutos após pegar pressão.','Refogue alho e cebola no óleo, junte 2 conchas do feijão, amasse e volte para a panela.','Acerte o sal e deixe apurar 10 minutos até engrossar o caldo.']},
+ {n:'Farofa',ids:['i-farinha-de-mandioca'],s:['Refogue um pouco de cebola no óleo ou manteiga até dourar.','Junte a farinha de mandioca aos poucos, mexendo sempre, até ficar torradinha.','Acerte o sal.']},
+ {n:'Batata frita',ids:['ex-batata'],s:['Descasque e corte a batata em palitos; lave e seque bem.','Pré-frite em óleo a 160 °C por 5 minutos e reserve.','Na hora de servir, frite a 180 °C até dourar e salgue.']},
+ {n:'Salada (alface e tomate)',ids:['ex-alface','ex-tomate'],s:['Lave bem as folhas e o tomate; deixe as folhas de molho em água com hipoclorito conforme o rótulo e enxágue.','Rasgue a alface e corte o tomate em rodelas.','Mantenha refrigerado e tempere só na hora de servir.']},
+ {n:'Couve refogada',ids:['i-couve-maco'],s:['Lave as folhas, tire o talo e corte em tiras bem finas.','Refogue alho no óleo, junte a couve e mexa por 1–2 minutos só para murchar.','Acerte o sal e sirva logo.']}
+];
+const TEMP_IDS=['ex-oleo','i-alho','i-sal','i-cebola'];
+const REC={
+'c-bife-acebolado':{p:['ex-alcatra','i-cebola'],s:['Corte a alcatra em bifes de cerca de 1 cm e tempere com sal e alho.','Grelhe em chapa bem quente, 2–3 minutos de cada lado.','Na mesma chapa, refogue a cebola em rodelas até dourar e cubra os bifes.']},
+'b-frango':{p:['ex-frango'],s:['Abra os filés de peito em bifes finos e tempere com sal, alho e ervas.','Deixe marinar por pelo menos 20 minutos.','Grelhe em chapa untada, 4 minutos de cada lado, até dourar e ficar sem rosado no meio.']},
+'c-bisteca':{p:['i-bisteca-suina'],s:['Tempere as bistecas com sal, alho e limão; deixe 30 minutos.','Grelhe ou frite em pouco óleo, 5 minutos de cada lado, até dourar e cozinhar por dentro.']},
+'c-peixe-empanado':{p:['i-file-de-peixe','i-limao','i-farinha-de-trigo','i-ovos','i-farinha-de-rosca'],s:['Tempere os filés com sal e limão.','Passe na farinha de trigo, depois no ovo batido e por fim na farinha de rosca.','Frite em óleo a 170 °C até dourar, 3–4 minutos de cada lado. Escorra em papel.']},
+'c-carne-de-panela':{p:['i-musculo-carne-de-panela','ex-batata','i-cenoura','i-extrato-de-tomate'],s:['Corte o músculo em cubos grandes e tempere com sal e alho.','Sele na panela de pressão com óleo até dourar bem.','Junte cebola, extrato de tomate e água até cobrir; cozinhe 40 minutos na pressão.','Acrescente batata e cenoura em pedaços e cozinhe mais 8 minutos.']},
+'b-parmegiana':{p:['ex-frango','i-farinha-de-trigo','i-ovos','i-farinha-de-rosca','i-molho-de-tomate','i-queijo-mucarela'],s:['Abra os filés de frango, tempere e empane (trigo, ovo, farinha de rosca).','Frite até dourar e escorra.','Cubra com molho de tomate e fatias de muçarela.','Leve ao forno a 200 °C até o queijo derreter e gratinar (cerca de 10 minutos).']},
+'c-strogonoff-frango':{p:['ex-frango','i-cogumelo-champignon','i-molho-de-tomate','i-creme-de-leite','i-batata-palha'],s:['Corte o frango em cubos, tempere e doure na panela com óleo e cebola.','Junte o molho de tomate e o cogumelo e cozinhe 10 minutos.','Desligue o fogo e misture o creme de leite.','Sirva com arroz e batata palha por cima.']},
+'c-linguica-acebolada':{p:['i-linguica-toscana','i-cebola'],s:['Corte a linguiça em rodelas ou gomos.','Frite na própria gordura até dourar.','Junte a cebola em rodelas e refogue até murchar.']},
+'c-almondegas':{p:['i-carne-moida','i-ovos','i-farinha-de-rosca','i-molho-de-tomate'],s:['Misture a carne moída com ovo, farinha de rosca, sal, alho e cebola picada.','Modele bolinhas de cerca de 40 g e doure no óleo.','Cubra com o molho de tomate e cozinhe 15 minutos em fogo baixo.']},
+'c-figado-acebolado':{p:['i-figado-bovino','i-cebola','i-cheiro-verde-maco'],s:['Corte o fígado em bifes finos ou tiras e tempere com sal, alho e limão.','Grelhe rápido em chapa bem quente, 1–2 minutos de cada lado, para não endurecer.','Refogue a cebola por cima e finalize com cheiro-verde.']},
+'b-feijoada':{p:['ex-feijao','i-carne-seca','i-costelinha-suina','i-paio','i-linguica-calabresa','i-bacon','i-laranja'],s:['Na véspera, deixe a carne seca de molho, trocando a água 3 vezes.','Cozinhe o feijão preto com a carne seca e a costelinha na pressão por 30 minutos.','Doure bacon, linguiça e paio, junte alho e cebola e misture ao feijão.','Cozinhe mais 20 minutos sem pressão até o caldo engrossar. Sirva com couve, farofa e laranja.']},
+'b-omelete':{p:['i-ovos','i-presunto','i-queijo-mucarela'],s:['Bata os ovos com sal (3 por omelete).','Despeje em frigideira untada e quente.','Quando firmar, recheie com presunto, queijo e tomate, dobre ao meio e sirva.']},
+'c-frango-ensopado':{p:['i-coxa-e-sobrecoxa','ex-batata','i-cenoura','i-extrato-de-tomate'],s:['Tempere coxa e sobrecoxa com sal, alho e limão.','Doure na panela com óleo.','Junte cebola, extrato de tomate e água; cozinhe 25 minutos.','Acrescente batata e cenoura e cozinhe até ficarem macias.']},
+'c-carne-moida':{p:['i-carne-moida','ex-batata','i-cenoura','i-ervilha','i-ovos'],s:['Refogue a carne moída com alho e cebola até soltar e dourar.','Junte batata e cenoura em cubinhos e um pouco de água; cozinhe até ficarem macias.','Acrescente a ervilha no final. Sirva com 1 ovo frito por prato.']},
+'c-escondidinho':{p:['i-carne-seca','ex-batata','i-leite','i-manteiga','i-queijo-mucarela'],s:['Dessalgue a carne seca de véspera, cozinhe na pressão por 30 minutos e desfie.','Refogue a carne com alho e cebola.','Cozinhe a batata, amasse e faça o purê com leite e manteiga.','Monte: carne no fundo, purê por cima e muçarela; gratine no forno a 200 °C por 15 minutos.']},
+'c-macarrao-carne-moida':{p:['i-macarrao-espaguete','i-carne-moida','i-molho-de-tomate','i-queijo-parmesao-ralado','i-cheiro-verde-maco'],s:['Refogue a carne moída com alho e cebola; junte o molho e cozinhe 15 minutos (bolonhesa).','Cozinhe o macarrão em água fervente com sal até ficar al dente.','Misture ao molho e finalize com parmesão e cheiro-verde.']},
+'b-dobradinha':{p:['i-bucho-dobradinha','i-feijao-branco','i-linguica-calabresa','i-bacon','i-cenoura','ex-batata','i-limao'],s:['Lave bem o bucho com limão, cozinhe na pressão por 40 minutos e corte em tiras.','Cozinhe o feijão branco na pressão por 20 minutos.','Doure bacon e calabresa, junte alho, cebola, o bucho, o feijão e os legumes.','Cozinhe 20 minutos até apurar o caldo.']},
+'c-lasanha':{p:['i-massa-de-lasanha','i-molho-de-tomate','i-presunto','i-queijo-mucarela'],s:['Num refratário, faça camadas: molho, massa, presunto, muçarela; repita.','Termine com molho e bastante queijo.','Asse coberto com papel-alumínio a 200 °C por 25 minutos e mais 10 minutos descoberto para gratinar.']},
+'c-isca-contrafile':{p:['i-contrafile','i-cebola','i-pimentao'],s:['Corte o contrafilé em tiras e tempere com sal e alho.','Salteie em frigideira bem quente, em pouca quantidade por vez, para dourar.','Junte cebola e pimentão em tiras e salteie mais 2 minutos.']},
+'c-frango-milanesa':{p:['ex-frango','i-limao','i-farinha-de-trigo','i-ovos','i-farinha-de-rosca'],s:['Abra os filés, tempere com sal, alho e limão.','Empane: farinha de trigo, ovo batido e farinha de rosca.','Frite em óleo a 170 °C até dourar e escorra. Sirva com limão.']},
+'c-peixe-ensopado-camarao':{p:['i-file-de-peixe','i-camarao','i-leite-de-coco','ex-tomate','i-pimentao','i-cheiro-verde-maco'],s:['Tempere o peixe e o camarão com sal, alho e limão.','Refogue cebola, tomate e pimentão; junte o peixe e cozinhe 8 minutos em fogo baixo.','Acrescente o camarão e o leite de coco e cozinhe mais 4 minutos. Finalize com cheiro-verde.','Com parte do caldo e farinha de mandioca, faça o pirão.']},
+'c-picanha':{p:['i-picanha','i-vinagre','i-pimentao'],s:['Corte a picanha em bifes de 2 dedos, mantendo a capa de gordura.','Tempere só com sal grosso na hora de grelhar.','Grelhe em chapa ou grelha bem quente, 3–4 minutos de cada lado (ao ponto).','Vinagrete: tomate, cebola e pimentão picados com vinagre, óleo e sal.']},
+'c-picanha-suina':{p:['i-picanha-suina'],s:['Corte em bifes e tempere com sal, alho e limão; deixe 30 minutos.','Grelhe 5–6 minutos de cada lado até cozinhar por completo.']},
+'b-carre':{p:['i-carre-suino','i-banana-da-terra','i-barriga-suina-torresmo'],s:['Tempere o carré com sal, alho e limão e grelhe até dourar e cozinhar por dentro.','Torresmo: corte a barriga em cubos, cozinhe 20 minutos em água e frite até pururucar.','Banana-da-terra: corte na diagonal e frite ou grelhe até dourar.']},
+'b-cavalo':{p:['ex-alcatra','i-ovos'],s:['Tempere os bifes com sal e alho e grelhe em chapa bem quente.','Frite 2 ovos por prato com a gema mole e coloque sobre o bife.']},
+'b-churrasquinho':{p:['i-contrafile','ex-frango','i-linguica-toscana','i-pimentao','i-vinagre'],s:['Corte contrafilé, frango e linguiça em cubos; tempere com sal e alho.','Monte os espetos intercalando carnes, cebola e pimentão.','Grelhe virando sempre, 10–12 minutos. Sirva com vinagrete.']},
+'b-frangoassado':{p:['i-coxa-e-sobrecoxa','i-maionese','i-cenoura'],s:['Tempere coxa e sobrecoxa com sal, alho, limão e páprica; deixe marinar 1 hora.','Asse a 200 °C por 45–50 minutos, virando na metade, até dourar.','Salada de maionese: batata e cenoura cozidas em cubos misturadas com maionese.']},
+'b-contrafile':{p:['i-contrafile'],s:['Corte o contrafilé em bifes de 2 cm e tempere com sal grosso.','Grelhe em chapa bem quente, 3–4 minutos de cada lado.','Deixe descansar 2 minutos antes de servir.']},
+'c-pudim':{p:['i-leite-condensado','i-leite','i-ovos','i-acucar'],s:['Calda: derreta o açúcar até virar caramelo e espalhe na forma.','Bata no liquidificador o leite condensado, o leite e os ovos.','Despeje na forma e asse em banho-maria a 180 °C por cerca de 1 hora.','Gele por 4 horas antes de desenformar.']},
+'c-mousse-maracuja':{p:['i-leite-condensado','i-creme-de-leite','i-maracuja'],s:['Bata no liquidificador o leite condensado, o creme de leite e o suco do maracujá (sem água).','Distribua nas taças e leve à geladeira por 3 horas.','Cubra com a polpa com sementes.']},
+'c-pave':{p:['i-biscoito-maisena','i-leite-condensado','i-creme-de-leite','i-leite','i-ovos','i-chocolate-em-po'],s:['Creme: leve ao fogo leite condensado, leite e gemas até engrossar; desligue e junte o creme de leite.','Monte camadas de biscoito umedecido no leite e creme.','Cubra com chocolate e gele por 4 horas.']}
+};
+function fmtQt(q,un){q=Number(q)||0;if(un==='kg')return q<1?Math.ceil(q*1000)+' g':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' kg';if(un==='L')return q<1?Math.ceil(q*1000)+' ml':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' L';if(un==='un')return (Math.ceil(q*10)/10).toLocaleString('pt-BR')+' un';return fmtQ(q)+' '+un}
+const prodCfg=()=>S.config.prod||{};
+let prodT;
+function prodPor(){const d=cdia();const ids=d?(d.ids||[]):[];const pc=prodCfg();const base=pc.data===(d&&d.data)?(pc.por||{}):{};return ids.filter(id=>S.pratos[id]).map(id=>[id,base[id]??(pc.padrao??15)])}
+function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
+  if(!d||!(d.ids||[]).length){$('#prodHead').textContent='Monte o cardápio do dia primeiro (aba Cardápio).';box.innerHTML='';$('#prodPor').innerHTML='';return}
+  $('#prodHead').textContent=`Cardápio de ${dBR(d.data)}${d.data!==hoje()?' (montado em outro dia)':''} · informe quantas porções vai preparar de cada prato.`;
+  const L=prodPor();
+  if(!$('#prodPor').dataset.k||$('#prodPor').dataset.k!==d.data+L.map(x=>x[0]).join()){$('#prodPor').dataset.k=d.data+L.map(x=>x[0]).join();
+    $('#prodPor').innerHTML=L.map(([id,n])=>`<label class="pp"><span>${esc(S.pratos[id].nome)}</span><input type="number" min="0" step="1" inputmode="numeric" data-id="${esc(id)}" value="${n}"></label>`).join('')}
+  const tot={},prot={};let porc=0;
+  for(const [id,n] of L){const p=S.pratos[id];if(!p||!n)continue;porc+=n;const f=n/(num(p.rend)||1);const R=REC[id]||{p:[]};prot[id]={};
+    for(const g of p.ingr||[]){const q=num(g.qtd)*f;tot[g.insumo]=(tot[g.insumo]||0)+q;if(R.p.includes(g.insumo))prot[id][g.insumo]=(prot[id][g.insumo]||0)+q}}
+  const baseQ={};for(const [i,q] of Object.entries(tot)){let pq=0;for(const id in prot)pq+=prot[id][i]||0;if(q-pq>1e-9)baseQ[i]=q-pq}
+  const nm=i=>S.insumos[i]?S.insumos[i].nome:i,un=i=>S.insumos[i]?S.insumos[i].un:'';
+  const sep=Object.entries(tot).sort((a,b)=>nm(a[0]).localeCompare(nm(b[0]))).map(([i,q])=>{const t=S.insumos[i]?num(S.insumos[i].qtd):0,falta=Math.max(0,q-t);return `<tr${falta>0?' class="low"':''}><td>${esc(nm(i))}</td><td class="n num">${fmtQt(q,un(i))}</td><td class="n num">${fmtQt(t,un(i))}</td><td class="n num">${falta>0?'<b style="color:var(--red)">'+fmtQt(falta,un(i))+'</b>':'ok'}</td></tr>`}).join('');
+  const baseHtml=BASE_REC.filter(r=>r.ids.some(i=>baseQ[i]>0)).map(r=>`<article class="rc"><h3>${r.n}</h3><ul>${r.ids.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}${r.agua&&baseQ[r.agua[0]]?`<li><b>${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')}</b> de água</li>`:''}</ul><ol>${r.s.map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('');
+  const temp=TEMP_IDS.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('');
+  const protHtml=L.filter(([id,n])=>n>0).map(([id,n])=>{const R=REC[id];const P=prot[id]||{};return `<article class="rc"><h3>${esc(S.pratos[id].nome)} <span class="muted" style="font-size:15px">· ${n} porções</span></h3>${Object.keys(P).length?`<ul>${Object.entries(P).map(([i,q])=>`<li><b>${fmtQt(q,un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}</ul>`:'<p class="muted">Sem ficha técnica.</p>'}${R?`<ol>${R.s.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</article>`}).join('');
+  box.innerHTML=`<div class="kpis"><div><span class="lbl">Porções (pratos + sobremesas)</span><b class="num">${porc}</b></div><div><span class="lbl">Pratos</span><b class="num">${L.filter(x=>x[1]>0).length}</b></div><div class="alert"><span class="lbl">Itens faltando no estoque</span><b class="num">${Object.entries(tot).filter(([i,q])=>q>(S.insumos[i]?num(S.insumos[i].qtd):0)).length}</b></div></div>
+  <h2>Base do dia (acompanhamentos)</h2><p class="muted" style="margin-top:-6px">Somando todos os pratos. Quantidades de ingredientes crus.</p><div class="rcs">${baseHtml}${temp?`<article class="rc"><h3>Temperos e óleo</h3><ul>${temp}</ul><p class="muted" style="font-size:14px">Para arroz, feijão, farofa, frituras e refogados.</p></article>`:''}</div>
+  <h2 style="margin-top:28px">Proteínas e pratos do dia</h2><div class="rcs">${protHtml}</div>
+  <h2 style="margin-top:28px">Lista de separação</h2><p class="muted" style="margin-top:-6px">Tudo o que o dia precisa, comparado com o estoque.</p>
+  <table class="stack"><thead><tr><th>Insumo</th><th class="n">Precisa</th><th class="n">Em estoque</th><th class="n">Falta</th></tr></thead><tbody>${sep}</tbody></table>`}
+$('#prodPor').addEventListener('input',e=>{const el=e.target.closest('input[data-id]');if(!el)return;clearTimeout(prodT);prodT=setTimeout(()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};por[el.dataset.id]=Math.max(0,Math.round(num(el.value)));put('config',{id:'prod',data:d.data,padrao:pc.padrao??15,por})},500)});
+$('#prodAll').onclick=()=>{const v=Math.max(0,Math.round(num($('#prodN').value)));const d=cdia();if(!d)return;const por={};for(const id of d.ids||[])por[id]=v;$('#prodPor').dataset.k='';put('config',{id:'prod',data:d.data,padrao:v,por})};
+$('#prodCopy').onclick=()=>copy($('#prodBox').innerText,'Produção copiada');
+
 /* eventos */
 $('#bLanc').onclick=dLanc;$('#bCompra').onclick=()=>dCompra();$('#bVenda').onclick=dVenda;$('#bDia').onclick=dVendasDia;$('#bNovoIns').onclick=()=>dIns();$('#bNovoPrato').onclick=()=>dPrato();
 $('#busca').oninput=rCaixa;$('#buscaIns').oninput=rEstoque;
@@ -551,8 +638,8 @@ $('#bCsv').onclick=()=>copy(['Data\tTipo\tCategoria\tDescrição\tValor\tPagamen
 $('#bCsvEst').onclick=()=>copy(['Insumo\tUnidade\tQuantidade\tCusto médio\tValor',...Object.values(S.insumos).map(i=>[i.nome,i.un,num(i.qtd),num(i.custo).toFixed(4),(Math.max(0,num(i.qtd))*num(i.custo)).toFixed(2)].join('\t').replace(/\./g,','))].join('\n'),'Estoque copiado');
 
 /* abas */
-function route(){const h=(location.hash||'#caixa').slice(1);const ok=['caixa','estoque','cardapio','pratos','ajustes'].includes(h)?h:'caixa';
-  for(const s of ['caixa','estoque','cardapio','pratos','ajustes'])$('#'+s).hidden=s!==ok;
+function route(){const h=(location.hash||'#caixa').slice(1);const ok=['caixa','estoque','cardapio','producao','pratos','ajustes'].includes(h)?h:'caixa';
+  for(const s of ['caixa','estoque','cardapio','producao','pratos','ajustes'])$('#'+s).hidden=s!==ok;
   $('#nav').querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();render();
 
