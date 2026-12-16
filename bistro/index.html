@@ -190,7 +190,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 <section id="producao" hidden>
   <h2>Produção do dia</h2>
   <p class="hint" id="prodHead"></p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Porções para todos<input id="prodN" type="number" min="0" step="1" value="15" inputmode="numeric" style="width:7em"></label><button id="prodAll">Aplicar a todos</button><button class="pri" id="prodCopy">Copiar para a cozinha</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Porções para todos<input id="prodN" type="number" min="0" step="1" value="15" inputmode="numeric" style="width:7em"></label><button id="prodAll">Aplicar a todos</button><a id="prodWa" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none">Enviar no WhatsApp</a><button class="pri" id="prodCopy">Copiar texto</button></div>
   <div id="prodPor" style="max-width:560px"></div>
   <div id="prodBox" style="margin-top:18px"></div>
 </section>
@@ -594,9 +594,9 @@ const REC={
 'c-mousse-maracuja':{p:['i-leite-condensado','i-creme-de-leite','i-maracuja'],s:['Bata no liquidificador o leite condensado, o creme de leite e o suco do maracujá (sem água).','Distribua nas taças e leve à geladeira por 3 horas.','Cubra com a polpa com sementes.']},
 'c-pave':{p:['i-biscoito-maisena','i-leite-condensado','i-creme-de-leite','i-leite','i-ovos','i-chocolate-em-po'],s:['Creme: leve ao fogo leite condensado, leite e gemas até engrossar; desligue e junte o creme de leite.','Monte camadas de biscoito umedecido no leite e creme.','Cubra com chocolate e gele por 4 horas.']}
 };
-function fmtQt(q,un){q=Number(q)||0;if(un==='kg')return q<1?Math.ceil(q*1000)+' g':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' kg';if(un==='L')return q<1?Math.ceil(q*1000)+' ml':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' L';if(un==='un')return (Math.ceil(q*10)/10).toLocaleString('pt-BR')+' un';return fmtQ(q)+' '+un}
+function fmtQt(q,un){q=Number(q)||0;if(un==='kg')return q<1?Math.ceil(q*1000-1e-6)+' g':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' kg';if(un==='L')return q<1?Math.ceil(q*1000-1e-6)+' ml':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' L';if(un==='un')return (Math.ceil(q*10)/10).toLocaleString('pt-BR')+' un';return fmtQ(q)+' '+un}
 const prodCfg=()=>S.config.prod||{};
-let prodT;
+let prodT,prodTxt='';
 function prodPor(){const d=cdia();const ids=d?(d.ids||[]):[];const pc=prodCfg();const base=pc.data===(d&&d.data)?(pc.por||{}):{};return ids.filter(id=>S.pratos[id]).map(id=>[id,base[id]??(pc.padrao??15)])}
 function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   if(!d||!(d.ids||[]).length){$('#prodHead').textContent='Monte o cardápio do dia primeiro (aba Cardápio).';box.innerHTML='';$('#prodPor').innerHTML='';return}
@@ -613,6 +613,14 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   const baseHtml=BASE_REC.filter(r=>r.ids.some(i=>baseQ[i]>0)).map(r=>`<article class="rc"><h3>${r.n}</h3><ul>${r.ids.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}${r.agua&&baseQ[r.agua[0]]?`<li><b>${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')}</b> de água</li>`:''}</ul><ol>${r.s.map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('');
   const temp=TEMP_IDS.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('');
   const protHtml=L.filter(([id,n])=>n>0).map(([id,n])=>{const R=REC[id];const P=prot[id]||{};return `<article class="rc"><h3>${esc(S.pratos[id].nome)} <span class="muted" style="font-size:15px">· ${n} porções</span></h3>${Object.keys(P).length?`<ul>${Object.entries(P).map(([i,q])=>`<li><b>${fmtQt(q,un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}</ul>`:'<p class="muted">Sem ficha técnica.</p>'}${R?`<ol>${R.s.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</article>`}).join('');
+  const T=[`*Produção do dia ${dBR(d.data)} — Bistrô 3330*`,`Porções: ${porc}`,'','*🍚 BASE (acompanhamentos)*'];
+  for(const r of BASE_REC){const ids=r.ids.filter(i=>baseQ[i]>0);if(!ids.length)continue;T.push(`*${r.n}:* `+ids.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', ')+(r.agua&&baseQ[r.agua[0]]?` + ${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')} de água`:''))}
+  const tt=TEMP_IDS.filter(i=>baseQ[i]>0);if(tt.length)T.push('*Temperos:* '+tt.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', '));
+  T.push('','*🥩 PROTEÍNAS E PRATOS*');
+  for(const [id,n] of L){if(!n)continue;const P=prot[id]||{},R=REC[id];T.push('',`*${S.pratos[id].nome} — ${n} porções*`);for(const [i,q] of Object.entries(P))T.push('• '+fmtQt(q,un(i))+' de '+nm(i).toLowerCase());if(R)R.s.forEach((x,k)=>T.push((k+1)+'. '+x))}
+  const fl=Object.entries(tot).map(([i,q])=>[i,q-(S.insumos[i]?num(S.insumos[i].qtd):0)]).filter(x=>x[1]>0);
+  if(fl.length){T.push('','*⚠️ FALTA NO ESTOQUE*');fl.sort((a,b)=>nm(a[0]).localeCompare(nm(b[0]))).forEach(([i,q])=>T.push('• '+nm(i)+': '+fmtQt(q,un(i))))}
+  prodTxt=T.join('\n');$('#prodWa').href='https://wa.me/?text='+encodeURIComponent(prodTxt);
   box.innerHTML=`<div class="kpis"><div><span class="lbl">Porções (pratos + sobremesas)</span><b class="num">${porc}</b></div><div><span class="lbl">Pratos</span><b class="num">${L.filter(x=>x[1]>0).length}</b></div><div class="alert"><span class="lbl">Itens faltando no estoque</span><b class="num">${Object.entries(tot).filter(([i,q])=>q>(S.insumos[i]?num(S.insumos[i].qtd):0)).length}</b></div></div>
   <h2>Base do dia (acompanhamentos)</h2><p class="muted" style="margin-top:-6px">Somando todos os pratos. Quantidades de ingredientes crus.</p><div class="rcs">${baseHtml}${temp?`<article class="rc"><h3>Temperos e óleo</h3><ul>${temp}</ul><p class="muted" style="font-size:14px">Para arroz, feijão, farofa, frituras e refogados.</p></article>`:''}</div>
   <h2 style="margin-top:28px">Proteínas e pratos do dia</h2><div class="rcs">${protHtml}</div>
@@ -620,7 +628,7 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   <table class="stack"><thead><tr><th>Insumo</th><th class="n">Precisa</th><th class="n">Em estoque</th><th class="n">Falta</th></tr></thead><tbody>${sep}</tbody></table>`}
 $('#prodPor').addEventListener('input',e=>{const el=e.target.closest('input[data-id]');if(!el)return;clearTimeout(prodT);prodT=setTimeout(()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};por[el.dataset.id]=Math.max(0,Math.round(num(el.value)));put('config',{id:'prod',data:d.data,padrao:pc.padrao??15,por})},500)});
 $('#prodAll').onclick=()=>{const v=Math.max(0,Math.round(num($('#prodN').value)));const d=cdia();if(!d)return;const por={};for(const id of d.ids||[])por[id]=v;$('#prodPor').dataset.k='';put('config',{id:'prod',data:d.data,padrao:v,por})};
-$('#prodCopy').onclick=()=>copy($('#prodBox').innerText,'Produção copiada');
+$('#prodCopy').onclick=()=>copy(prodTxt,'Produção copiada');$('#prodWa').onclick=e=>{if(!prodTxt){e.preventDefault();toast('Monte o cardápio do dia primeiro')}};
 
 /* eventos */
 $('#bLanc').onclick=dLanc;$('#bCompra').onclick=()=>dCompra();$('#bVenda').onclick=dVenda;$('#bDia').onclick=dVendasDia;$('#bNovoIns').onclick=()=>dIns();$('#bNovoPrato').onclick=()=>dPrato();
