@@ -914,7 +914,7 @@ const FOTOS_LIMITE = 1024*1024*1024; // 1 GB do plano grátis
 const FOTOS_CACHE = {};             // data -> lista (não busca de novo a cada atualização da tela)
 let FOTOS_RESUMO = null;
 function fotoUrl(p){ return FOTOS_BUCKET_URL + p.split('/').map(encodeURIComponent).join('/'); }
-function fmtBytes(b){ b=+b||0; if(b<1024*1024) return Math.max(1,Math.round(b/1024))+' KB'; if(b<1024*1024*1024) return (b/1024/1024).toFixed(1).replace('.',',')+' MB'; return (b/1024/1024/1024).toFixed(2).replace('.',',')+' GB'; }
+function fmtBytes(b){ b=+b||0; if(!b) return '0 KB'; if(b<1024*1024) return Math.max(1,Math.round(b/1024))+' KB'; if(b<1024*1024*1024) return (b/1024/1024).toFixed(1).replace('.',',')+' MB'; return (b/1024/1024/1024).toFixed(2).replace('.',',')+' GB'; }
 async function fotosCarregar(dia, forcar){
   if(!forcar && FOTOS_CACHE[dia]) return FOTOS_CACHE[dia];
   const {data, error} = await sb.from('fotos_dia').select('id,data,caminho,miniatura,legenda,bytes,criado_em').eq('data', dia).order('criado_em', {ascending:true});
