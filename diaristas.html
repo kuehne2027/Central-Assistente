@@ -504,9 +504,14 @@ async function sbSelect(table){
     if(!r.error && Array.isArray(r.data)) return r.data;
     if(r.data && r.data.erro){ ADMIN_SENHA=null; try{sessionStorage.removeItem('kn-dia-s');}catch(e){} toast(r.data.erro,'err'); }
   }
-  const {data, error} = await sb.from(table).select(COLUNAS_PUBLICAS[table] || '*');
-  if(error){ console.error('Erro ao carregar '+table, error); toast('Erro ao carregar dados do banco ('+table+'): '+error.message,'err'); return []; }
-  return data || [];
+  // O Supabase devolve no máximo 1000 linhas por consulta: busca em partes até trazer tudo.
+  const out = [];
+  for(let off = 0; ; off += 1000){
+    const {data, error} = await sb.from(table).select(COLUNAS_PUBLICAS[table] || '*').order('id', {ascending:true}).range(off, off + 999);
+    if(error){ console.error('Erro ao carregar '+table, error); toast('Erro ao carregar dados do banco ('+table+'): '+error.message,'err'); return out; }
+    out.push(...(data || []));
+    if(!data || data.length < 1000) return out;
+  }
 }
 // Busca um diarista direto no banco pelo CPF (não depende da lista DIARISTAS carregada em memória,
 // que pode estar desatualizada se o cadastro foi feito depois que a página foi aberta).
