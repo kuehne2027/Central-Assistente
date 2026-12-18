@@ -51,7 +51,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--gold)}
   <div class="wrap">
     <div class="top"><h1>Bistrô 3330 <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
     <nav id="nav">
-      <a href="#caixa">Caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
+      <a href="#caixa">Caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#clientes">Clientes</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
     </nav>
   </div>
 </header>
@@ -195,6 +195,12 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <div id="prodBox" style="margin-top:18px"></div>
 </section>
 
+<section id="clientes" hidden>
+  <div class="kpis"><div><span class="lbl">Clientes</span><b class="num" id="kCli">0</b></div><div><span class="lbl">Aniversariantes do mês</span><b class="num" id="kAniv">0</b></div><div></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><button class="pri" id="bNovoCli">+ Novo cliente</button><input id="buscaCli" type="search" placeholder="Buscar por nome, telefone, bairro ou rua" style="flex:1 1 220px;width:auto"></div>
+  <table class="stack"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Bairro</th><th>Endereço</th><th class="n">Compras</th><th></th></tr></thead><tbody id="tCli"></tbody></table>
+</section>
+
 <section id="pratos" hidden>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:16px">
     <p style="margin:0;max-width:62ch">Preço sugerido = custo dos insumos por porção ÷ (1 − impostos − taxas − custos fixos − margem). O CMV é o custo dos insumos sobre o preço que você pratica; a linha marca a meta definida em Ajustes.</p>
@@ -319,7 +325,7 @@ const DEF={impostos:6,taxas:3,fixos:15,margem:15,cmvMeta:32};
 const CAT_OUT=['Compra de insumos','Aluguel','Salários','Energia, água e gás','Embalagens','Impostos','Manutenção','Marketing','Retirada do dono','Outros'];
 const CAT_IN=['Vendas no salão','Delivery','Aporte','Outros'];
 const UNS=['kg','g','L','ml','un'];const CATS=['Carnes','Hortifruti','Mercearia','Laticínios e ovos','Bebidas','Embalagens','Outros'];const icat=i=>CATS.includes(i.cat)?i.cat:'Outros';
-const S={insumos:{},pratos:{},lancamentos:{},config:{}};
+const S={insumos:{},pratos:{},lancamentos:{},config:{},clientes:{}};
 let db=null,per='mes',lastDel=null;
 const cfg=()=>({...DEF,...(S.config.geral||{})});
 
@@ -346,7 +352,7 @@ function inPer(d){const h=hoje();if(per==='tudo')return true;if(per==='hoje')ret
   const x=new Date();x.setDate(x.getDate()-6);const lim=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return d>=lim&&d<=h}
 
 /* render */
-function render(){rCaixa();rEstoque();rPratos();rCfg();rCardapio();rProducao();
+function render(){rCaixa();rEstoque();rPratos();rCfg();rCardapio();rProducao();rClientes();
   const ex=[...Object.values(S.insumos),...Object.values(S.pratos),...Object.values(S.lancamentos)].some(o=>o.exemplo);$('#exBanner').hidden=!ex}
 
 function bars(map,cls){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);if(!e.length)return '<p class="empty">Nada no período.</p>';const mx=e[0][1]||1;
@@ -460,15 +466,16 @@ function dVenda(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeCompa
   <div class="g2"><label>Quantidade<input name="q" type="number" step="1" min="1" value="1" inputmode="numeric" required></label><label>Preço unitário (R$)<input name="pu" id="vPu" type="number" step="0.01" min="0" inputmode="decimal" required></label></div>
   <div class="g2"><label>Canal<select name="cat">${opts(['Vendas no salão','Delivery'])}</select></label><label>Pagamento<select name="pgto">${opts(['Pix','Dinheiro','Débito','Crédito','Vale-refeição','App de delivery'])}</select></label></div>
   <label>Data<input type="date" name="data" value="${hoje()}" required></label>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><label>Cliente (opcional)<select name="cli" id="vCli"><option value="">— Sem cliente —</option>${Object.values(S.clientes).sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${esc(c.id)}">${esc(c.nome)}${c.bairro?' · '+esc(c.bairro):''}</option>`).join('')}</select></label><button type="button" id="vNovoCli">+ Novo</button></div>
   <p class="hint" id="vPrev">—</p>${acts('Registrar venda')}`,fd=>{
     const p=S.pratos[fd.get('p')],q=num(fd.get('q')),pu=num(fd.get('pu'));if(!p||q<=0)return false;const fator=q/(num(p.rend)||1);const falta=[];
     for(const g of p.ingr||[]){const i=S.insumos[g.insumo];if(!i)continue;const nq=num(i.qtd)-num(g.qtd)*fator;if(nq<0)falta.push(i.nome);put('insumos',{...i,qtd:nq})}
-    put('lancamentos',{id:uid(),tipo:'in',data:fd.get('data'),cat:fd.get('cat'),desc:fmtQ(q)+'× '+p.nome,valor:pu*q,pgto:fd.get('pgto'),prato:p.id,qtd:q});
+    put('lancamentos',{id:uid(),tipo:'in',data:fd.get('data'),cat:fd.get('cat'),desc:fmtQ(q)+'× '+p.nome+(fd.get('cli')?' — '+cliNome(fd.get('cli')):''),valor:pu*q,pgto:fd.get('pgto'),prato:p.id,qtd:q,cliente:fd.get('cli')||''});
     toast(falta.length?'Venda salva. Estoque negativo: '+falta.join(', '):'Venda registrada: '+brl(pu*q))});
   const setP=()=>{$('#vPu').value=precoVenda(S.pratos[$('#vP').value]).toFixed(2)};
   const up=()=>{const p=S.pratos[$('#vP').value],q=num(dF.elements.q.value),pu=num(dF.elements.pu.value);if(!p)return;const cu=custoPorcao(p)*q;
     $('#vPrev').textContent=`Total ${brl(pu*q)} · custo dos insumos ${brl(cu)} · CMV ${pu?pct(cu/(pu*q)*100):'—'}`};
-  $('#vP').onchange=()=>{setP();up()};dF.oninput=up;setP();up()}
+  $('#vP').onchange=()=>{setP();up()};dF.oninput=up;setP();up();$('#vNovoCli').onclick=()=>{dlg.close();dCliente(null,()=>{location.hash='clientes';toast('Cliente salvo — abra a venda de novo para escolhê-lo')})}}
 
 function dVendasDia(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeCompare(b.nome));if(!P.length){toast('Cadastre um prato primeiro');location.hash='pratos';return}
   open(`<h2>Vendas do dia</h2><p class="hint">Coloque quantos de cada prato saíram. Entra no caixa e dá baixa no estoque de uma vez.</p>
@@ -630,6 +637,34 @@ $('#prodPor').addEventListener('input',e=>{const el=e.target.closest('input[data
 $('#prodAll').onclick=()=>{const v=Math.max(0,Math.round(num($('#prodN').value)));const d=cdia();if(!d)return;const por={};for(const id of d.ids||[])por[id]=v;$('#prodPor').dataset.k='';put('config',{id:'prod',data:d.data,padrao:v,por})};
 $('#prodCopy').onclick=()=>copy(prodTxt,'Produção copiada');$('#prodWa').onclick=e=>{if(!prodTxt){e.preventDefault();toast('Monte o cardápio do dia primeiro')}};
 
+/* clientes */
+const BAIRROS_C=['Barra Olímpica','Curicica','Camorim','Gardênia Azul','Cidade de Deus','Barra da Tijuca','Taquara','Vargem Pequena','Anil','Pechincha','Tanque','Recreio dos Bandeirantes','Freguesia (Jacarepaguá)','Itanhangá','Praça Seca','Vargem Grande','Jardim Oceânico','Outro'];
+const telD=t=>String(t||'').replace(/\D/g,'');
+const telF=t=>{const d=telD(t).replace(/^55(?=\d{10,11}$)/,'');return d.length===11?`(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`:d.length===10?`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`:t||''};
+const waL=t=>{let d=telD(t);if(d.length<10)return '';if(!d.startsWith('55'))d='55'+d;return 'https://wa.me/'+d};
+const cliNome=id=>S.clientes[id]?S.clientes[id].nome:'';
+function cliStats(id){let n=0,t=0,u='';for(const l of Object.values(S.lancamentos))if(l.cliente===id&&l.tipo==='in'){n++;t+=num(l.valor);if(l.data>u)u=l.data}return {n,t,u}}
+function rClientes(){const C=Object.values(S.clientes||{}).sort((a,b)=>a.nome.localeCompare(b.nome));const mes=hoje().slice(5,7);
+  $('#kCli').textContent=C.length;$('#kAniv').textContent=C.filter(c=>c.aniv&&c.aniv.slice(5,7)===mes).length;
+  const q=$('#buscaCli').value.trim().toLowerCase();const F=C.filter(c=>!q||(c.nome+' '+(c.tel||'')+' '+(c.bairro||'')+' '+(c.end||'')).toLowerCase().includes(q));
+  $('#tCli').innerHTML=F.length?F.map(c=>{const s=cliStats(c.id),w=waL(c.tel),an=c.aniv&&c.aniv.slice(5,7)===mes;return `<tr><td><b>${esc(c.nome)}</b>${an?' <span class="tag">aniversário este mês</span>':''}${c.obs?`<small class="muted" style="display:block">${esc(c.obs)}</small>`:''}</td><td class="num">${esc(telF(c.tel))}</td><td>${esc(c.bairro||'')}</td><td>${esc([c.end,c.comp].filter(Boolean).join(' — '))}</td><td class="n num">${s.n?s.n+' · '+brl(s.t):'—'}</td><td><div class="acts">${w?`<a href="${w}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:36px;padding:0 10px;font-size:14px;font-weight:700;background:#1f9d55;color:#fff;text-decoration:none">WhatsApp</a>`:''}<button data-edcli="${esc(c.id)}">Editar</button></div></td></tr>`}).join(''):'<tr><td colspan="6" class="empty">Nenhum cliente cadastrado. Toque em “+ Novo cliente”.</td></tr>'}
+function dCliente(id,cb){const c=id?S.clientes[id]:{nome:'',tel:'',bairro:'',end:'',comp:'',aniv:'',obs:''};
+  open(`<h2>${id?'Editar cliente':'Novo cliente'}</h2>
+  <label>Nome<input name="nome" value="${esc(c.nome)}" required autocomplete="off"></label>
+  <label>WhatsApp / telefone<input name="tel" type="tel" inputmode="tel" value="${esc(c.tel)}" placeholder="(21) 9xxxx-xxxx"></label>
+  <label>Bairro<select name="bairro"><option value="">—</option>${BAIRROS_C.map(b=>`<option ${b===c.bairro?'selected':''}>${b}</option>`).join('')}</select></label>
+  <label>Rua e número<input name="end" value="${esc(c.end)}"></label>
+  <label>Complemento / referência<input name="comp" value="${esc(c.comp)}" placeholder="Apto, bloco, ponto de referência"></label>
+  <div class="g2"><label>Aniversário<input name="aniv" type="date" value="${esc(c.aniv)}"></label><label>Observações<input name="obs" value="${esc(c.obs)}" placeholder="Ex.: sem cebola, paga no Pix"></label></div>
+  ${acts('Salvar',id?'<button type="button" id="dDel" style="margin-right:auto">Apagar</button>':'')}`,fd=>{
+    const nome=fd.get('nome').trim();if(!nome)return false;const tel=fd.get('tel').trim();
+    if(!id&&tel){const dup=Object.values(S.clientes).find(x=>telD(x.tel)&&telD(x.tel)===telD(tel));if(dup){toast('Já existe cliente com esse telefone: '+dup.nome);return false}}
+    const o={...(id?c:{}),id:id||uid(),nome,tel,bairro:fd.get('bairro'),end:fd.get('end').trim(),comp:fd.get('comp').trim(),aniv:fd.get('aniv'),obs:fd.get('obs').trim(),criado:c.criado||hoje()};
+    put('clientes',o);toast('Cliente salvo');if(cb)setTimeout(()=>cb(o.id),60)});
+  if(id)$('#dDel').onclick=async()=>{if(!$('#dDel').dataset.ok){$('#dDel').dataset.ok=1;$('#dDel').textContent='Apagar mesmo?';return}dlg.close();const o=await rm('clientes',id);lastDel={col:'clientes',obj:o};toast(o.nome+' apagado',true)}}
+$('#bNovoCli').onclick=()=>dCliente();$('#buscaCli').oninput=rClientes;
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-edcli]');if(b)dCliente(b.dataset.edcli)});
+
 /* eventos */
 $('#bLanc').onclick=dLanc;$('#bCompra').onclick=()=>dCompra();$('#bVenda').onclick=dVenda;$('#bDia').onclick=dVendasDia;$('#bNovoIns').onclick=()=>dIns();$('#bNovoPrato').onclick=()=>dPrato();
 $('#busca').oninput=rCaixa;$('#buscaIns').oninput=rEstoque;
@@ -646,21 +681,21 @@ $('#bCsv').onclick=()=>copy(['Data\tTipo\tCategoria\tDescrição\tValor\tPagamen
 $('#bCsvEst').onclick=()=>copy(['Insumo\tUnidade\tQuantidade\tCusto médio\tValor',...Object.values(S.insumos).map(i=>[i.nome,i.un,num(i.qtd),num(i.custo).toFixed(4),(Math.max(0,num(i.qtd))*num(i.custo)).toFixed(2)].join('\t').replace(/\./g,','))].join('\n'),'Estoque copiado');
 
 /* abas */
-function route(){const h=(location.hash||'#caixa').slice(1);const ok=['caixa','estoque','cardapio','producao','pratos','ajustes'].includes(h)?h:'caixa';
-  for(const s of ['caixa','estoque','cardapio','producao','pratos','ajustes'])$('#'+s).hidden=s!==ok;
+function route(){const h=(location.hash||'#caixa').slice(1);const ok=['caixa','estoque','cardapio','producao','clientes','pratos','ajustes'].includes(h)?h:'caixa';
+  for(const s of ['caixa','estoque','cardapio','producao','clientes','pratos','ajustes'])$('#'+s).hidden=s!==ok;
   $('#nav').querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();render();
 
 /* banco */
 const setMode=t=>$('#mode').textContent=t;
 setMode('Salvo só neste aparelho');
-(async()=>{if(!(window.claude&&claude.use)){if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
+(async()=>{if(!(window.claude&&claude.use)){if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
   let d=null;try{d=await claude.use('db')}catch(e){}
   if(!d){clearTimeout(tm);setMode('Salvo só neste aparelho');return}
-  db=d;for(const c of ['insumos','pratos','lancamentos','config'])S[c]={};render();
+  db=d;for(const c of ['insumos','pratos','lancamentos','config','clientes'])S[c]={};render();
   const seen=new Set();
-  for(const c of ['insumos','pratos','lancamentos','config'])db.collection(c).onSnapshot(snap=>{clearTimeout(tm);seen.add(c);const o={};snap.docs.forEach(x=>{const v=x.data();o[v.id||x.id]={...v,id:v.id||x.id}});S[c]=o;render();if(seen.size===4)setMode('Salvo na nuvem ✓')},err=>{clearTimeout(tm);setMode('Erro no banco: '+(err&&err.message||err))});
+  for(const c of ['insumos','pratos','lancamentos','config','clientes'])db.collection(c).onSnapshot(snap=>{clearTimeout(tm);seen.add(c);const o={};snap.docs.forEach(x=>{const v=x.data();o[v.id||x.id]={...v,id:v.id||x.id}});S[c]=o;render();if(seen.size===5)setMode('Salvo na nuvem ✓')},err=>{clearTimeout(tm);setMode('Erro no banco: '+(err&&err.message||err))});
 })();
 }
 </script>
