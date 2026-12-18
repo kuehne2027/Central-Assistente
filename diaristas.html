@@ -391,7 +391,11 @@ table.reg-editavel input[type=time]{width:88px;padding:6px 6px}
 table.reg-editavel input[type=time]::-webkit-calendar-picker-indicator{display:none}
 table.reg-editavel td.reg-nome{min-width:130px}
 table.reg-editavel select{padding-right:4px}
-table.reg-editavel .reg-obs-in{width:130px}
+table.reg-editavel .reg-obs-in{width:150px}
+.reg-obs-box{display:flex;align-items:center;gap:4px}
+.reg-obs-del{border:none;background:transparent;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px;opacity:.75}
+.reg-obs-del:hover{opacity:1;background:rgba(220,38,38,.12)}
+.reg-obs-in.salvando{outline:2px dashed var(--muted)}
 table.reg-editavel .salvo{border-color:var(--green)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent)}
 .reg-obs{white-space:normal;max-width:220px;color:var(--muted)}
 .reg-del{width:30px;height:30px;border-radius:50%;border:1px solid color-mix(in srgb,var(--red) 35%,transparent);background:transparent;color:var(--red);cursor:pointer;font-size:12px}
@@ -480,6 +484,7 @@ body.consulta .hist-cpf{display:none}
 .fotos-grupo h4{margin:0 0 10px;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 .fotos-grupo h4 small{color:var(--muted);font-weight:500}
 .foto-emp{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+.foto-leg-del{border:none;background:rgba(255,255,255,.2);color:inherit;cursor:pointer;border-radius:6px;font-size:12px;padding:0 5px;margin-left:4px}
 .foto-obs{position:absolute;top:8px;right:44px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 .foto-mover{width:100%;border:none;border-top:1px solid var(--line);background:var(--wash);color:var(--ink);font-size:12px;padding:6px}
 .fotos-vazio{padding:30px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:18px}
@@ -586,6 +591,7 @@ async function sbUpdate(table, id, patch){ const r = await kdw(table,'update',id
 async function sbDelete(table, id){ if(!isAdmin()) return false; const r = await kdw(table,'delete',id,null); return !r.erro; }
 
 let DIARISTAS = [];
+const OBS_PENDENTE = new Set(); // observações sendo digitadas (não deixa a atualização automática apagar)
 let HISTORICO = [];
 let IMPORTS = [];
 let DIST_DIARIA = []; // [{id, data, meli, kn, updated_at}] - divisão diária MELI x KN decidida com o cliente
@@ -985,7 +991,7 @@ function renderFotos(body){
         <div><b>Arraste as fotos aqui</b> ou escolha do celular/computador — elas ficam guardadas no dia <b>${fmtDateBR(dia)}</b>.</div>
         <div class="fotos-emp" id="fotoEmp">${FOTOS_EMPRESAS.map(([k,n])=>`<button type="button" data-e="${k}" class="${(renderFotos._emp||'HD')===k?'on':''}">${k==='OUTROS'?'Outros':n}</button>`).join('')}</div>
         <div class="linha">
-          <input type="text" id="fotoLeg" maxlength="200" placeholder="Descrição (opcional) — ex.: lista do ponto T1">
+          <input type="text" id="fotoLeg" maxlength="200" placeholder="Descrição (opcional) — ex.: lista do ponto T1" value="${esc(renderFotos._leg||'')}">
           <label class="btn" style="cursor:pointer">Escolher fotos<input type="file" id="fotoArq" accept="image/*" multiple hidden></label>
           <label class="btn" style="cursor:pointer;background:var(--wash);color:var(--ink)">Tirar foto<input type="file" id="fotoCam" accept="image/*" capture="environment" hidden></label>
         </div>
@@ -994,6 +1000,7 @@ function renderFotos(body){
     <div id="fotoGrid"><div class="fotos-vazio">Carregando fotos…</div></div>
     <div class="fotos-dias" id="fotoDias"></div>`;
   const irPara = d => { renderFotos._dia = d; renderFotos(body); };
+  const legIn = body.querySelector('#fotoLeg'); if(legIn) legIn.addEventListener('input', ()=>{ renderFotos._leg = legIn.value; });
   body.querySelector('#fotoDia').onchange = e => e.target.value && irPara(e.target.value);
   body.querySelector('#fotoHoje').onclick = () => irPara(todayISO());
   body.querySelector('#fotoAtual').onclick = () => renderFotos(body);
@@ -1018,7 +1025,7 @@ function renderFotos(body){
     const card = (f, lista, i) => `<div class="foto-card" data-id="${f.id}">
         <img loading="lazy" src="${fotoUrl(f.miniatura)}" alt="${esc(f.legenda||'Foto')}">
         <span class="foto-emp">${esc(fotoEmpNome(f.empresa||'OUTROS'))}</span>
-        <div class="leg">${esc(f.legenda || new Date(f.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</div>
+        <div class="leg">${esc(f.legenda || new Date(f.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}${admin&&f.legenda?` <button type="button" class="foto-leg-del" data-legdel="${f.id}" title="Apagar observação">&#128465;</button>`:''}</div>
         ${admin?`<select class="foto-mover" data-mv="${f.id}" title="Mudar de lista">${FOTOS_EMPRESAS.map(([k])=>`<option value="${k}" ${(f.empresa||'OUTROS')===k?'selected':''}>Mover para: ${k==='OUTROS'?'Outros':k}</option>`).join('')}</select>
         <button type="button" class="foto-obs" title="Editar observação" data-ed="${f.id}">&#9998;</button>
         <button type="button" class="foto-del" title="Apagar foto" data-del="${f.id}">&#10005;</button>`:''}
@@ -1028,7 +1035,7 @@ function renderFotos(body){
     g.innerHTML = barra + (grupos.length ? grupos.map(gr=>`<div class="fotos-grupo"><h4>${esc(gr.n)} <small>${gr.lista.length} foto(s)</small></h4><div class="fotos-grid">${gr.lista.map((f,i)=>card(f,gr.lista,i)).join('')}</div></div>`).join('') : `<div class="fotos-vazio">Nenhuma foto de ${filtro==='OUTROS'?'Outros':filtro} em ${fmtDateBR(dia)}.</div>`);
     g.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ renderFotos._filtro=b.dataset.f; pintarGrid(todas); });
     grupos.forEach(gr=>{
-      gr.lista.forEach((f,i)=>{ const c = g.querySelector(`.foto-card[data-id="${f.id}"]`); if(c) c.onclick = e => { if(e.target.closest('[data-del],[data-mv],[data-ed]')) return; abrirFoto(gr.lista, i); }; });
+      gr.lista.forEach((f,i)=>{ const c = g.querySelector(`.foto-card[data-id="${f.id}"]`); if(c) c.onclick = e => { if(e.target.closest('[data-del],[data-mv],[data-ed],[data-legdel]')) return; abrirFoto(gr.lista, i); }; });
     });
     g.querySelectorAll('[data-mv]').forEach(sel=>sel.onchange=async e=>{
       e.stopPropagation(); sel.disabled = true;
@@ -1038,11 +1045,19 @@ function renderFotos(body){
     g.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();
       const f = (FOTOS_CACHE[dia]||[]).find(x=>x.id===b.dataset.ed); if(!f) return;
-      const nova = prompt('Observação desta foto:', f.legenda||'');
+      const nova = prompt('Observação desta foto (deixe em branco para apagar):', f.legenda||'');
       if(nova===null) return;
       b.disabled = true;
       try{ const up = await fotoChamar({acao:'legenda', id:f.id, legenda:nova.trim().slice(0,200)}); f.legenda = up.legenda; toast('Observação salva.','ok'); pintarGrid(FOTOS_CACHE[dia]||[]); }
       catch(err){ b.disabled = false; toast('Não consegui salvar: '+err.message,'err'); }
+    });
+    g.querySelectorAll('[data-legdel]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const f = (FOTOS_CACHE[dia]||[]).find(x=>x.id===b.dataset.legdel); if(!f) return;
+      if(!confirm('Apagar a observação desta foto? (a foto continua guardada)')) return;
+      b.disabled = true;
+      try{ const up = await fotoChamar({acao:'legenda', id:f.id, legenda:''}); f.legenda = up.legenda; toast('Observação apagada.','ok'); pintarGrid(FOTOS_CACHE[dia]||[]); }
+      catch(err){ b.disabled = false; toast('Não consegui apagar: '+err.message,'err'); }
     });
     g.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();
@@ -2708,7 +2723,7 @@ function renderRegistros(c){
       <td><input type="time" data-campo="qr_entrada_batida_em" data-id="${x.id}" value="${horaDe(x.qr_entrada_batida_em)}" title="Batida de entrada"></td>
       <td><input type="time" data-campo="qr_saida_batida_em" data-id="${x.id}" value="${horaDe(x.qr_saida_batida_em)}" title="Batida de saída (se for menor que a entrada, conta como dia seguinte)"></td>
       <td>${situacaoHtml(x)}</td>
-      <td><input data-campo="observacao" data-id="${x.id}" value="${esc(x.observacao||'')}" placeholder="—" class="reg-obs-in"></td>
+      <td><div class="reg-obs-box"><input data-campo="observacao" data-id="${x.id}" value="${esc(x.observacao||'')}" placeholder="Digite a observação" class="reg-obs-in" maxlength="300"><button type="button" class="reg-obs-del" data-obs-del="${x.id}" title="Apagar observação" ${x.observacao?'':'hidden'}>&#128465;</button></div></td>
       <td><button type="button" class="reg-del" data-del-reg="${x.id}" title="Remover este diarista do dia">✕</button></td></tr>`;
   }
   // transforma "HH:MM" da batida em data/hora completa (saída menor que entrada = dia seguinte)
@@ -2734,7 +2749,29 @@ function renderRegistros(c){
         </div></div>`;
   function ligarEdicao(det){
     if(!isAdmin()) return;
-    det.querySelectorAll('[data-campo]').forEach(el=>el.addEventListener('change', async ()=>{
+    // Observação: salva sozinha enquanto digita (sem precisar sair do campo) e tem botão de apagar
+    const salvarObs = async (el, texto) => {
+      const reg = HISTORICO.find(h=>String(h.id)===el.dataset.id); if(!reg) return;
+      const valor = (texto||'').trim().slice(0,300) || null;
+      if((reg.observacao||null) === valor){ OBS_PENDENTE.delete(el.dataset.id); return; }
+      const upd = await sbUpdate('historico_diarias', reg.id, {observacao: valor});
+      OBS_PENDENTE.delete(el.dataset.id); el.classList.remove('salvando');
+      if(upd){ reg.observacao = valor; el.classList.add('salvo'); setTimeout(()=>el.classList.remove('salvo'), 1200);
+        const b = det.querySelector(`[data-obs-del="${el.dataset.id}"]`); if(b) b.hidden = !valor;
+        toast(valor ? 'Observação salva: '+reg.nome+'.' : 'Observação apagada: '+reg.nome+'.','ok'); }
+    };
+    det.querySelectorAll('input[data-campo="observacao"]').forEach(el=>{
+      let t = null;
+      el.addEventListener('input', ()=>{ OBS_PENDENTE.add(el.dataset.id); el.classList.add('salvando'); clearTimeout(t); t = setTimeout(()=>salvarObs(el, el.value), 900); });
+      el.addEventListener('blur', ()=>{ if(OBS_PENDENTE.has(el.dataset.id)){ clearTimeout(t); salvarObs(el, el.value); } });
+      el.addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(t); salvarObs(el, el.value); el.blur(); } });
+    });
+    det.querySelectorAll('[data-obs-del]').forEach(b=>b.onclick = async ()=>{
+      const el = det.querySelector(`input[data-campo="observacao"][data-id="${b.dataset.obsDel}"]`); if(!el) return;
+      if(!confirm('Apagar a observação?')) return;
+      el.value = ''; OBS_PENDENTE.add(el.dataset.id); await salvarObs(el, '');
+    });
+    det.querySelectorAll('[data-campo]:not([data-campo="observacao"])').forEach(el=>el.addEventListener('change', async ()=>{
       const reg = HISTORICO.find(h=>String(h.id)===el.dataset.id); if(!reg) return;
       const campo = el.dataset.campo; let valor = el.value.trim();
       if(campo==='qr_entrada_batida_em' || campo==='qr_saida_batida_em') valor = montarBatida(reg, campo, valor);
@@ -3118,6 +3155,9 @@ boot();
 setInterval(async ()=>{
   if(!LOADED || (currentView!=='dashboard' && currentView!=='controle')) return;
   if(document.hidden) return;                                            // aba escondida: não gasta banco
+  // alguém digitando (observação, descrição da foto, etc.): não redesenha a tela para não perder o texto
+  const foco = document.activeElement;
+  if(OBS_PENDENTE.size || (foco && /^(INPUT|TEXTAREA|SELECT)$/.test(foco.tagName) && foco.type!=='checkbox' && foco.type!=='date')) return;
   if(currentView==='controle' && renderControleArea._tab==='fotos'){ // na tela de fotos: só confere se chegou foto nova (consulta pequena)
     const b = renderFotos._body, d = renderFotos._dia;
     if(b && d && document.body.contains(b) && !renderFotos._enviando){
