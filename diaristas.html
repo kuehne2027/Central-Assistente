@@ -472,6 +472,15 @@ body.consulta .hist-cpf{display:none}
 .fotos-dias{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
 .fotos-dias button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}
 .fotos-dias button.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.fotos-emp{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.fotos-emp button,.fotos-filtro button{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:99px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.fotos-emp button.on,.fotos-filtro button.on{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.fotos-filtro{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.fotos-grupo{margin-bottom:20px}
+.fotos-grupo h4{margin:0 0 10px;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.fotos-grupo h4 small{color:var(--muted);font-weight:500}
+.foto-emp{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+.foto-mover{width:100%;border:none;border-top:1px solid var(--line);background:var(--wash);color:var(--ink);font-size:12px;padding:6px}
 .fotos-vazio{padding:30px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:18px}
 .foto-lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
 .foto-lb img{max-width:94vw;max-height:78vh;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
@@ -913,11 +922,13 @@ const FOTOS_FN = SUPABASE_URL + '/functions/v1/diaristas-fotos';
 const FOTOS_LIMITE = 1024*1024*1024; // 1 GB do plano grátis
 const FOTOS_CACHE = {};             // data -> lista (não busca de novo a cada atualização da tela)
 let FOTOS_RESUMO = null;
+const FOTOS_EMPRESAS = [['HD','Lista de presença HD'],['TSI','Lista de presença TSI'],['OUTROS','Outras fotos']];
+const fotoEmpNome = e => (FOTOS_EMPRESAS.find(x=>x[0]===e)||FOTOS_EMPRESAS[2])[0]==='OUTROS' ? 'Outros' : e;
 function fotoUrl(p){ return FOTOS_BUCKET_URL + p.split('/').map(encodeURIComponent).join('/'); }
 function fmtBytes(b){ b=+b||0; if(!b) return '0 KB'; if(b<1024*1024) return Math.max(1,Math.round(b/1024))+' KB'; if(b<1024*1024*1024) return (b/1024/1024).toFixed(1).replace('.',',')+' MB'; return (b/1024/1024/1024).toFixed(2).replace('.',',')+' GB'; }
 async function fotosCarregar(dia, forcar){
   if(!forcar && FOTOS_CACHE[dia]) return FOTOS_CACHE[dia];
-  const {data, error} = await sb.from('fotos_dia').select('id,data,caminho,miniatura,legenda,bytes,criado_em').eq('data', dia).order('criado_em', {ascending:true});
+  const {data, error} = await sb.from('fotos_dia').select('id,data,caminho,miniatura,legenda,bytes,criado_em,empresa').eq('data', dia).order('criado_em', {ascending:true});
   if(error) throw error;
   return (FOTOS_CACHE[dia] = data || []);
 }
@@ -944,7 +955,7 @@ async function fotoChamar(corpo){
   if(!r.ok || j.erro) throw new Error(j.erro || ('HTTP '+r.status));
   return j;
 }
-async function fotosSubir(dia, arquivos, legenda, aoProgresso){
+async function fotosSubir(dia, arquivos, legenda, aoProgresso, empresa){
   const lista = Array.from(arquivos).filter(f=>/^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name));
   let ok = 0, falha = 0;
   for(let i=0; i<lista.length; i++){
@@ -952,7 +963,7 @@ async function fotosSubir(dia, arquivos, legenda, aoProgresso){
     try{
       const grande = await fotoComprimir(lista[i], 1600, 0.72);
       const mini = await fotoComprimir(lista[i], 360, 0.6);
-      const nova = await fotoChamar({acao:'upload', data:dia, legenda:legenda||'', img:grande.b64, mini:mini.b64, largura:grande.w, altura:grande.h});
+      const nova = await fotoChamar({acao:'upload', data:dia, empresa:empresa||'OUTROS', legenda:legenda||'', img:grande.b64, mini:mini.b64, largura:grande.w, altura:grande.h});
       (FOTOS_CACHE[dia] ||= []).push(nova); ok++;
     }catch(e){ console.error('foto', lista[i].name, e); falha++; if(/senha/i.test(e.message)){ toast(e.message,'err'); break; } }
   }
@@ -960,6 +971,7 @@ async function fotosSubir(dia, arquivos, legenda, aoProgresso){
 }
 function renderFotos(body){
   const dia = renderFotos._dia || todayISO(); renderFotos._dia = dia;
+  if(!renderFotos._emp){ try{ renderFotos._emp = localStorage.getItem('kn-fotos-emp') || 'HD'; }catch(e){ renderFotos._emp = 'HD'; } }
   const admin = isAdmin();
   body.innerHTML = `
     <div class="fotos-top">
@@ -969,6 +981,7 @@ function renderFotos(body){
     </div>
     ${admin ? `<div class="fotos-drop" id="fotoDrop">
         <div><b>Arraste as fotos aqui</b> ou escolha do celular/computador — elas ficam guardadas no dia <b>${fmtDateBR(dia)}</b>.</div>
+        <div class="fotos-emp" id="fotoEmp">${FOTOS_EMPRESAS.map(([k,n])=>`<button type="button" data-e="${k}" class="${(renderFotos._emp||'HD')===k?'on':''}">${k==='OUTROS'?'Outros':n}</button>`).join('')}</div>
         <div class="linha">
           <input type="text" id="fotoLeg" maxlength="200" placeholder="Descrição (opcional) — ex.: lista do ponto T1">
           <label class="btn" style="cursor:pointer">Escolher fotos<input type="file" id="fotoArq" accept="image/*" multiple hidden></label>
@@ -993,15 +1006,31 @@ function renderFotos(body){
   pintarResumo(FOTOS_RESUMO);
   fotosResumo(!FOTOS_RESUMO).then(pintarResumo);
 
-  const pintarGrid = lista => {
+  const pintarGrid = todas => {
     const g = body.querySelector('#fotoGrid'); if(!g) return;
-    if(!lista.length){ g.innerHTML = `<div class="fotos-vazio">Nenhuma foto em ${fmtDateBR(dia)}.</div>`; return; }
-    g.innerHTML = `<div class="fotos-grid">${lista.map((f,i)=>`<div class="foto-card" data-i="${i}">
-        <img loading="lazy" src="${fotoUrl(f.miniatura)}" alt="${esc(f.legenda||'Foto '+(i+1))}">
+    const filtro = renderFotos._filtro || 'TODAS';
+    const cont = {TODAS: todas.length}; FOTOS_EMPRESAS.forEach(([k])=>cont[k]=todas.filter(f=>(f.empresa||'OUTROS')===k).length);
+    const barra = `<div class="fotos-filtro">${[['TODAS','Todas'],['HD','HD'],['TSI','TSI'],['OUTROS','Outros']].map(([k,n])=>`<button type="button" data-f="${k}" class="${filtro===k?'on':''}">${n} · ${cont[k]}</button>`).join('')}</div>`;
+    if(!todas.length){ g.innerHTML = `<div class="fotos-vazio">Nenhuma foto em ${fmtDateBR(dia)}.</div>`; return; }
+    const card = (f, lista, i) => `<div class="foto-card" data-id="${f.id}">
+        <img loading="lazy" src="${fotoUrl(f.miniatura)}" alt="${esc(f.legenda||'Foto')}">
+        <span class="foto-emp">${esc(fotoEmpNome(f.empresa||'OUTROS'))}</span>
         <div class="leg">${esc(f.legenda || new Date(f.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</div>
-        ${admin?`<button type="button" class="foto-del" title="Apagar foto" data-del="${f.id}">&#10005;</button>`:''}
-      </div>`).join('')}</div>`;
-    g.querySelectorAll('.foto-card').forEach(c=>c.onclick=e=>{ if(e.target.closest('[data-del]')) return; abrirFoto(lista, +c.dataset.i); });
+        ${admin?`<select class="foto-mover" data-mv="${f.id}" title="Mudar de lista">${FOTOS_EMPRESAS.map(([k])=>`<option value="${k}" ${(f.empresa||'OUTROS')===k?'selected':''}>Mover para: ${k==='OUTROS'?'Outros':k}</option>`).join('')}</select>
+        <button type="button" class="foto-del" title="Apagar foto" data-del="${f.id}">&#10005;</button>`:''}
+      </div>`;
+    const grupos = (filtro==='TODAS' ? FOTOS_EMPRESAS : FOTOS_EMPRESAS.filter(x=>x[0]===filtro))
+      .map(([k,n]) => ({k, n, lista: todas.filter(f=>(f.empresa||'OUTROS')===k)})).filter(x=>x.lista.length);
+    g.innerHTML = barra + (grupos.length ? grupos.map(gr=>`<div class="fotos-grupo"><h4>${esc(gr.n)} <small>${gr.lista.length} foto(s)</small></h4><div class="fotos-grid">${gr.lista.map((f,i)=>card(f,gr.lista,i)).join('')}</div></div>`).join('') : `<div class="fotos-vazio">Nenhuma foto de ${filtro==='OUTROS'?'Outros':filtro} em ${fmtDateBR(dia)}.</div>`);
+    g.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ renderFotos._filtro=b.dataset.f; pintarGrid(todas); });
+    grupos.forEach(gr=>{
+      gr.lista.forEach((f,i)=>{ const c = g.querySelector(`.foto-card[data-id="${f.id}"]`); if(c) c.onclick = e => { if(e.target.closest('[data-del],[data-mv]')) return; abrirFoto(gr.lista, i); }; });
+    });
+    g.querySelectorAll('[data-mv]').forEach(sel=>sel.onchange=async e=>{
+      e.stopPropagation(); sel.disabled = true;
+      try{ const up = await fotoChamar({acao:'editar', id:sel.dataset.mv, empresa:sel.value}); const f = (FOTOS_CACHE[dia]||[]).find(x=>x.id===up.id); if(f) f.empresa = up.empresa; toast('Foto movida para '+fotoEmpNome(up.empresa)+'.','ok'); pintarGrid(FOTOS_CACHE[dia]||[]); }
+      catch(err){ sel.disabled = false; toast('Não consegui mover: '+err.message,'err'); }
+    });
     g.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();
       if(!confirm('Apagar esta foto para sempre? Não dá para desfazer.')) return;
@@ -1017,13 +1046,15 @@ function renderFotos(body){
     const enviar = async arquivos => {
       if(!arquivos || !arquivos.length) return;
       const leg = body.querySelector('#fotoLeg').value.trim();
-      const r = await fotosSubir(dia, arquivos, leg, (i,n)=>{ if(prog) prog.textContent = `Enviando foto ${i+1} de ${n}…`; });
+      const emp = renderFotos._emp || 'HD';
+      const r = await fotosSubir(dia, arquivos, leg, (i,n)=>{ if(prog) prog.textContent = `Enviando foto ${i+1} de ${n} (${fotoEmpNome(emp)})…`; }, emp);
       if(prog) prog.textContent = '';
-      if(r.ok) toast(`${r.ok} foto(s) guardada(s) em ${fmtDateBR(dia)}.`,'ok');
+      if(r.ok) toast(`${r.ok} foto(s) guardada(s) em ${fotoEmpNome(emp)} · ${fmtDateBR(dia)}.`,'ok');
       if(r.falha) toast(`${r.falha} foto(s) não subiram. Tente de novo.`,'err');
       if(!r.total) toast('Nenhuma imagem reconhecida.','err');
       FOTOS_RESUMO = null; renderFotos(body);
     };
+    body.querySelectorAll('#fotoEmp [data-e]').forEach(b=>b.onclick=()=>{ renderFotos._emp=b.dataset.e; try{localStorage.setItem('kn-fotos-emp', b.dataset.e);}catch(e){} body.querySelectorAll('#fotoEmp [data-e]').forEach(x=>x.classList.toggle('on', x===b)); });
     body.querySelector('#fotoArq').onchange = e => enviar(e.target.files);
     body.querySelector('#fotoCam').onchange = e => enviar(e.target.files);
     const drop = body.querySelector('#fotoDrop');
@@ -1039,7 +1070,7 @@ function abrirFoto(lista, i){
     const f = lista[i];
     lb.innerHTML = `<button class="nav prev" type="button" ${i===0?'hidden':''}>&#8249;</button>
       <img src="${fotoUrl(f.caminho)}" alt="">
-      <div class="cap">${esc(f.legenda||'')} <span style="opacity:.6">· ${fmtDateBR(f.data)} · ${i+1} de ${lista.length}</span></div>
+      <div class="cap"><b>${esc(fotoEmpNome(f.empresa||'OUTROS'))}</b> ${esc(f.legenda||'')} <span style="opacity:.6">· ${fmtDateBR(f.data)} · ${i+1} de ${lista.length}</span></div>
       <div class="acoes"><button class="btn" type="button" data-a="baixar">Baixar</button><button class="btn" type="button" data-a="fechar" style="background:rgba(255,255,255,.15);color:#fff">Fechar</button></div>
       <button class="nav next" type="button" ${i===lista.length-1?'hidden':''}>&#8250;</button>`;
     lb.querySelector('.prev').onclick = e => { e.stopPropagation(); if(i>0){ i--; pintar(); } };
@@ -1047,7 +1078,7 @@ function abrirFoto(lista, i){
     lb.querySelector('[data-a=fechar]').onclick = fechar;
     lb.querySelector('[data-a=baixar]').onclick = async e => {
       e.stopPropagation();
-      try{ const b = await (await fetch(fotoUrl(f.caminho))).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `diaristas_${f.data}_${i+1}.jpg`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }
+      try{ const b = await (await fetch(fotoUrl(f.caminho))).blob(); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `presenca_${fotoEmpNome(f.empresa||'OUTROS')}_${f.data}_${i+1}.jpg`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000); }
       catch(err){ window.open(fotoUrl(f.caminho), '_blank'); }
     };
   };
