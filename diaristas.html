@@ -480,6 +480,7 @@ body.consulta .hist-cpf{display:none}
 .fotos-grupo h4{margin:0 0 10px;font-size:14px;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
 .fotos-grupo h4 small{color:var(--muted);font-weight:500}
 .foto-emp{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px}
+.foto-obs{position:absolute;top:8px;right:44px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 .foto-mover{width:100%;border:none;border-top:1px solid var(--line);background:var(--wash);color:var(--ink);font-size:12px;padding:6px}
 .fotos-vazio{padding:30px;text-align:center;color:var(--muted);border:1px solid var(--line);border-radius:18px}
 .foto-lb{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}
@@ -1019,6 +1020,7 @@ function renderFotos(body){
         <span class="foto-emp">${esc(fotoEmpNome(f.empresa||'OUTROS'))}</span>
         <div class="leg">${esc(f.legenda || new Date(f.criado_em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</div>
         ${admin?`<select class="foto-mover" data-mv="${f.id}" title="Mudar de lista">${FOTOS_EMPRESAS.map(([k])=>`<option value="${k}" ${(f.empresa||'OUTROS')===k?'selected':''}>Mover para: ${k==='OUTROS'?'Outros':k}</option>`).join('')}</select>
+        <button type="button" class="foto-obs" title="Editar observação" data-ed="${f.id}">&#9998;</button>
         <button type="button" class="foto-del" title="Apagar foto" data-del="${f.id}">&#10005;</button>`:''}
       </div>`;
     const grupos = (filtro==='TODAS' ? FOTOS_EMPRESAS : FOTOS_EMPRESAS.filter(x=>x[0]===filtro))
@@ -1026,12 +1028,21 @@ function renderFotos(body){
     g.innerHTML = barra + (grupos.length ? grupos.map(gr=>`<div class="fotos-grupo"><h4>${esc(gr.n)} <small>${gr.lista.length} foto(s)</small></h4><div class="fotos-grid">${gr.lista.map((f,i)=>card(f,gr.lista,i)).join('')}</div></div>`).join('') : `<div class="fotos-vazio">Nenhuma foto de ${filtro==='OUTROS'?'Outros':filtro} em ${fmtDateBR(dia)}.</div>`);
     g.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ renderFotos._filtro=b.dataset.f; pintarGrid(todas); });
     grupos.forEach(gr=>{
-      gr.lista.forEach((f,i)=>{ const c = g.querySelector(`.foto-card[data-id="${f.id}"]`); if(c) c.onclick = e => { if(e.target.closest('[data-del],[data-mv]')) return; abrirFoto(gr.lista, i); }; });
+      gr.lista.forEach((f,i)=>{ const c = g.querySelector(`.foto-card[data-id="${f.id}"]`); if(c) c.onclick = e => { if(e.target.closest('[data-del],[data-mv],[data-ed]')) return; abrirFoto(gr.lista, i); }; });
     });
     g.querySelectorAll('[data-mv]').forEach(sel=>sel.onchange=async e=>{
       e.stopPropagation(); sel.disabled = true;
       try{ const up = await fotoChamar({acao:'editar', id:sel.dataset.mv, empresa:sel.value}); const f = (FOTOS_CACHE[dia]||[]).find(x=>x.id===up.id); if(f) f.empresa = up.empresa; toast('Foto movida para '+fotoEmpNome(up.empresa)+'.','ok'); pintarGrid(FOTOS_CACHE[dia]||[]); }
       catch(err){ sel.disabled = false; toast('Não consegui mover: '+err.message,'err'); }
+    });
+    g.querySelectorAll('[data-ed]').forEach(b=>b.onclick=async e=>{
+      e.stopPropagation();
+      const f = (FOTOS_CACHE[dia]||[]).find(x=>x.id===b.dataset.ed); if(!f) return;
+      const nova = prompt('Observação desta foto:', f.legenda||'');
+      if(nova===null) return;
+      b.disabled = true;
+      try{ const up = await fotoChamar({acao:'legenda', id:f.id, legenda:nova.trim().slice(0,200)}); f.legenda = up.legenda; toast('Observação salva.','ok'); pintarGrid(FOTOS_CACHE[dia]||[]); }
+      catch(err){ b.disabled = false; toast('Não consegui salvar: '+err.message,'err'); }
     });
     g.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{
       e.stopPropagation();
