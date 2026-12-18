@@ -970,13 +970,14 @@ async function fotosSubir(dia, arquivos, legenda, aoProgresso, empresa){
   return {ok, falha, total: lista.length};
 }
 function renderFotos(body){
-  const dia = renderFotos._dia || todayISO(); renderFotos._dia = dia;
+  const dia = renderFotos._dia || todayISO(); renderFotos._dia = dia; renderFotos._body = body;
   if(!renderFotos._emp){ try{ renderFotos._emp = localStorage.getItem('kn-fotos-emp') || 'HD'; }catch(e){ renderFotos._emp = 'HD'; } }
   const admin = isAdmin();
   body.innerHTML = `
     <div class="fotos-top">
       <label>Dia<input type="date" id="fotoDia" value="${dia}"></label>
       <button class="btn" type="button" id="fotoHoje">Hoje</button>
+      <button class="btn" type="button" id="fotoAtual" title="Buscar fotos novas" style="background:var(--wash);color:var(--ink)">&#8635; Atualizar</button>
       <div class="fotos-uso" id="fotoUso">Calculando espaço usado…</div>
     </div>
     ${admin ? `<div class="fotos-drop" id="fotoDrop">
@@ -994,6 +995,7 @@ function renderFotos(body){
   const irPara = d => { renderFotos._dia = d; renderFotos(body); };
   body.querySelector('#fotoDia').onchange = e => e.target.value && irPara(e.target.value);
   body.querySelector('#fotoHoje').onclick = () => irPara(todayISO());
+  body.querySelector('#fotoAtual').onclick = () => renderFotos(body);
 
   const pintarResumo = r => {
     const uso = body.querySelector('#fotoUso'); if(!uso || !r) return;
@@ -1004,7 +1006,7 @@ function renderFotos(body){
     dias && dias.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>irPara(b.dataset.d));
   };
   pintarResumo(FOTOS_RESUMO);
-  fotosResumo(!FOTOS_RESUMO).then(pintarResumo);
+  fotosResumo(true).then(pintarResumo);
 
   const pintarGrid = todas => {
     const g = body.querySelector('#fotoGrid'); if(!g) return;
@@ -1039,16 +1041,17 @@ function renderFotos(body){
       catch(err){ b.disabled = false; toast('Não consegui apagar: '+err.message,'err'); }
     });
   };
-  fotosCarregar(dia).then(pintarGrid).catch(e=>{ const g = body.querySelector('#fotoGrid'); if(g) g.innerHTML = `<div class="fotos-vazio">Não consegui carregar as fotos: ${esc(e.message)}</div>`; });
+  if(FOTOS_CACHE[dia]) pintarGrid(FOTOS_CACHE[dia]);
+  fotosCarregar(dia, true).then(pintarGrid).catch(e=>{ const g = body.querySelector('#fotoGrid'); if(g) g.innerHTML = `<div class="fotos-vazio">Não consegui carregar as fotos: ${esc(e.message)}</div>`; });
 
   if(admin){
     const prog = body.querySelector('#fotoProg');
     const enviar = async arquivos => {
       if(!arquivos || !arquivos.length) return;
       const leg = body.querySelector('#fotoLeg').value.trim();
-      const emp = renderFotos._emp || 'HD';
+      const emp = renderFotos._emp || 'HD'; renderFotos._enviando = true;
       const r = await fotosSubir(dia, arquivos, leg, (i,n)=>{ if(prog) prog.textContent = `Enviando foto ${i+1} de ${n} (${fotoEmpNome(emp)})…`; }, emp);
-      if(prog) prog.textContent = '';
+      if(prog) prog.textContent = ''; renderFotos._enviando = false;
       if(r.ok) toast(`${r.ok} foto(s) guardada(s) em ${fotoEmpNome(emp)} · ${fmtDateBR(dia)}.`,'ok');
       if(r.falha) toast(`${r.falha} foto(s) não subiram. Tente de novo.`,'err');
       if(!r.total) toast('Nenhuma imagem reconhecida.','err');
@@ -3104,7 +3107,14 @@ boot();
 setInterval(async ()=>{
   if(!LOADED || (currentView!=='dashboard' && currentView!=='controle')) return;
   if(document.hidden) return;                                            // aba escondida: não gasta banco
-  if(currentView==='controle' && renderControleArea._tab==='fotos') return; // tela de fotos não depende do histórico
+  if(currentView==='controle' && renderControleArea._tab==='fotos'){ // na tela de fotos: só confere se chegou foto nova (consulta pequena)
+    const b = renderFotos._body, d = renderFotos._dia;
+    if(b && d && document.body.contains(b) && !renderFotos._enviando){
+      const antes = (FOTOS_CACHE[d]||[]).map(f=>f.id+(f.empresa||'')).join();
+      try{ const l = await fotosCarregar(d, true); if(l.map(f=>f.id+(f.empresa||'')).join() !== antes){ FOTOS_RESUMO=null; renderFotos(b); } }catch(e){}
+    }
+    return;
+  }
   try{
     // Busca só ontem e hoje (antes relia o histórico inteiro a cada 15s, o que gastava a cota do banco)
     const ontem = new Date(); ontem.setDate(ontem.getDate()-1);
