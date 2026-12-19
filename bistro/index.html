@@ -228,7 +228,8 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 <section id="producao" hidden>
   <h2>Produção do dia</h2>
   <p class="hint" id="prodHead"></p>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Porções para todos<input id="prodN" type="number" min="0" step="1" value="15" inputmode="numeric" style="width:7em"></label><button id="prodAll">Aplicar a todos</button><button class="pri" id="prodCopy">Copiar texto</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:10px 0"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Pratos vendidos por dia (média)<input id="prodN" type="number" min="0" step="1" value="45" inputmode="numeric" style="width:8em"></label><button id="prodAuto">Dividir igual entre os pratos</button><button class="pri" id="prodCopy">Copiar texto</button></div>
+  <p class="muted" style="font-size:14px;margin:0 0 6px">O arroz, o feijão e os acompanhamentos saem para o total de pratos. A proteína é dividida entre os pratos do dia — você pode mudar a quantidade de cada um, e o resto se ajusta sozinho.</p>
   <div id="prodPor" style="max-width:560px"></div>
   <div id="prodBox" style="margin-top:18px"></div>
 </section>
@@ -646,13 +647,24 @@ const REC={
 function fmtQt(q,un){q=Number(q)||0;if(un==='kg')return q<1?Math.ceil(q*1000-1e-6)+' g':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' kg';if(un==='L')return q<1?Math.ceil(q*1000-1e-6)+' ml':(Math.ceil(q*100)/100).toLocaleString('pt-BR')+' L';if(un==='un')return (Math.ceil(q*10)/10).toLocaleString('pt-BR')+' un';return fmtQ(q)+' '+un}
 const prodCfg=()=>S.config.prod||{};
 let prodT,prodTxt='';
-function prodPor(){const d=cdia();const ids=d?(d.ids||[]):[];const pc=prodCfg();const base=pc.data===(d&&d.data)?(pc.por||{}):{};return ids.filter(id=>S.pratos[id]).map(id=>[id,base[id]??(pc.padrao??15)])}
+const prodTotal=()=>{const t=prodCfg().total;return t==null?45:Math.max(0,Math.round(num(t)))};
+const ehSobremesa=id=>S.pratos[id]&&grupo(S.pratos[id])==='Sobremesas';
+function prodPor(){const d=cdia();const ids=d?(d.ids||[]).filter(id=>S.pratos[id]):[];const pc=prodCfg();const fix=pc.data===(d&&d.data)?(pc.por||{}):{};
+  const pr=ids.filter(id=>!ehSobremesa(id)),sb=ids.filter(ehSobremesa);
+  const livres=pr.filter(id=>fix[id]==null);let resto=prodTotal()-pr.filter(id=>fix[id]!=null).reduce((s,id)=>s+num(fix[id]),0);resto=Math.max(0,resto);
+  const out={};const b=livres.length?Math.floor(resto/livres.length):0;let r=livres.length?resto-b*livres.length:0;for(const id of livres){out[id]=b+(r>0?1:0);if(r>0)r--}
+  for(const id of pr)if(fix[id]!=null)out[id]=Math.round(num(fix[id]));
+  for(const id of sb)out[id]=fix[id]!=null?Math.round(num(fix[id])):10;
+  return [...pr,...sb].map(id=>[id,out[id]])}
 function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   if(!d||!(d.ids||[]).length){$('#prodHead').textContent='Monte o cardápio do dia primeiro (aba Cardápio).';box.innerHTML='';$('#prodPor').innerHTML='';return}
-  $('#prodHead').textContent=`Cardápio de ${dBR(d.data)}${d.data!==hoje()?' (montado em outro dia)':''} · informe quantas porções vai preparar de cada prato.`;
+  $('#prodHead').textContent=`Cardápio de ${dBR(d.data)}${d.data!==hoje()?' (montado em outro dia)':''} · quantos pratos você vende em média por dia?`;
   const L=prodPor();
   if(!$('#prodPor').dataset.k||$('#prodPor').dataset.k!==d.data+L.map(x=>x[0]).join()){$('#prodPor').dataset.k=d.data+L.map(x=>x[0]).join();
-    $('#prodPor').innerHTML=L.map(([id,n])=>`<label class="pp"><span>${esc(S.pratos[id].nome)}</span><input type="number" min="0" step="1" inputmode="numeric" data-id="${esc(id)}" value="${n}"></label>`).join('')}
+    $('#prodPor').innerHTML=L.map(([id,n])=>`<label class="pp"><span>${esc(S.pratos[id].nome)}${ehSobremesa(id)?' <small class="muted">(sobremesa)</small>':''}</span><input type="number" min="0" step="1" inputmode="numeric" data-id="${esc(id)}" value="${n}"></label>`).join('')+'<p class="muted" id="prodSoma" style="font-size:14px;margin:6px 0 0"></p>'}
+  else $('#prodPor').querySelectorAll('input[data-id]').forEach(el=>{if(document.activeElement!==el){const x=L.find(y=>y[0]===el.dataset.id);if(x)el.value=x[1]}});
+  {const sp=L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0);$('#prodSoma').textContent=`Pratos: ${sp} de ${prodTotal()} por dia`+(sp!==prodTotal()?' — a soma está diferente do total':'');}
+  if(document.activeElement!==$('#prodN'))$('#prodN').value=prodTotal();
   const tot={},prot={};let porc=0;
   for(const [id,n] of L){const p=S.pratos[id];if(!p||!n)continue;porc+=n;const f=n/(num(p.rend)||1);const R=REC[id]||{p:[]};prot[id]={};
     for(const g of p.ingr||[]){const q=num(g.qtd)*f;tot[g.insumo]=(tot[g.insumo]||0)+q;if(R.p.includes(g.insumo))prot[id][g.insumo]=(prot[id][g.insumo]||0)+q}}
@@ -662,7 +674,7 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   const baseHtml=BASE_REC.filter(r=>r.ids.some(i=>baseQ[i]>0)).map(r=>`<article class="rc"><h3>${r.n}</h3><ul>${r.ids.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}${r.agua&&baseQ[r.agua[0]]?`<li><b>${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')}</b> de água</li>`:''}</ul><ol>${r.s.map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('');
   const temp=TEMP_IDS.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('');
   const protHtml=L.filter(([id,n])=>n>0).map(([id,n])=>{const R=REC[id];const P=prot[id]||{};return `<article class="rc"><h3>${esc(S.pratos[id].nome)} <span class="muted" style="font-size:15px">· ${n} porções</span></h3>${Object.keys(P).length?`<ul>${Object.entries(P).map(([i,q])=>`<li><b>${fmtQt(q,un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}</ul>`:'<p class="muted">Sem ficha técnica.</p>'}${R?`<ol>${R.s.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</article>`}).join('');
-  const T=[`*Produção do dia ${dBR(d.data)} — Bistrô 3330*`,`Porções: ${porc}`,'','*🍚 BASE (acompanhamentos)*'];
+  const T=[`*Produção do dia ${dBR(d.data)} — Bistrô 3330*`,`Pratos: ${L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0)}`,'','*🍚 BASE (acompanhamentos)*'];
   for(const r of BASE_REC){const ids=r.ids.filter(i=>baseQ[i]>0);if(!ids.length)continue;T.push(`*${r.n}:* `+ids.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', ')+(r.agua&&baseQ[r.agua[0]]?` + ${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')} de água`:''))}
   const tt=TEMP_IDS.filter(i=>baseQ[i]>0);if(tt.length)T.push('*Temperos:* '+tt.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', '));
   T.push('','*🥩 PROTEÍNAS E PRATOS*');
@@ -670,13 +682,14 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   const fl=Object.entries(tot).map(([i,q])=>[i,q-(S.insumos[i]?num(S.insumos[i].qtd):0)]).filter(x=>x[1]>0);
   if(fl.length){T.push('','*⚠️ FALTA NO ESTOQUE*');fl.sort((a,b)=>nm(a[0]).localeCompare(nm(b[0]))).forEach(([i,q])=>T.push('• '+nm(i)+': '+fmtQt(q,un(i))))}
   prodTxt=T.join('\n');
-  box.innerHTML=`<div class="kpis"><div><span class="lbl">Porções (pratos + sobremesas)</span><b class="num">${porc}</b></div><div><span class="lbl">Pratos</span><b class="num">${L.filter(x=>x[1]>0).length}</b></div><div class="alert"><span class="lbl">Itens faltando no estoque</span><b class="num">${Object.entries(tot).filter(([i,q])=>q>(S.insumos[i]?num(S.insumos[i].qtd):0)).length}</b></div></div>
-  <h2>Base do dia (acompanhamentos)</h2><p class="muted" style="margin-top:-6px">Somando todos os pratos. Quantidades de ingredientes crus.</p><div class="rcs">${baseHtml}${temp?`<article class="rc"><h3>Temperos e óleo</h3><ul>${temp}</ul><p class="muted" style="font-size:14px">Para arroz, feijão, farofa, frituras e refogados.</p></article>`:''}</div>
+  box.innerHTML=`<div class="kpis"><div><span class="lbl">Pratos do dia</span><b class="num">${L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0)}</b></div><div><span class="lbl">Opções no cardápio</span><b class="num">${L.filter(x=>x[1]>0&&!ehSobremesa(x[0])).length}</b></div><div class="alert"><span class="lbl">Itens faltando no estoque</span><b class="num">${Object.entries(tot).filter(([i,q])=>q>(S.insumos[i]?num(S.insumos[i].qtd):0)).length}</b></div></div>
+  <h2>Base do dia (acompanhamentos)</h2><p class="muted" style="margin-top:-6px">Para os ${L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0)} pratos do dia. Quantidades de ingredientes crus.</p><div class="rcs">${baseHtml}${temp?`<article class="rc"><h3>Temperos e óleo</h3><ul>${temp}</ul><p class="muted" style="font-size:14px">Para arroz, feijão, farofa, frituras e refogados.</p></article>`:''}</div>
   <h2 style="margin-top:28px">Proteínas e pratos do dia</h2><div class="rcs">${protHtml}</div>
   <h2 style="margin-top:28px">Lista de separação</h2><p class="muted" style="margin-top:-6px">Tudo o que o dia precisa, comparado com o estoque.</p>
   <table class="stack"><thead><tr><th>Insumo</th><th class="n">Precisa</th><th class="n">Em estoque</th><th class="n">Falta</th></tr></thead><tbody>${sep}</tbody></table>`}
-$('#prodPor').addEventListener('input',e=>{const el=e.target.closest('input[data-id]');if(!el)return;clearTimeout(prodT);prodT=setTimeout(()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};por[el.dataset.id]=Math.max(0,Math.round(num(el.value)));put('config',{id:'prod',data:d.data,padrao:pc.padrao??15,por})},500)});
-$('#prodAll').onclick=()=>{const v=Math.max(0,Math.round(num($('#prodN').value)));const d=cdia();if(!d)return;const por={};for(const id of d.ids||[])por[id]=v;$('#prodPor').dataset.k='';put('config',{id:'prod',data:d.data,padrao:v,por})};
+$('#prodPor').addEventListener('input',e=>{const el=e.target.closest('input[data-id]');if(!el)return;clearTimeout(prodT);prodT=setTimeout(()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};por[el.dataset.id]=Math.max(0,Math.round(num(el.value)));put('config',{...pc,id:'prod',data:d.data,por})},500)});
+$('#prodN').oninput=e=>{clearTimeout(prodT);prodT=setTimeout(()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};for(const id in por)if(!ehSobremesa(id))delete por[id];put('config',{...pc,id:'prod',data:d?d.data:hoje(),total:Math.max(0,Math.round(num(e.target.value))),por})},500)};
+$('#prodAuto').onclick=()=>{const d=cdia();const pc=prodCfg();const por=pc.data===(d&&d.data)?{...(pc.por||{})}:{};for(const id in por)if(!ehSobremesa(id))delete por[id];put('config',{...pc,id:'prod',data:d?d.data:hoje(),total:prodTotal(),por});toast('Dividido igual entre os pratos')};
 $('#prodCopy').onclick=()=>copy(prodTxt,'Produção copiada');
 
 /* clientes */
