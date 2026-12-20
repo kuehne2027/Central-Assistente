@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bistrô 3330 — Caixa</title>
-<meta name="claude:search" content="App de fluxo de caixa do Bistrô 3330, um restaurante, com pratos ilustrados e uma aba de cardápio com fotos, controle de estoque de insumos e fichas técnicas dos pratos. Registra vendas, compras e despesas, baixa o estoque pela receita e calcula o custo e o preço sugerido de cada prato a partir do que foi pago nos insumos. Visual em verde e dourado, com números grandes, no estilo de um quadro de horários.">
+<title>Pela Fé Restaurante — Caixa</title>
+<link rel="icon" href="img/logo-192.jpg">
+<meta name="claude:search" content="App de fluxo de caixa do Pela Fé Restaurante, um restaurante, com pratos ilustrados e uma aba de cardápio com fotos, controle de estoque de insumos e fichas técnicas dos pratos. Registra vendas, compras e despesas, baixa o estoque pela receita e calcula o custo e o preço sugerido de cada prato a partir do que foi pago nos insumos. Visual em verde e dourado, com números grandes, no estilo de um quadro de horários.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#8a6608,#e2c15a);--gold:#c9a227;--green:light-dark(#1d4d38,#4a9a72);--hdr:light-dark(#1d4d38,#10291c);--ok:light-dark(#0e0e0e,#f2f2f2)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#8a6608,#e2c15a);--gold:#c9a227;--green:light-dark(#1b2a4a,#8fa8d8);--hdr:light-dark(#16213a,#0d1424);--ok:light-dark(#0e0e0e,#f2f2f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +35,7 @@ input,select{min-height:44px;font-size:16px;border:2px solid var(--line);backgro
 html.ok #lock{display:none}
 </style>
 <script>try{if(localStorage.getItem('b3330ok')==='e15fcb3d')document.documentElement.classList.add('ok')}catch(e){}</script>
-<div id="lock"><form id="lockF"><div class="lbl" style="color:rgb(246 241 227/.7)">Acesso restrito</div><h2>Bistrô 3330<span>.</span></h2><label style="display:grid;gap:6px;font-weight:700">Senha<input id="lockP" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="lockErr"></p></form></div>
+<div id="lock"><form id="lockF"><div class="lbl" style="color:rgb(246 241 227/.7)">Acesso restrito</div><img src="img/logo-192.jpg" alt="Pela Fé Restaurante" width="150" height="150" style="border-radius:50%;border:3px solid var(--gold);justify-self:center"><h2 style="text-align:center">Pela Fé<span>.</span></h2><label style="display:grid;gap:6px;font-weight:700">Senha<input id="lockP" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="lockErr"></p></form></div>
 <style>
 header{border-top:6px solid var(--gold);position:sticky;top:0;background:var(--hdr);color:#f6f1e3;z-index:5;border-bottom:3px solid var(--gold)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
@@ -49,7 +50,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--gold)}
 </style>
 <header>
   <div class="wrap">
-    <div class="top"><h1>Bistrô 3330 <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
+    <div class="top"><h1 style="display:flex;align-items:center;gap:12px"><img src="img/logo-192.jpg" alt="" width="46" height="46" style="border-radius:50%;border:2px solid var(--gold);flex:none">Pela Fé <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
     <nav id="nav">
       <a href="#mesas">Vendas</a><a href="#saidas">Saídas</a><a href="#caixa">Fluxo de caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#clientes">Clientes</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
     </nav>
@@ -210,7 +211,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 .gh{font-size:clamp(22px,4vw,30px);margin:18px 0 12px;display:flex;gap:10px;align-items:center}.gh::after{content:"";flex:1;height:2px;background:var(--gold)}
 </style>
 <section id="cardapio" hidden>
-  <div class="cmtop"><div><div class="lbl">Bistrô 3330</div><h2>Cardápio<span>.</span></h2></div>
+  <div class="cmtop"><div><div class="lbl">Pela Fé Restaurante</div><h2>Cardápio<span>.</span></h2></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="cmF" style="margin:0"><button data-f="todos" aria-pressed="true">Completo</button><button data-f="dia">Cardápio do dia</button></div><button class="red" id="bMontar">Montar cardápio do dia</button><button class="pri" id="bQR">QR Code do cardápio</button></div></div>
   <p id="cmInfo" class="hint" hidden></p>
   <p class="muted" style="font-size:14px;margin:0 0 6px">Os preços vêm do “preço praticado” de cada prato (aba Pratos e preços). Pratos de exemplo não aparecem aqui.</p>
@@ -569,7 +570,7 @@ function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre
   const up=()=>{let t=0,n=0;for(const i of I){const pu=num(dF.elements['v_'+i.id].value),q=num(dF.elements['q_'+i.id].value),v=q*pu;if(pu>0||q>0)n++;t+=v;const lt=dF.elements['q_'+i.id].closest('.li').querySelector('.lt');lt.textContent=q>0&&pu>0?`${fmtQ(q)} ${i.un} × ${brl(pu)} = ${brl(v)}`:''}$('#lTot').textContent=n?`${n} itens · total ${brl(t)}`:'Nada preenchido'};
   dF.oninput=e=>{if(e.target.id==='lBusca'){const q=e.target.value.trim().toLowerCase();dF.querySelectorAll('.li').forEach(r=>r.hidden=q&&!r.dataset.n.includes(q));return}up()}}
 $('#bLista').onclick=dLista;
-$('#bCopLista').onclick=()=>{const I=Object.values(S.insumos);let t='*Lista de compras — Bistrô 3330*\n';for(const c of CATS){const G=I.filter(i=>icat(i)===c).sort((a,b)=>a.nome.localeCompare(b.nome));if(!G.length)continue;t+='\n*'+c+'*\n'+G.map(i=>'☐ '+i.nome+' ('+i.un+')'+(num(i.qtd)<num(i.min)?' — REPOR':'')).join('\n')+'\n'}copy(t,'Lista copiada')};
+$('#bCopLista').onclick=()=>{const I=Object.values(S.insumos);let t='*Lista de compras — Pela Fé Restaurante*\n';for(const c of CATS){const G=I.filter(i=>icat(i)===c).sort((a,b)=>a.nome.localeCompare(b.nome));if(!G.length)continue;t+='\n*'+c+'*\n'+G.map(i=>'☐ '+i.nome+' ('+i.un+')'+(num(i.qtd)<num(i.min)?' — REPOR':'')).join('\n')+'\n'}copy(t,'Lista copiada')};
 const H2='e0a8fe2a8c74791d70917ccc82f1f02058b6fc57a479d2e59467ba1792d64278';const H='e15fcb3d1d460ddb596275e355580d73b099acc6450a34d99cb73807fcb6c9bb';
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:t==='080224'?H2:''}}
 $('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();if(await sha(v)===H){try{localStorage.setItem('b3330ok','e15fcb3d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
@@ -603,7 +604,7 @@ function qrLink(){const d=cdia();if(!d)return CARD_URL;const o=(d.ids||[]).map(i
 function dQR(){const d=cdia(),link=qrLink();let svg='';try{const q=qrcode(0,'M');q.addData(link);q.make();svg=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){svg='<p class="tag">Não consegui gerar o QR.</p>'}
   const local=!(window.claude&&window.claude.use);
   open(`<h2>QR Code do cardápio</h2><p class="hint">${d?`Cardápio do dia ${dBR(d.data)}: ${(d.ids||[]).length} pratos e sobremesas, mais saladas e bebidas.${d.data!==hoje()?' <b>Atenção: montado em outro dia.</b>':''}`:'Cardápio do dia ainda não montado — este QR abre o cardápio completo.'} O cliente aponta a câmera e vê só o cardápio, sem senha.</p>
-  <div id="qrBox" style="background:#fff;padding:16px;display:grid;place-items:center"><div style="width:min(300px,100%)">${svg}</div><div style="color:#1d4d38;font-weight:800;font-stretch:112%;font-size:20px;margin-top:6px">Bistrô 3330 · Cardápio${d?' do dia '+dBR(d.data):''}</div></div>
+  <div id="qrBox" style="background:#fff;padding:16px;display:grid;place-items:center"><div style="width:min(300px,100%)">${svg}</div><div style="color:#16213a;font-weight:800;font-stretch:112%;font-size:20px;margin-top:6px">Pela Fé Restaurante · Cardápio${d?' do dia '+dBR(d.data):''}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="qCopy">Copiar link do cardápio</button><button type="button" id="qPed">Copiar link de pedidos online</button><a href="${esc(link)}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border:2px solid var(--green);color:inherit;font-weight:700;text-decoration:none">Abrir página do cliente</a>${local?'<button type="button" id="qPng">Baixar imagem</button>':''}</div>
   <p class="muted" style="font-size:13px;margin:0">Dica: tire um print desta tela ou imprima e coloque nas mesas. Toda vez que montar o cardápio do dia, um QR novo é gerado.</p>
   <div class="dlgacts"><button value="x" formnovalidate>Fechar</button></div>`,()=>true);
@@ -684,7 +685,7 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   const baseHtml=BASE_REC.filter(r=>r.ids.some(i=>baseQ[i]>0)).map(r=>`<article class="rc"><h3>${r.n}</h3><ul>${r.ids.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}${r.agua&&baseQ[r.agua[0]]?`<li><b>${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')}</b> de água</li>`:''}</ul><ol>${r.s.map(x=>`<li>${x}</li>`).join('')}</ol></article>`).join('');
   const temp=TEMP_IDS.filter(i=>baseQ[i]>0).map(i=>`<li><b>${fmtQt(baseQ[i],un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('');
   const protHtml=L.filter(([id,n])=>n>0).map(([id,n])=>{const R=REC[id];const P=prot[id]||{};return `<article class="rc"><h3>${esc(S.pratos[id].nome)} <span class="muted" style="font-size:15px">· ${n} porções</span></h3>${Object.keys(P).length?`<ul>${Object.entries(P).map(([i,q])=>`<li><b>${fmtQt(q,un(i))}</b> de ${esc(nm(i).toLowerCase())}</li>`).join('')}</ul>`:'<p class="muted">Sem ficha técnica.</p>'}${R?`<ol>${R.s.map(x=>`<li>${x}</li>`).join('')}</ol>`:''}</article>`}).join('');
-  const T=[`*Produção do dia ${dBR(d.data)} — Bistrô 3330*`,`Pratos: ${L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0)}`,'','*🍚 BASE (acompanhamentos)*'];
+  const T=[`*Produção do dia ${dBR(d.data)} — Pela Fé Restaurante*`,`Pratos: ${L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0)}`,'','*🍚 BASE (acompanhamentos)*'];
   for(const r of BASE_REC){const ids=r.ids.filter(i=>baseQ[i]>0);if(!ids.length)continue;T.push(`*${r.n}:* `+ids.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', ')+(r.agua&&baseQ[r.agua[0]]?` + ${fmtQt(baseQ[r.agua[0]]*r.agua[1],'L')} de água`:''))}
   const tt=TEMP_IDS.filter(i=>baseQ[i]>0);if(tt.length)T.push('*Temperos:* '+tt.map(i=>fmtQt(baseQ[i],un(i))+' de '+nm(i).toLowerCase()).join(', '));
   T.push('','*🥩 PROTEÍNAS E PRATOS*');
@@ -733,7 +734,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-edcli
 /* impressão térmica */
 function cupomHTML(c,titulo){const T=cmdTot(c);const lab=/^\d+$/.test(c.mesa)?'Mesa '+c.mesa:c.mesa;const sl=salao();const L=(a,b)=>`<div class="cl"><span>${a}</span><span>${b}</span></div>`;
   const pes=Math.max(1,Math.round(num(c.pessoas)||1));const now=new Date(c.fechada||Date.now());
-  return `<div class="ch"><b>BISTRÔ 3330</b><br>Av. Abelardo Bueno, 3330<br>Barra Olímpica · Rio de Janeiro</div><div class="cs"></div>
+  return `<div class="ch"><b>PELA FÉ RESTAURANTE</b><br>Av. Abelardo Bueno, 3330<br>Barra Olímpica · Rio de Janeiro</div><div class="cs"></div>
   <div class="cc"><b>${esc(titulo)}</b></div>${L(esc(lab),dBR(hoje())+' '+hhmm(now))}${c.nome?L('Cliente',esc(c.nome)):''}<div class="cs"></div>
   ${(c.itens||[]).map(i=>`<div>${i.q}x ${esc(i.n)}</div>${L('&nbsp;&nbsp;'+i.q+' x '+brl(i.pu),brl(i.q*i.pu))}`).join('')}<div class="cs"></div>
   ${L('Subtotal',brl(T.sub))}${T.serv?L('Serviço 10%',brl(T.serv)):''}${T.desc?L('Desconto','- '+brl(T.desc)):''}<div class="cl ct"><span>TOTAL</span><span>${brl(T.tot)}</span></div>
@@ -793,7 +794,7 @@ function rMesas(){const box=$('#mesaGrid');if(!box)return;const sl=salao();const
     <p class="muted" style="font-size:14px">${fh.length} contas fechadas · ticket médio ${brl(fec/fh.length)}${serv?` · serviço (10%) ${brl(serv)}`:''}${desc?` · descontos ${brl(desc)}`:''}</p>
     <div class="list">${fh.sort((a,b)=>b.fechada-a.fechada).map(c=>`<div class="row" style="grid-template-columns:4em minmax(0,1fr) auto"><span class="num muted">${hhmm(c.fechada)}</span><span>${/^\d+$/.test(c.mesa)?'Mesa '+esc(c.mesa):esc(c.mesa)}${c.nome?' · '+esc(c.nome):''}<small>${(c.itens||[]).map(i=>i.q+'× '+esc(i.n)).join(', ')}</small><small>${(c.pagamentos||[]).map(p=>esc(p.f)+' '+brl(p.v)).join(' + ')}</small></span><b class="num v-in">${brl(c.total)}</b><button class="x" data-reimp="${esc(c.id)}" title="Imprimir" aria-label="Imprimir cupom" style="font-size:16px">🖨</button></div>`).join('')}</div>`:'<p class="empty">Nenhuma conta fechada hoje.</p>'}
 function fechTexto(){const fh=Object.values(S.comandas||{}).filter(c=>c.status==='fechada'&&c.data===hoje());const por={};let t=0;for(const c of fh){t+=num(c.total);for(const p of c.pagamentos||[])por[p.f]=(por[p.f]||0)+num(p.v)}
-  return [`*Fechamento de caixa — ${dBR(hoje())} — Bistrô 3330*`,'',...FORMAS.filter(f=>por[f]).map(f=>`${f}: ${brl(por[f])}`),'',`*Total: ${brl(t)}*`,`Contas fechadas: ${fh.length}`,fh.length?`Ticket médio: ${brl(t/fh.length)}`:''].join('\n')}
+  return [`*Fechamento de caixa — ${dBR(hoje())} — Pela Fé Restaurante*`,'',...FORMAS.filter(f=>por[f]).map(f=>`${f}: ${brl(por[f])}`),'',`*Total: ${brl(t)}*`,`Contas fechadas: ${fh.length}`,fh.length?`Ticket médio: ${brl(t/fh.length)}`:''].join('\n')}
 function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   if(!c){c={id:uid(),mesa:String(m),status:'aberta',aberta:Date.now(),data:hoje(),itens:[],servico:salao().servico,desconto:0,pessoas:1};}
   const P=Object.values(S.pratos).filter(p=>!p.exemplo&&precoVenda(p)>0).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
@@ -846,7 +847,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   draw();drawP()}
 $('#mesaGrid').onclick=e=>{const b=e.target.closest('[data-mesa]');if(b)dMesa(b.dataset.mesa)};
 $('#mesaN').onchange=e=>{const n=Math.max(1,Math.min(60,Math.round(num(e.target.value))));put('config',{...(S.config.salao||{}),id:'salao',n})};
-$('#fechCopy').onclick=()=>copy(fechTexto(),'Fechamento copiado');$('#fechPrint').onclick=()=>imprimir('<div class="ch"><b>BISTRÔ 3330</b></div><div class="cs"></div>'+esc(fechTexto()).replace(/\*/g,'').replace(/\n/g,'<br>'));$('#fechBox').addEventListener('click',e=>{const b=e.target.closest('[data-reimp]');if(b)imprimir(cupomHTML(S.comandas[b.dataset.reimp],'CUPOM DE PAGAMENTO'))});$('#prPapel').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',papel:e.target.value});$('#prAuto').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',auto:e.target.checked});
+$('#fechCopy').onclick=()=>copy(fechTexto(),'Fechamento copiado');$('#fechPrint').onclick=()=>imprimir('<div class="ch"><b>PELA FÉ RESTAURANTE</b></div><div class="cs"></div>'+esc(fechTexto()).replace(/\*/g,'').replace(/\n/g,'<br>'));$('#fechBox').addEventListener('click',e=>{const b=e.target.closest('[data-reimp]');if(b)imprimir(cupomHTML(S.comandas[b.dataset.reimp],'CUPOM DE PAGAMENTO'))});$('#prPapel').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',papel:e.target.value});$('#prAuto').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',auto:e.target.checked});
 $('#fechWa').onclick=e=>{e.currentTarget.href='https://wa.me/?text='+encodeURIComponent(fechTexto())};
 
 /* eventos */
