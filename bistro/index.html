@@ -116,7 +116,7 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
   <div data-perc></div>
   <div class="kpis"><div><span class="lbl">Vendido hoje</span><b class="num" id="kVH">—</b></div><div><span class="lbl">Vendido no período</span><b class="num" id="kVP">—</b></div><div><span class="lbl">Lucro no período</span><b class="num" id="kLL">—</b></div></div>
   <h3>Quanto custa, quanto vende, quanto lucra (por prato)</h3>
-  <p class="muted" style="font-size:14px;margin-top:0">Custo = média do que você pagou nos insumos (ficha técnica). Lucro por prato = preço de venda − impostos e taxas − custo dos insumos. Receita <b class="num" id="kLR">—</b> · custo dos insumos <b class="num" id="kLC">—</b> · CMV <b class="num" id="kLM">—</b></p>
+  <p class="muted" style="font-size:14px;margin-top:0">Custo = média do que você pagou nos insumos (ficha técnica). Lucro por prato = preço de venda − impostos e taxas − custo dos insumos − despesas fixas (aluguel, condomínio, luz) por prato. Receita <b class="num" id="kLR">—</b> · custo dos insumos <b class="num" id="kLC">—</b> · CMV <b class="num" id="kLM">—</b></p>
   <table class="stack"><thead><tr><th>Prato</th><th class="n">Vendidos</th><th class="n">Custo p/ prato</th><th class="n">Vende por</th><th class="n">Lucro p/ prato</th><th class="n">Lucro total</th></tr></thead><tbody id="tLucro"></tbody></table><p class="muted" id="lucNota" style="font-size:13px" hidden>“—” = prato ainda sem custo. Lance as compras dos insumos em Saídas para o app calcular.</p>
   <div class="cols" style="margin-top:28px"><div><h3>Por forma de pagamento</h3><div id="vPg"></div></div><div><h3>Vendas lançadas</h3><input id="buscaV" type="search" placeholder="Buscar venda" style="margin-bottom:8px"><div class="list" id="lancV"></div></div></div>
   <h2 style="margin-top:30px">Impressora térmica</h2>
@@ -242,7 +242,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 
 <section id="pratos" hidden>
   <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between;margin-bottom:16px">
-    <p style="margin:0;max-width:62ch">Preço sugerido = custo dos insumos por porção ÷ (1 − impostos − taxas − custos fixos − margem). O CMV é o custo dos insumos sobre o preço que você pratica; a linha marca a meta definida em Ajustes.</p>
+    <p style="margin:0;max-width:62ch">Preço sugerido = (custo dos insumos + despesas fixas por prato) ÷ (1 − impostos − taxas − margem). As despesas fixas (aluguel, condomínio, luz…) são divididas pelos pratos vendidos no mês. O CMV é o custo dos insumos sobre o preço que você pratica; a linha marca a meta definida em Ajustes.</p>
     <button class="pri" id="bNovoPrato">+ Novo prato</button>
   </div>
   <p class="muted" id="semCusto" style="font-size:14px" hidden></p>
@@ -258,13 +258,18 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 </style>
 <section id="ajustes" hidden>
   <h2>Percentuais da precificação</h2>
-  <p class="muted" style="max-width:62ch">Esses percentuais saem do preço de venda. Custos fixos é o rateio de aluguel, salários, energia etc. sobre o faturamento.</p>
+  <p class="muted" style="max-width:62ch">Esses percentuais saem do preço de venda.</p>
   <form class="form" id="fCfg">
     <label>Impostos (%)<input type="number" step="0.1" min="0" name="impostos" inputmode="decimal"></label>
     <label>Taxas de cartão / app (%)<input type="number" step="0.1" min="0" name="taxas" inputmode="decimal"></label>
-    <label>Custos fixos rateados (%)<input type="number" step="0.1" min="0" name="fixos" inputmode="decimal"></label>
     <label>Margem de lucro desejada (%)<input type="number" step="0.1" min="0" name="margem" inputmode="decimal"></label>
     <label>Meta de CMV (%)<input type="number" step="0.1" min="0" name="cmvMeta" inputmode="decimal"></label>
+    <h3 class="full" style="margin:14px 0 0">Despesas fixas do mês</h3>
+    <label>Aluguel + condomínio (R$)<input type="number" step="0.01" min="0" name="aluguel" inputmode="decimal"></label>
+    <label>Luz (R$)<input type="number" step="0.01" min="0" name="luz" inputmode="decimal"></label>
+    <label>Outras despesas fixas (R$)<input type="number" step="0.01" min="0" name="outrosFix" inputmode="decimal" placeholder="água, gás, salários…"></label>
+    <label>Dias abertos no mês<input type="number" step="1" min="1" max="31" name="dias" inputmode="numeric"></label>
+    <p class="full muted" id="fixInfo" style="margin:0;font-size:14px"></p>
     <div class="full"><span class="lbl">Total descontado do preço</span><div class="sumpct num" id="sumPct">—</div></div>
     <div class="full"><button class="pri" type="submit">Salvar percentuais</button></div>
   </form>
@@ -364,7 +369,10 @@ const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dBR=s=>{const [y,m,d]=String(s).split('-');return d+'/'+m};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const DEF={impostos:6,taxas:3,fixos:15,margem:15,cmvMeta:32};
+const DEF={impostos:6,taxas:3,margem:15,cmvMeta:32,aluguel:2300,luz:900,outrosFix:0,dias:26};
+const fixoMes=c=>num(c.aluguel)+num(c.luz)+num(c.outrosFix);
+const pratosMes=c=>Math.max(1,(typeof prodTotal==='function'?prodTotal():45)*Math.max(1,num(c.dias)||26));
+const fixoPrato=p=>{const g=p&&grupo(p);if(g!=='Pratos'&&g!=='Especiais')return 0;const c=cfg();return fixoMes(c)/pratosMes(c)};
 const CAT_OUT=['Compra de insumos','Aluguel','Salários','Energia, água e gás','Embalagens','Impostos','Manutenção','Marketing','Retirada do dono','Outros'];
 const CAT_IN=['Vendas no salão','Delivery','Aporte','Outros'];
 const UNS=['kg','g','L','ml','un'];const CATS=['Carnes','Hortifruti','Mercearia','Laticínios e ovos','Bebidas','Embalagens','Outros'];const icat=i=>CATS.includes(i.cat)?i.cat:'Outros';
@@ -388,8 +396,8 @@ const pic=p=>p.img==='none'&&!p.foto?'':p.foto?`<img src="${esc(p.foto)}" alt="$
 const GRUPOS=['Cafe','Pratos','Especiais','Saladas','Sobremesas','Sucos','Refrigerantes','Águas','Cervejas','Bebidas'];const GNOME={Cafe:'Café da manhã',Pratos:'Pratos clássicos e carnes',Especiais:'Pratos especiais e grelhados',Águas:'Águas',Cervejas:'Cervejas em lata',Sucos:'Sucos naturais',Bebidas:'Outras bebidas'};const gn=g=>GNOME[g]||g;const grupo=p=>GRUPOS.includes(p.grupo)?p.grupo:'Pratos';
 /* cálculos */
 const custoPorcao=p=>{let t=0;for(const g of p.ingr||[]){const i=S.insumos[g.insumo];if(i)t+=num(g.qtd)*num(i.custo)}return t/Math.max(num(p.rend)||1,1e-9)};
-const pctTotal=p=>{const c=cfg();return num(c.impostos)+num(c.taxas)+num(c.fixos)+(p&&p.margem!==''&&p.margem!=null?num(p.margem):num(c.margem))};
-const precoSug=p=>{const t=pctTotal(p);return t<100?custoPorcao(p)/(1-t/100):null};
+const pctTotal=p=>{const c=cfg();return num(c.impostos)+num(c.taxas)+(p&&p.margem!==''&&p.margem!=null?num(p.margem):num(c.margem))};
+const precoSug=p=>{const t=pctTotal(p);return t<100?(custoPorcao(p)+fixoPrato(p))/(1-t/100):null};
 const precoVenda=p=>num(p.preco)||precoSug(p)||0;
 function inPer(d){const h=hoje();if(per==='tudo')return true;if(per==='hoje')return d===h;if(per==='mes')return d.slice(0,7)===h.slice(0,7);
   const x=new Date();x.setDate(x.getDate()-6);const lim=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return d>=lim&&d<=h}
@@ -422,16 +430,17 @@ function rEstoque(){const I=Object.values(S.insumos).sort((a,b)=>a.nome.localeCo
 
 function rPratos(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeCompare(b.nome));const c=cfg();{const n=P.filter(p=>!custoPorcao(p)).length;$('#semCusto').hidden=!n;$('#semCusto').textContent=n+' itens ainda sem custo calculado. Quando você lançar as compras em Saídas (quantidade e preço), o custo e o preço sugerido aparecem sozinhos.'}
   $('#cards').innerHTML=P.length?P.map(p=>{const cu=custoPorcao(p),sg=precoSug(p),pv=num(p.preco),cmv=pv?cu/pv*100:null;
-    const lucro=pv?pv*(1-(num(c.impostos)+num(c.taxas)+num(c.fixos))/100)-cu:null;
+    const fx=fixoPrato(p);const lucro=pv?pv*(1-(num(c.impostos)+num(c.taxas))/100)-cu-fx:null;
     const ft=(p.ingr||[]).map(g=>{const i=S.insumos[g.insumo];return `<div><span>${i?esc(i.nome):'<span class="tag">insumo apagado</span>'}</span><span class="num muted">${fmtQ(g.qtd)} ${i?esc(i.un):''}</span><b class="num">${i?brl(num(g.qtd)*num(i.custo)):'—'}</b></div>`}).join('');
     return `<article class="card">${pic(p)?`<div class="pic${p.foto?' foto':''}">${pic(p)}</div>`:''}${p.dia==='sexta'?'<span class="sexta">Só sexta-feira</span>':''}<div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(p.nome)}</h3><button class="lnk" data-edprato="${esc(p.id)}">Editar</button></div>
-    <div class="lbl">Custo dos insumos por porção: <b class="num" style="color:var(--ink)">${cu?brl(cu):'—'}</b>${num(p.rend)>1?' · rende '+fmtQ(p.rend)+' porções':''}</div>
+    <div class="lbl">Custo dos insumos por porção: <b class="num" style="color:var(--ink)">${cu?brl(cu):'—'}</b>${num(p.rend)>1?' · rende '+fmtQ(p.rend)+' porções':''}${fx?`<br>Despesas fixas por prato: <b class="num" style="color:var(--ink)">${brl(fx)}</b>`:''}</div>
     <div class="price"><div class="sug"><span class="lbl">Preço sugerido</span><b class="num">${sg==null||!cu?'—':brl(sg)}</b></div><div><span class="lbl">Preço praticado</span><b class="num">${pv?brl(pv):'—'}</b></div></div>
     ${pv&&cu?`<div><div class="lbl" style="display:flex;justify-content:space-between"><span>CMV ${pct(cmv)}</span><span>Lucro por porção ${brl(lucro)}</span></div><div class="meter"><i class="${cmv>num(c.cmvMeta)?'hi':''}" style="width:${Math.min(cmv,100)}%"></i><s style="left:${Math.min(num(c.cmvMeta),100)}%"></s></div>${sg&&pv<sg?`<p class="tag" style="margin:6px 0 0">Abaixo do sugerido em ${brl(sg-pv)}</p>`:''}</div>`:''}
     <details><summary>Ficha técnica (${(p.ingr||[]).length} itens)</summary><div class="ft">${ft||'<p class="muted">Sem ingredientes.</p>'}</div></details></article>`}).join(''):'<p class="empty">Nenhum prato. Cadastre os insumos no Estoque e depois monte a ficha técnica em “Novo prato”.</p>'}
 
+function fixInfoTxt(c){const m=fixoMes(c),n=pratosMes(c);$('#fixInfo').textContent=`Total fixo: ${brl(m)} por mês · ${typeof prodTotal==='function'?prodTotal():45} pratos/dia (da aba Produção) × ${Math.max(1,num(c.dias)||26)} dias = ${n} pratos no mês · ${brl(m/n)} por prato. Entra no preço dos pratos e especiais (bebidas e sobremesas não).`}
 function rCfg(){const c=cfg(),f=$('#fCfg');for(const k of Object.keys(DEF)){const el=f.elements[k];if(el&&document.activeElement!==el)el.value=c[k]}
-  const t=num(c.impostos)+num(c.taxas)+num(c.fixos)+num(c.margem);$('#sumPct').textContent=pct(t);$('#sumPct').style.color=t>=100?'var(--red)':''}
+  const t=num(c.impostos)+num(c.taxas)+num(c.margem);fixInfoTxt(c);$('#sumPct').textContent=pct(t);$('#sumPct').style.color=t>=100?'var(--red)':''}
 
 /* diálogos */
 const dlg=$('#dlg'),dF=$('#dForm');
@@ -725,7 +734,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-edcli
 function cupomHTML(c,titulo){const T=cmdTot(c);const lab=/^\d+$/.test(c.mesa)?'Mesa '+c.mesa:c.mesa;const sl=salao();const L=(a,b)=>`<div class="cl"><span>${a}</span><span>${b}</span></div>`;
   const pes=Math.max(1,Math.round(num(c.pessoas)||1));const now=new Date(c.fechada||Date.now());
   return `<div class="ch"><b>BISTRÔ 3330</b><br>Av. Abelardo Bueno, 3330<br>Barra Olímpica · Rio de Janeiro</div><div class="cs"></div>
-  <div class="cc"><b>${esc(titulo)}</b></div>${L(esc(lab),dBR(hoje())+' '+hhmm(now))}<div class="cs"></div>
+  <div class="cc"><b>${esc(titulo)}</b></div>${L(esc(lab),dBR(hoje())+' '+hhmm(now))}${c.nome?L('Cliente',esc(c.nome)):''}<div class="cs"></div>
   ${(c.itens||[]).map(i=>`<div>${i.q}x ${esc(i.n)}</div>${L('&nbsp;&nbsp;'+i.q+' x '+brl(i.pu),brl(i.q*i.pu))}`).join('')}<div class="cs"></div>
   ${L('Subtotal',brl(T.sub))}${T.serv?L('Serviço 10%',brl(T.serv)):''}${T.desc?L('Desconto','- '+brl(T.desc)):''}<div class="cl ct"><span>TOTAL</span><span>${brl(T.tot)}</span></div>
   ${pes>1?L('Por pessoa ('+pes+')',brl(T.tot/pes)):''}
@@ -750,9 +759,9 @@ function rVendas(){const L=Object.values(S.lancamentos).filter(l=>l.tipo==='in')
   $('#lancV').innerHTML=R.length?R.map(rowL).join(''):'<p class="empty">Nenhuma venda no período.</p>';
   const pg={};for(const l of L)if(inPer(l.data))pg[l.pgto||'Sem forma']=(pg[l.pgto||'Sem forma']||0)+num(l.valor);$('#vPg').innerHTML=bars(pg,'');
   /* lucro por prato */
-  const c=cfg(),pd=(num(c.impostos)+num(c.taxas))/100;const m=vendidos();let rec=0,cus=0,qq=0;
-  const rows=Object.entries(m).map(([id,o])=>{const p=S.pratos[id];const cu=custoPorcao(p);const pm=o.q?o.v/o.q:0;const luc=pm*(1-pd)-cu;rec+=o.v;cus+=cu*o.q;qq+=o.q;return {p,o,cu,pm,luc}}).sort((a,b)=>b.luc*b.o.q-a.luc*a.o.q);
-  const ded=rec*pd,lb=rec-cus-ded;$('#lucNota').hidden=!rows.some(r=>!r.cu);
+  const c=cfg(),pd=(num(c.impostos)+num(c.taxas))/100;const m=vendidos();let rec=0,cus=0,qq=0,fxs=0;
+  const rows=Object.entries(m).map(([id,o])=>{const p=S.pratos[id];const cu=custoPorcao(p);const pm=o.q?o.v/o.q:0;const fx=fixoPrato(p);const luc=pm*(1-pd)-cu-fx;rec+=o.v;cus+=cu*o.q;fxs+=fx*o.q;qq+=o.q;return {p,o,cu,pm,luc}}).sort((a,b)=>b.luc*b.o.q-a.luc*a.o.q);
+  const ded=rec*pd,lb=rec-cus-ded-fxs;$('#lucNota').hidden=!rows.some(r=>!r.cu);
   $('#kLR').textContent=brl(rec);$('#kLC').textContent=brl(cus);$('#kLL').textContent=brl(lb);$('#kLL').style.color=lb<0?'var(--red)':'';
   $('#kLM').textContent=rec?pct(cus/rec*100):'—';
   $('#tLucro').innerHTML=rows.length?rows.map(({p,o,cu,pm,luc})=>`<tr><td data-l="Prato"><b>${esc(p.nome)}</b></td><td class="n num" data-l="Vendidos">${fmtQ(o.q)}</td><td class="n num" data-l="Custo p/ prato">${cu?brl(cu):'—'}</td><td class="n num" data-l="Vende por">${brl(pm)}</td><td class="n num" data-l="Lucro p/ prato" style="color:${luc<0?'var(--red)':'var(--green)'};font-weight:800">${cu?brl(luc):'—'}</td><td class="n num" data-l="Lucro total" style="font-weight:800">${cu?brl(luc*o.q):'—'}</td></tr>`).join('')+`<tr class="ch"><td>Total</td><td class="n num">${fmtQ(qq)}</td><td class="n num">${brl(cus)}</td><td class="n num">${brl(rec)}</td><td></td><td class="n num">${brl(lb)}</td></tr>`:'<tr><td colspan="6" class="empty">Nenhum prato vendido no período.</td></tr>'}
@@ -777,18 +786,19 @@ function rMesas(){const box=$('#mesaGrid');if(!box)return;const sl=salao();const
   const ab=abertas();let emAb=0;for(const c of ab)emAb+=cmdTot(c).tot;
   const fh=Object.values(S.comandas||{}).filter(c=>c.status==='fechada'&&c.data===hoje());let fec=0;for(const c of fh)fec+=num(c.total);
   $('#kMA').textContent=ab.length;$('#kMV').textContent=brl(emAb);$('#kMF').textContent=brl(fec);
-  box.innerHTML=nomes.map(m=>{const c=cmdMesa(m);const t=c?cmdTot(c).tot:0;const lab=/^\d+$/.test(m)?'Mesa '+m:m;return `<button class="mesa${c?' on':''}" data-mesa="${esc(m)}"><b>${esc(lab)}</b>${c?`<span class="num">${brl(t)}</span><small>${(c.itens||[]).reduce((s,i)=>s+num(i.q),0)} itens · desde ${hhmm(c.aberta)}</small>`:'<small>livre</small>'}</button>`}).join('');
+  box.innerHTML=nomes.map(m=>{const c=cmdMesa(m);const t=c?cmdTot(c).tot:0;const lab=/^\d+$/.test(m)?'Mesa '+m:m;return `<button class="mesa${c?' on':''}" data-mesa="${esc(m)}"><b>${esc(lab)}</b>${c?`${c.nome?`<small style="color:var(--ink);font-weight:700">${esc(c.nome)}</small>`:''}<span class="num">${brl(t)}</span><small>${(c.itens||[]).reduce((s,i)=>s+num(i.q),0)} itens · desde ${hhmm(c.aberta)}</small>`:'<small>livre</small>'}</button>`}).join('');
   /* fechamento */
   const por={};let serv=0,desc=0;for(const c of fh){serv+=cmdTot(c).serv;desc+=num(c.desconto);for(const p of c.pagamentos||[])por[p.f]=(por[p.f]||0)+num(p.v)}
   $('#fechBox').innerHTML=fh.length?`<div class="fech">${FORMAS.filter(f=>por[f]).map(f=>`<div><span>${f}</span><b class="num">${brl(por[f])}</b></div>`).join('')}<div class="t"><span>Total vendido</span><b class="num">${brl(fec)}</b></div></div>
     <p class="muted" style="font-size:14px">${fh.length} contas fechadas · ticket médio ${brl(fec/fh.length)}${serv?` · serviço (10%) ${brl(serv)}`:''}${desc?` · descontos ${brl(desc)}`:''}</p>
-    <div class="list">${fh.sort((a,b)=>b.fechada-a.fechada).map(c=>`<div class="row" style="grid-template-columns:4em minmax(0,1fr) auto"><span class="num muted">${hhmm(c.fechada)}</span><span>${/^\d+$/.test(c.mesa)?'Mesa '+esc(c.mesa):esc(c.mesa)}<small>${(c.itens||[]).map(i=>i.q+'× '+esc(i.n)).join(', ')}</small><small>${(c.pagamentos||[]).map(p=>esc(p.f)+' '+brl(p.v)).join(' + ')}</small></span><b class="num v-in">${brl(c.total)}</b><button class="x" data-reimp="${esc(c.id)}" title="Imprimir" aria-label="Imprimir cupom" style="font-size:16px">🖨</button></div>`).join('')}</div>`:'<p class="empty">Nenhuma conta fechada hoje.</p>'}
+    <div class="list">${fh.sort((a,b)=>b.fechada-a.fechada).map(c=>`<div class="row" style="grid-template-columns:4em minmax(0,1fr) auto"><span class="num muted">${hhmm(c.fechada)}</span><span>${/^\d+$/.test(c.mesa)?'Mesa '+esc(c.mesa):esc(c.mesa)}${c.nome?' · '+esc(c.nome):''}<small>${(c.itens||[]).map(i=>i.q+'× '+esc(i.n)).join(', ')}</small><small>${(c.pagamentos||[]).map(p=>esc(p.f)+' '+brl(p.v)).join(' + ')}</small></span><b class="num v-in">${brl(c.total)}</b><button class="x" data-reimp="${esc(c.id)}" title="Imprimir" aria-label="Imprimir cupom" style="font-size:16px">🖨</button></div>`).join('')}</div>`:'<p class="empty">Nenhuma conta fechada hoje.</p>'}
 function fechTexto(){const fh=Object.values(S.comandas||{}).filter(c=>c.status==='fechada'&&c.data===hoje());const por={};let t=0;for(const c of fh){t+=num(c.total);for(const p of c.pagamentos||[])por[p.f]=(por[p.f]||0)+num(p.v)}
   return [`*Fechamento de caixa — ${dBR(hoje())} — Bistrô 3330*`,'',...FORMAS.filter(f=>por[f]).map(f=>`${f}: ${brl(por[f])}`),'',`*Total: ${brl(t)}*`,`Contas fechadas: ${fh.length}`,fh.length?`Ticket médio: ${brl(t/fh.length)}`:''].join('\n')}
 function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   if(!c){c={id:uid(),mesa:String(m),status:'aberta',aberta:Date.now(),data:hoje(),itens:[],servico:salao().servico,desconto:0,pessoas:1};}
   const P=Object.values(S.pratos).filter(p=>!p.exemplo&&precoVenda(p)>0).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
   open(`<h2>${esc(lab)}</h2><p class="muted" style="margin:-8px 0 0;font-size:14px" id="cmInfo2"></p>
+  <label>Nome do cliente<input id="cmNome" list="cmNomes" placeholder="Opcional" value="${esc(c.nome||'')}" autocomplete="off"></label><datalist id="cmNomes">${Object.values(S.clientes||{}).map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>
   <div id="cmItens" class="cmi"></div>
   <div class="cmt" id="cmTot"></div>
   <div class="g2"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cmServ" style="width:22px;min-height:22px" ${c.servico?'checked':''}> Taxa de serviço 10%</label><label>Desconto (R$)<input id="cmDesc" type="number" step="0.01" min="0" inputmode="decimal" value="${num(c.desconto)||''}"></label></div>
@@ -809,7 +819,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   dF.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const p=S.pratos[a.dataset.add];const it=c.itens.find(i=>i.p===p.id);if(it)it.q++;else c.itens.push({p:p.id,n:p.nome,pu:precoVenda(p),q:1});saveCmd(c);draw();a.classList.add('ok');setTimeout(()=>a.classList.remove('ok'),250);return}
     const d=e.target.closest('[data-d]');if(d){const it=c.itens[+d.dataset.k];it.q+=+d.dataset.d;if(it.q<=0)c.itens.splice(+d.dataset.k,1);if(c.itens.length)saveCmd(c);else if(S.comandas[c.id]){rm('comandas',c.id)}draw();return}
     const g=e.target.closest('#cmCat button');if(g){cat=g.dataset.g;$('#cmBusca').value='';$('#cmCat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===g));drawP()}});
-  $('#cmBusca').oninput=drawP;$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
+  $('#cmBusca').oninput=drawP;$('#cmNome').oninput=e=>{c.nome=e.target.value.trim();if(c.itens.length)saveCmd(c)};$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
   $('#cmServ').onchange=e=>{c.servico=e.target.checked;if(c.itens.length)saveCmd(c);draw()};
   $('#cmDesc').oninput=e=>{c.desconto=num(e.target.value);if(c.itens.length)saveCmd(c);draw()};
   $('#cmPes').oninput=e=>{c.pessoas=Math.max(1,Math.round(num(e.target.value)||1));if(c.itens.length)saveCmd(c);draw()};
@@ -826,7 +836,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
         let sobra=troco;const pf=pays.map(p=>({f:p.f,v:num(p.v)}));for(let k=pf.length-1;k>=0&&sobra>0;k--)if(pf[k].f==='Dinheiro'){const r=Math.min(pf[k].v,sobra);pf[k].v=Math.round((pf[k].v-r)*100)/100;sobra-=r}
         const falta=[];for(const it of c.itens){const p=S.pratos[it.p];if(!p)continue;const f=it.q/(num(p.rend)||1);for(const g of p.ingr||[]){const i=S.insumos[g.insumo];if(!i)continue;const nq=num(S.insumos[i.id].qtd)-num(g.qtd)*f;if(nq<0)falta.push(i.nome);S.insumos[i.id]={...S.insumos[i.id],qtd:nq}}}
         const tocados=new Set();for(const it of c.itens){const p=S.pratos[it.p];for(const g of (p&&p.ingr)||[])tocados.add(g.insumo)}for(const id of tocados)if(S.insumos[id])put('insumos',S.insumos[id]);
-        const desc=lab+' — '+c.itens.map(i=>i.q+'× '+i.n).join(', ');const cat=/^\d+$/.test(c.mesa)?'Vendas no salão':c.mesa==='Viagem'?'Delivery':'Vendas no salão';
+        const desc=lab+(c.nome?' ('+c.nome+')':'')+' — '+c.itens.map(i=>i.q+'× '+i.n).join(', ');const cat=/^\d+$/.test(c.mesa)?'Vendas no salão':c.mesa==='Viagem'?'Delivery':'Vendas no salão';
         for(const p of pf)if(p.v>0)put('lancamentos',{id:uid(),tipo:'in',data:hoje(),cat,desc,valor:p.v,pgto:p.f,comanda:c.id});
         clearTimeout(cmdT);put('comandas',{...c,status:'fechada',fechada:Date.now(),data:hoje(),total:T.tot,pagamentos:pf,troco:Math.round(troco*100)/100});
         dlg.close();toast(lab+' fechada · '+brl(T.tot)+(troco>0.009?' · troco '+brl(troco):''));if(salao().auto)setTimeout(()=>imprimir(cupomHTML({...c,fechada:Date.now(),pagamentos:pf,troco:Math.round(troco*100)/100},'CUPOM DE PAGAMENTO')),300)}};
@@ -847,7 +857,7 @@ document.body.addEventListener('click',async e=>{const t=e.target.closest('butto
   if(d.del){if(t.dataset.sure){const o=await rm('lancamentos',d.del);lastDel={col:'lancamentos',obj:o};toast('Lançamento apagado (estoque não é revertido)',true)}else{t.dataset.sure=1;t.textContent='Apagar?';t.style.width='auto';t.style.color='var(--red)';setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent='×';t.style.width='';t.style.color=''}},3000)}}
   if(d.compra)dCompra(d.compra);if(d.ajuste)dAjuste(d.ajuste);if(d.edins)dIns(d.edins);if(d.edprato)dPrato(d.edprato)});
 $('#fCfg').onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),o={id:'geral'};for(const k of Object.keys(DEF))o[k]=num(fd.get(k));put('config',o);toast('Percentuais salvos — preços recalculados')};
-$('#fCfg').oninput=()=>{const f=$('#fCfg').elements;const t=['impostos','taxas','fixos','margem'].reduce((s,k)=>s+num(f[k].value),0);$('#sumPct').textContent=pct(t);$('#sumPct').style.color=t>=100?'var(--red)':''};
+$('#fCfg').oninput=()=>{const f=$('#fCfg').elements;fixInfoTxt({aluguel:f.aluguel.value,luz:f.luz.value,outrosFix:f.outrosFix.value,dias:f.dias.value});const t=['impostos','taxas','margem'].reduce((s,k)=>s+num(f[k].value),0);$('#sumPct').textContent=pct(t);$('#sumPct').style.color=t>=100?'var(--red)':''};
 $('#bLimpaEx').onclick=async()=>{if(!$('#bLimpaEx').dataset.ok){$('#bLimpaEx').dataset.ok=1;$('#bLimpaEx').textContent='Confirmar: apagar todos os exemplos';return}
   for(const col of ['lancamentos','pratos','insumos'])for(const o of Object.values(S[col]))if(o.exemplo)await rm(col,o.id);toast('Exemplos apagados')};
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt);toast(msg)}catch(e){toast('Não consegui copiar neste aparelho')}}
