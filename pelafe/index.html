@@ -559,7 +559,7 @@ function dVendasDia(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeC
     $('#vdPrev').textContent=n?`${n} pratos · total ${brl(t)} · custo dos insumos ${brl(c)} · CMV ${t?pct(c/t*100):'—'}`:'Nenhum prato ainda'};
   dF.oninput=up;dF.querySelectorAll('.st').forEach(b=>b.onclick=()=>{const i=dF.elements['q_'+b.dataset.p];i.value=Math.max(0,num(i.value)+num(b.dataset.st));up()});up()}
 
-let cmF='todos',cmUser=false;const DIAG=['Pratos','Especiais','Sobremesas'];const cdia=()=>S.config.dia||null;
+let cmF='todos',cmUser=false;const DIAG=['Pratos','Especiais','Saladas','Sobremesas'];const cdia=()=>S.config.dia||null;
 const ehSexta=()=>new Date().getDay()===5;
 const cmItens=()=>Object.values(S.pratos).filter(p=>!p.exemplo&&(cmF==='todos'||!DIAG.includes(grupo(p))||(cdia()&&(cdia().ids||[]).includes(p.id)))).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
 function rCardapio(){const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'todos'}$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===cmF));
@@ -605,7 +605,7 @@ function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar.
     toast((cx?'Caixa zerado. ':'')+(es?'Estoque zerado.':''))}}
 $('#bZerar').onclick=dZerar;
 function dMontar(){const d=cdia(),sel=new Set(d?d.ids||[]:[]);const P=Object.values(S.pratos).filter(p=>!p.exemplo&&DIAG.includes(grupo(p))).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
-  open(`<h2>Cardápio do dia</h2><p class="hint">Marque os pratos e sobremesas que saem hoje (${dBR(hoje())}). Saladas e bebidas aparecem sempre.</p>
+  open(`<h2>Cardápio do dia</h2><p class="hint">Marque os pratos, as saladas e as sobremesas que saem hoje (${dBR(hoje())}). As saladas são opcionais: marque só se tiver. Bebidas aparecem sempre.</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="mTodos">Marcar todos</button><button type="button" id="mNenhum">Desmarcar todos</button>${ehSexta()?'<button type="button" id="mSexta">Só os de sexta + marcados</button>':''}</div>
   ${DIAG.map(g=>{const L=P.filter(p=>grupo(p)===g);if(!L.length)return '';return `<div class="lc">${gn(g)}</div>`+L.map(p=>`<label class="md"><input type="checkbox" name="d" value="${esc(p.id)}" ${sel.has(p.id)?'checked':''}>${pic(p)||'<span></span>'}<span>${esc(p.nome)}${p.dia==='sexta'?' <span class="tag">sexta</span>':''}<small class="muted num" style="display:block">${num(p.preco)?brl(p.preco):'sem preço'}</small></span></label>`).join('')}).join('')}
   <p class="hint" id="mCount"></p>${acts('Salvar cardápio do dia')}`,fd=>{const ids=fd.getAll('d');put('config',{id:'dia',data:hoje(),ids});cmF='dia';cmUser=true;location.hash='cardapio';toast('Cardápio do dia salvo: '+ids.length+' itens');setTimeout(dQR,80)});
@@ -619,7 +619,7 @@ const CARD_URL='https://kuehne2027.github.io/Central-Assistente/pelafe/cardapio.
 function qrLink(){const d=cdia();if(!d)return CARD_URL;const o=(d.ids||[]).map(id=>S.pratos[id]&&S.pratos[id].ordem).filter(x=>x!=null).sort((a,b)=>a-b);return CARD_URL+'#d='+d.data+'&i='+o.join('.')}
 function dQR(){const d=cdia(),link=qrLink();let svg='';try{const q=qrcode(0,'M');q.addData(link);q.make();svg=q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){svg='<p class="tag">Não consegui gerar o QR.</p>'}
   const local=!(window.claude&&window.claude.use);
-  open(`<h2>QR Code do cardápio</h2><p class="hint">${d?`Cardápio do dia ${dBR(d.data)}: ${(d.ids||[]).length} pratos e sobremesas, mais saladas e bebidas.${d.data!==hoje()?' <b>Atenção: montado em outro dia.</b>':''}`:'Cardápio do dia ainda não montado — este QR abre o cardápio completo.'} O cliente aponta a câmera e vê só o cardápio, sem senha.</p>
+  open(`<h2>QR Code do cardápio</h2><p class="hint">${d?`Cardápio do dia ${dBR(d.data)}: ${(d.ids||[]).length} pratos, saladas e sobremesas, mais as bebidas.${d.data!==hoje()?' <b>Atenção: montado em outro dia.</b>':''}`:'Cardápio do dia ainda não montado — este QR abre o cardápio completo.'} O cliente aponta a câmera e vê só o cardápio, sem senha.</p>
   <div id="qrBox" style="background:#fff;padding:16px;display:grid;place-items:center"><div style="width:min(300px,100%)">${svg}</div><div style="color:#16213a;font-weight:800;font-stretch:112%;font-size:20px;margin-top:6px">Pela Fé Restaurante · Cardápio${d?' do dia '+dBR(d.data):''}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="qCopy">Copiar link do cardápio</button><button type="button" id="qPed">Copiar link de pedidos online</button><a href="${esc(link)}" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;border:2px solid var(--green);color:inherit;font-weight:700;text-decoration:none">Abrir página do cliente</a>${local?'<button type="button" id="qPng">Baixar imagem</button>':''}</div>
   <p class="muted" style="font-size:13px;margin:0">Dica: tire um print desta tela ou imprima e coloque nas mesas. Toda vez que montar o cardápio do dia, um QR novo é gerado.</p>
@@ -675,7 +675,7 @@ function fmtQt(q,un){q=Number(q)||0;if(un==='kg')return q<1?Math.ceil(q*1000-1e-
 const prodCfg=()=>S.config.prod||{};
 let prodT,prodTxt='';
 const prodTotal=()=>{const t=prodCfg().total;return t==null?45:Math.max(0,Math.round(num(t)))};
-const ehSobremesa=id=>S.pratos[id]&&grupo(S.pratos[id])==='Sobremesas';
+const ehSobremesa=id=>S.pratos[id]&&['Sobremesas','Saladas'].includes(grupo(S.pratos[id]));
 function prodPor(){const d=cdia();const ids=d?(d.ids||[]).filter(id=>S.pratos[id]):[];const pc=prodCfg();const fix=pc.data===(d&&d.data)?(pc.por||{}):{};
   const pr=ids.filter(id=>!ehSobremesa(id)),sb=ids.filter(ehSobremesa);
   const livres=pr.filter(id=>fix[id]==null);let resto=prodTotal()-pr.filter(id=>fix[id]!=null).reduce((s,id)=>s+num(fix[id]),0);resto=Math.max(0,resto);
@@ -688,7 +688,7 @@ function rProducao(){const d=cdia(),box=$('#prodBox');if(!box)return;
   $('#prodHead').textContent=`Cardápio de ${dBR(d.data)}${d.data!==hoje()?' (montado em outro dia)':''} · quantos pratos você vende em média por dia?`;
   const L=prodPor();
   if(!$('#prodPor').dataset.k||$('#prodPor').dataset.k!==d.data+L.map(x=>x[0]).join()){$('#prodPor').dataset.k=d.data+L.map(x=>x[0]).join();
-    $('#prodPor').innerHTML=L.map(([id,n])=>`<label class="pp"><span>${esc(S.pratos[id].nome)}${ehSobremesa(id)?' <small class="muted">(sobremesa)</small>':''}</span><input type="number" min="0" step="1" inputmode="numeric" data-id="${esc(id)}" value="${n}"></label>`).join('')+'<p class="muted" id="prodSoma" style="font-size:14px;margin:6px 0 0"></p>'}
+    $('#prodPor').innerHTML=L.map(([id,n])=>`<label class="pp"><span>${esc(S.pratos[id].nome)}${ehSobremesa(id)?' <small class="muted">('+(grupo(S.pratos[id])==='Saladas'?'salada':'sobremesa')+')</small>':''}</span><input type="number" min="0" step="1" inputmode="numeric" data-id="${esc(id)}" value="${n}"></label>`).join('')+'<p class="muted" id="prodSoma" style="font-size:14px;margin:6px 0 0"></p>'}
   else $('#prodPor').querySelectorAll('input[data-id]').forEach(el=>{if(document.activeElement!==el){const x=L.find(y=>y[0]===el.dataset.id);if(x)el.value=x[1]}});
   {const sp=L.filter(x=>!ehSobremesa(x[0])).reduce((s,x)=>s+x[1],0);$('#prodSoma').textContent=`Pratos: ${sp} de ${prodTotal()} por dia`+(sp!==prodTotal()?' — a soma está diferente do total':'');}
   if(document.activeElement!==$('#prodN'))$('#prodN').value=prodTotal();
