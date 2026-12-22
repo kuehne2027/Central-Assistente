@@ -35,7 +35,8 @@ input,select{min-height:44px;font-size:16px;border:2px solid var(--line);backgro
 html.ok #lock{display:none}
 </style>
 <script>window.APP_MODE='gestao'</script>
-<script>try{const k=window.APP_MODE==='caixa'?'pfCaixaOk':'b3330ok';if(localStorage.getItem(k)===(window.APP_MODE==='caixa'?'cx':'d1bd910d'))document.documentElement.classList.add('ok')}catch(e){}</script>
+<script>window.PF_FIXED=!!window.APP_MODE;try{window.APP_MODE=window.APP_MODE||localStorage.getItem('pfMode')||'gestao'}catch(e){window.APP_MODE=window.APP_MODE||'gestao'}
+try{const k=window.APP_MODE==='caixa'?'pfCaixaOk':'b3330ok';if(localStorage.getItem(k)===(window.APP_MODE==='caixa'?'cx':'d1bd910d'))document.documentElement.classList.add('ok')}catch(e){}</script>
 <div id="lock"><form id="lockF"><div class="lbl" style="color:rgb(246 241 227/.7)">Acesso restrito</div><img src="img/logo-192.jpg" alt="Pela Fé Restaurante" width="150" height="150" style="border-radius:50%;border:3px solid var(--gold);justify-self:center"><h2 style="text-align:center">Pela Fé<span>.</span></h2><label style="display:grid;gap:6px;font-weight:700">Senha<input id="lockP" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="lockErr"></p></form></div>
 <style>
 header{border-top:6px solid var(--gold);position:sticky;top:0;background:var(--hdr);color:#f6f1e3;z-index:5;border-bottom:3px solid var(--gold)}
@@ -53,7 +54,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--gold)}
   <div class="wrap">
     <div class="top"><h1 style="display:flex;align-items:center;gap:12px"><img src="img/logo-192.jpg" alt="" width="46" height="46" style="border-radius:50%;border:2px solid var(--gold);flex:none">Pela Fé <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
     <nav id="nav">
-      <a href="#mesas">Vendas</a><a href="#resumo">Resumo de vendas</a><a href="#saidas">Saídas</a><a href="#caixa">Fluxo de caixa</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#clientes">Clientes</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
+      <a href="#mesas">Vendas</a><a href="#resumo">Resumo de vendas</a><a href="#caixa">Fluxo de caixa</a><a href="#saidas">Saídas</a><a href="#estoque">Estoque</a><a href="#cardapio">Cardápio</a><a href="#producao">Produção</a><a href="#clientes">Clientes</a><a href="#pratos">Pratos e preços</a><a href="#ajustes">Ajustes</a>
     </nav>
   </div>
 </header>
@@ -121,15 +122,6 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
   <h2>Fechamento de caixa do dia</h2>
   <div id="fechBox"></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a id="fechWa" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none">Enviar fechamento no WhatsApp</a><button id="fechCopy">Copiar fechamento</button><button id="fechPrint">🖨 Imprimir fechamento</button></div>
-<div id="lucroBox">
-  <h2 style="margin-top:34px">Vendas e lucro</h2>
-  <div data-perc></div>
-  <div class="kpis"><div><span class="lbl">Vendido hoje</span><b class="num" id="kVH">—</b></div><div><span class="lbl">Vendido no período</span><b class="num" id="kVP">—</b></div><div><span class="lbl">Lucro no período</span><b class="num" id="kLL">—</b></div></div>
-  <h3>Quanto custa, quanto vende, quanto lucra (por prato)</h3>
-  <p class="muted" style="font-size:14px;margin-top:0">Custo = média do que você pagou nos insumos (ficha técnica). Lucro por prato = preço de venda − impostos e taxas − custo dos insumos − despesas fixas (aluguel, condomínio, luz) por prato. Receita <b class="num" id="kLR">—</b> · custo dos insumos <b class="num" id="kLC">—</b> · CMV <b class="num" id="kLM">—</b></p>
-  <table class="stack"><thead><tr><th>Prato</th><th class="n">Vendidos</th><th class="n">Custo p/ prato</th><th class="n">Vende por</th><th class="n">Lucro p/ prato</th><th class="n">Lucro total</th></tr></thead><tbody id="tLucro"></tbody></table><p class="muted" id="lucNota" style="font-size:13px" hidden>“—” = prato ainda sem custo. Lance as compras dos insumos em Saídas para o app calcular.</p>
-  <div class="cols" style="margin-top:28px"><div><h3>Por forma de pagamento</h3><div id="vPg"></div></div><div><h3>Vendas lançadas</h3><input id="buscaV" type="search" placeholder="Buscar venda" style="margin-bottom:8px"><div class="list" id="lancV"></div></div></div>
-</div>
 </section>
 
 <section id="saidas" hidden>
@@ -156,7 +148,15 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
       <h2 style="margin-top:28px">De onde veio</h2><div id="catIn"></div></div>
     <div><h2>Últimos 7 dias</h2><div id="dias"></div></div>
   </div>
-  <p class="muted" style="font-size:14px;margin-top:24px">Detalhe das vendas (fechamento do dia, lucro por prato): <a href="#resumo" style="color:var(--green);font-weight:700">Resumo de vendas</a> · despesas: <a href="#saidas" style="color:var(--green);font-weight:700">Saídas</a></p>
+  <div id="lucroBox">
+  <h2 style="margin-top:34px">Vendas e lucro</h2>
+  <p class="muted" style="font-size:14px;margin-top:0">Tudo o que foi vendido no Caixa de vendas (mesas, vendas do dia e avulsas). Usa o mesmo período escolhido lá em cima.</p>
+  <div class="kpis"><div><span class="lbl">Vendido hoje</span><b class="num" id="kVH">—</b></div><div><span class="lbl">Vendido no período</span><b class="num" id="kVP">—</b></div><div><span class="lbl">Lucro no período</span><b class="num" id="kLL">—</b></div></div>
+  <h3>Quanto custa, quanto vende, quanto lucra (por prato)</h3>
+  <p class="muted" style="font-size:14px;margin-top:0">Custo = média do que você pagou nos insumos (ficha técnica). Lucro por prato = preço de venda − impostos e taxas − custo dos insumos − despesas fixas (aluguel, condomínio, luz) por prato. Receita <b class="num" id="kLR">—</b> · custo dos insumos <b class="num" id="kLC">—</b> · CMV <b class="num" id="kLM">—</b></p>
+  <table class="stack"><thead><tr><th>Prato</th><th class="n">Vendidos</th><th class="n">Custo p/ prato</th><th class="n">Vende por</th><th class="n">Lucro p/ prato</th><th class="n">Lucro total</th></tr></thead><tbody id="tLucro"></tbody></table><p class="muted" id="lucNota" style="font-size:13px" hidden>“—” = prato ainda sem custo. Lance as compras dos insumos em Saídas para o app calcular.</p>
+  <div class="cols" style="margin-top:28px"><div><h3>Por forma de pagamento</h3><div id="vPg"></div></div><div><h3>Vendas lançadas</h3><input id="buscaV" type="search" placeholder="Buscar venda" style="margin-bottom:8px"><div class="list" id="lancV"></div></div></div>
+</div>
   <h2 style="margin-top:32px">Todos os lançamentos (entradas e saídas)</h2>
   <input id="busca" type="search" placeholder="Buscar por descrição ou categoria" style="margin-bottom:10px">
   <div class="list" id="lanc"></div>
@@ -288,7 +288,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <h2 style="margin-top:36px">Acesso</h2>
   <p class="muted">O app pede senha ao abrir e lembra neste aparelho. Use o botão para bloquear de novo.</p>
   <h3 style="margin-top:22px">Senha do Caixa de vendas</h3>
-  <p class="muted" style="font-size:14px;margin-top:0;max-width:62ch">A pessoa do caixa entra com esta senha e só vê Vendas e o fechamento do dia. Ela não abre a Gestão (estoque, custos, lucro, despesas). Senha inicial: caixa3330.</p>
+  <p class="muted" style="font-size:14px;margin-top:0;max-width:62ch">A pessoa do caixa entra com esta senha e só vê Vendas e o fechamento do dia. Ela não abre a Gestão (estoque, custos, lucro, despesas). Senha inicial: 08022024 (a mesma da Gestão).</p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:16px"><label style="display:grid;gap:4px;font-weight:700;font-size:14px">Nova senha do caixa<input id="cxSenha" type="text" autocomplete="off" style="width:14em"></label><button id="cxSalvar" class="pri">Salvar senha do caixa</button></div>
   <button id="bLock">Bloquear o app neste aparelho</button>
   <h2 style="margin-top:36px">Zerar</h2>
@@ -584,8 +584,9 @@ $('#bLista').onclick=dLista;
 $('#bCopLista').onclick=()=>{const I=Object.values(S.insumos);let t='*Lista de compras — Pela Fé Restaurante*\n';for(const c of CATS){const G=I.filter(i=>icat(i)===c).sort((a,b)=>a.nome.localeCompare(b.nome));if(!G.length)continue;t+='\n*'+c+'*\n'+G.map(i=>'☐ '+i.nome+' ('+i.un+')'+(num(i.qtd)<num(i.min)?' — REPOR':'')).join('\n')+'\n'}copy(t,'Lista copiada')};
 const H2='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';const H='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:t==='080224'?H2:''}}
-const HCX0='53c195f8a16344dd49e22d6ce0125e43e41010a7fb423a77752efb80c39b9be0';const hCaixa=()=>(S.config.acesso&&S.config.acesso.caixa)||HCX0;
-$('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();const hv=await sha(v);const cx=window.APP_MODE==='caixa';if(cx?(hv===hCaixa()||hv===H):hv===H){try{if(cx)localStorage.setItem('pfCaixaOk','cx');else localStorage.setItem('b3330ok','d1bd910d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
+const HCX0='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';const hCaixa=()=>(S.config.acesso&&S.config.acesso.caixa)||HCX0;
+$('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();const hv=await sha(v);const cx=window.APP_MODE==='caixa';if(!window.PF_FIXED&&(hv===H||hv===hCaixa())){const m=(hv===H&&hv===hCaixa())?window.APP_MODE:hv===H?'gestao':'caixa';if(m!==window.APP_MODE){try{localStorage.setItem('pfMode',m);localStorage.setItem(m==='caixa'?'pfCaixaOk':'b3330ok',m==='caixa'?'cx':'d1bd910d')}catch(_){}location.reload();return}}
+  if(cx?(hv===hCaixa()||hv===H):hv===H){try{if(cx)localStorage.setItem('pfCaixaOk','cx');else localStorage.setItem('b3330ok','d1bd910d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
 $('#bLock').onclick=()=>{try{localStorage.removeItem('b3330ok');localStorage.removeItem('pfCaixaOk')}catch(e){}document.documentElement.classList.remove('ok');$('#lockP').focus()};
 function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar. Isso não pode ser desfeito. Cardápio, pratos, preços e a lista de insumos continuam.</p>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="cx" checked style="width:22px;min-height:22px"> Caixa: apagar todos os lançamentos (${Object.keys(S.lancamentos).length})</label>
@@ -879,17 +880,17 @@ $('#bCsvEst').onclick=()=>copy(['Insumo\tUnidade\tQuantidade\tCusto médio\tValo
 
 /* abas */
 /* projetos separados: caixa de vendas x gestão (mesmo banco de dados) */
-const APP=window.APP_MODE||'full';
-$('#cxSalvar').onclick=async()=>{const v=$('#cxSenha').value.trim().toLowerCase();if(v.length<4){toast('Use pelo menos 4 caracteres');return}if(await sha(v)===H){toast('Use uma senha diferente da sua');return}put('config',{id:'acesso',caixa:await sha(v)});$('#cxSenha').value='';toast('Senha do caixa salva')};
-const TABS_CX=['mesas','resumo'],TABS_SO_CX=['mesas'],TABS_ALL=['mesas','resumo','saidas','caixa','estoque','cardapio','producao','clientes','pratos','ajustes'];
-const TABS=APP==='caixa'?TABS_CX:APP==='gestao'?TABS_ALL.filter(t=>!TABS_SO_CX.includes(t)):TABS_ALL;
-if(APP!=='full'){
-  const other=APP==='caixa'?'index.html':'caixa-vendas.html';
-  document.querySelectorAll('a[href^="#"]').forEach(x=>{const t=x.getAttribute('href').slice(1);if(TABS_ALL.includes(t)&&!TABS.includes(t)){if(x.parentElement&&x.parentElement.id==='nav')x.remove();else x.href=other+'#'+t}});
-  const lk=document.createElement('a');lk.href=other;lk.textContent=APP==='caixa'?'Gestão →':'Caixa de vendas →';lk.style.cssText='color:var(--gold);font-weight:800';$('#nav').appendChild(lk);
+const APP=window.APP_MODE;
+$('#cxSalvar').onclick=async()=>{const v=$('#cxSenha').value.trim().toLowerCase();if(v.length<4){toast('Use pelo menos 4 caracteres');return}put('config',{id:'acesso',caixa:await sha(v)});$('#cxSenha').value='';toast('Senha do caixa salva')};
+const TABS_CX=['mesas','resumo'],TABS_SO_CX=['mesas'],TABS_ALL=['mesas','resumo','caixa','saidas','estoque','cardapio','producao','clientes','pratos','ajustes'];
+const TABS=APP==='caixa'?TABS_CX:TABS_ALL.filter(t=>!TABS_CX.includes(t));
+if(true){
+  const other=window.PF_FIXED?(APP==='caixa'?'index.html':'caixa-vendas.html'):'#';
+  document.querySelectorAll('a[href^="#"]').forEach(x=>{const t=x.getAttribute('href').slice(1);if(TABS_ALL.includes(t)&&!TABS.includes(t)){if(x.parentElement&&x.parentElement.id==='nav')x.remove();else if(window.PF_FIXED)x.href=other+'#'+t;else x.replaceWith(document.createTextNode(x.textContent))}});
+  const lk=document.createElement('a');lk.href=other;lk.textContent=APP==='caixa'?'Gestão →':'Caixa de vendas →';lk.style.cssText='color:var(--gold);font-weight:800';if(!window.PF_FIXED)lk.onclick=ev=>{ev.preventDefault();try{localStorage.setItem('pfMode','caixa');localStorage.setItem('pfCaixaOk','cx')}catch(_){}location.reload()};$('#nav').appendChild(lk);
   const t1=APP==='caixa'?'Caixa de vendas':'Gestão';document.title='Pela Fé — '+t1;$('header h1').lastChild.textContent=' '+t1;
   if(APP==='caixa'){$('#lucroBox').remove();$('#nav').lastChild.remove();const nb=$('#nav a[href="#resumo"]');if(nb)nb.textContent='Fechamento do dia';const ip=$('#resumo > p.muted');if(ip)ip.remove();
-    const sair=document.createElement('a');sair.href='#';sair.textContent='Sair';sair.style.cssText='color:var(--gold);font-weight:800';sair.onclick=ev=>{ev.preventDefault();try{localStorage.removeItem('pfCaixaOk')}catch(_){}document.documentElement.classList.remove('ok');$('#lockP').focus()};$('#nav').appendChild(sair);
+    const sair=document.createElement('a');sair.href='#';sair.textContent='Sair';sair.style.cssText='color:var(--gold);font-weight:800';sair.onclick=ev=>{ev.preventDefault();try{localStorage.removeItem('pfCaixaOk');localStorage.removeItem('b3330ok')}catch(_){}document.documentElement.classList.remove('ok');$('#lockP').focus()};$('#nav').appendChild(sair);
     $('#lock .lbl').textContent='Caixa de vendas';}
   addEventListener('storage',e=>{if(e.key==='caixaRest'&&!db&&e.newValue){try{const l=JSON.parse(e.newValue);for(const k in l)S[k]=l[k]}catch(_){}render()}});
 }
