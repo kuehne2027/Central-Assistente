@@ -48,6 +48,7 @@ nav a[aria-current=page]{color:#fff;border-color:var(--gold)}
 .quick{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}
 .quick button{flex:1 1 140px}
 </style>
+<script>window.APP_MODE='gestao'</script>
 <header>
   <div class="wrap">
     <div class="top"><h1 style="display:flex;align-items:center;gap:12px"><img src="img/logo-192.jpg" alt="" width="46" height="46" style="border-radius:50%;border:2px solid var(--gold);flex:none">Pela Fé <span style="color:var(--gold)">·</span> Caixa</h1><span class="mode" id="mode">Carregando…</span></div>
@@ -871,8 +872,19 @@ $('#bCsv').onclick=()=>copy(['Data\tTipo\tCategoria\tDescrição\tValor\tPagamen
 $('#bCsvEst').onclick=()=>copy(['Insumo\tUnidade\tQuantidade\tCusto médio\tValor',...Object.values(S.insumos).map(i=>[i.nome,i.un,num(i.qtd),num(i.custo).toFixed(4),(Math.max(0,num(i.qtd))*num(i.custo)).toFixed(2)].join('\t').replace(/\./g,','))].join('\n'),'Estoque copiado');
 
 /* abas */
-function route(){let h=(location.hash||'#mesas').slice(1);if(h==='vendas')h='mesas';const ok=['mesas','resumo','saidas','caixa','estoque','cardapio','producao','clientes','pratos','ajustes'].includes(h)?h:'mesas';
-  for(const s of ['mesas','resumo','saidas','caixa','estoque','cardapio','producao','clientes','pratos','ajustes'])$('#'+s).hidden=s!==ok;
+/* projetos separados: caixa de vendas x gestão (mesmo banco de dados) */
+const APP=window.APP_MODE||'full';
+const TABS_CX=['mesas','resumo'],TABS_ALL=['mesas','resumo','saidas','caixa','estoque','cardapio','producao','clientes','pratos','ajustes'];
+const TABS=APP==='caixa'?TABS_CX:APP==='gestao'?TABS_ALL.filter(t=>!TABS_CX.includes(t)):TABS_ALL;
+if(APP!=='full'){
+  const other=APP==='caixa'?'index.html':'caixa-vendas.html';
+  document.querySelectorAll('a[href^="#"]').forEach(x=>{const t=x.getAttribute('href').slice(1);if(TABS_ALL.includes(t)&&!TABS.includes(t)){if(x.parentElement&&x.parentElement.id==='nav')x.remove();else x.href=other+'#'+t}});
+  const lk=document.createElement('a');lk.href=other;lk.textContent=APP==='caixa'?'Gestão →':'Caixa de vendas →';lk.style.cssText='color:var(--gold);font-weight:800';$('#nav').appendChild(lk);
+  const t1=APP==='caixa'?'Caixa de vendas':'Gestão';document.title='Pela Fé — '+t1;$('header h1').lastChild.textContent=' '+t1;
+  addEventListener('storage',e=>{if(e.key==='caixaRest'&&!db&&e.newValue){try{const l=JSON.parse(e.newValue);for(const k in l)S[k]=l[k]}catch(_){}render()}});
+}
+function route(){let h=(location.hash||'#'+TABS[0]).slice(1);if(h==='vendas')h='mesas';const ok=TABS.includes(h)?h:TABS[0];
+  for(const s of TABS_ALL)$('#'+s).hidden=s!==ok;
   $('#nav').querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='#'+ok)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});window.scrollTo(0,0)}
 addEventListener('hashchange',route);route();render();
 
