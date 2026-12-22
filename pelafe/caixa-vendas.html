@@ -997,7 +997,7 @@ async function sbPull(first){const since=new Date(Date.parse(sbCur)-5000).toISOS
   if(first){for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]={}}
   for(const x of L){if(!S[x.col])continue;if(x.updated_at>sbCur)sbCur=x.updated_at;
     if(x.deleted){if(S[x.col][x.id]){delete S[x.col][x.id];ch=true}}
-    else{const a=JSON.stringify(S[x.col][x.id]||null),b=JSON.stringify(x.data);if(a!==b&&!(x.col==='comandas'&&document.activeElement&&dlg.open&&S.comandas[x.id]&&a!==b&&false)){S[x.col][x.id]={...x.data,id:x.id};ch=true}}}
+    else{if(x.col==='comandas'&&S.comandas[x.id]&&S.comandas[x.id].status==='fechada'&&x.data&&x.data.status!=='fechada')continue;const a=JSON.stringify(S[x.col][x.id]||null),b=JSON.stringify(x.data);if(a!==b&&!(x.col==='comandas'&&document.activeElement&&dlg.open&&S.comandas[x.id]&&a!==b&&false)){S[x.col][x.id]={...x.data,id:x.id};ch=true}}}
   return {n:L.length,ch}}
 async function sbStart(){if(sbOn||!window.PF_FIXED)return;let k='';try{k=localStorage.getItem('pfKey')||''}catch(e){}if(!k)return;
   sbOn=true;setMode('Conectando à nuvem…');const local=JSON.parse(JSON.stringify(S));
