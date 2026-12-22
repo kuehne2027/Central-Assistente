@@ -307,6 +307,7 @@ dialog h2{font-size:26px;margin:0}
 dialog label{display:grid;gap:4px;font-size:14px;font-weight:700}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .dlgacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:6px}
+.cmacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;position:sticky;top:-1px;background:var(--bg);z-index:2;padding:6px 0 8px;border-bottom:1px solid var(--line)}.cmacts button{min-height:40px;padding:4px 6px;font-size:13.5px;margin:0!important}#cmObs{font:inherit;width:100%}
 .ingr{display:grid;grid-template-columns:minmax(0,1fr) 6.5em 2.5em 36px;gap:6px;align-items:center}
 .ingr span{font-size:13px;color:var(--grey)}
 .hint{font-size:14px;background:var(--soft);padding:10px 12px}
@@ -750,7 +751,7 @@ document.body.addEventListener('click',e=>{const b=e.target.closest('[data-edcli
 function cupomHTML(c,titulo){const T=cmdTot(c);const lab=/^\d+$/.test(c.mesa)?'Mesa '+c.mesa:c.mesa;const sl=salao();const L=(a,b)=>`<div class="cl"><span>${a}</span><span>${b}</span></div>`;
   const pes=Math.max(1,Math.round(num(c.pessoas)||1));const now=new Date(c.fechada||Date.now());
   return `<div class="ch"><b>PELA FÉ RESTAURANTE</b><br>Av. Abelardo Bueno, 3330<br>Barra Olímpica · Rio de Janeiro</div><div class="cs"></div>
-  <div class="cc"><b>${esc(titulo)}</b></div>${L(esc(lab),dBR(hoje())+' '+hhmm(now))}${c.nome?L('Cliente',esc(c.nome)):''}<div class="cs"></div>
+  <div class="cc"><b>${esc(titulo)}</b></div>${L(esc(lab),dBR(hoje())+' '+hhmm(now))}${c.nome?L('Cliente',esc(c.nome)):''}${c.obs&&c.obs.trim()?`<div>Obs: ${esc(c.obs.trim())}</div>`:''}<div class="cs"></div>
   ${(c.itens||[]).map(i=>`<div>${i.q}x ${esc(i.n)}</div>${L('&nbsp;&nbsp;'+i.q+' x '+brl(i.pu),brl(i.q*i.pu))}`).join('')}<div class="cs"></div>
   ${L('Subtotal',brl(T.sub))}${T.serv?L('Serviço 10%',brl(T.serv)):''}${T.desc?L('Desconto','- '+brl(T.desc)):''}<div class="cl ct"><span>TOTAL</span><span>${brl(T.tot)}</span></div>
   ${pes>1?L('Por pessoa ('+pes+')',brl(T.tot/pes)):''}
@@ -855,7 +856,8 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   if(!c){c={id:uid(),mesa:String(m),status:'aberta',aberta:Date.now(),data:hoje(),itens:[],servico:salao().servico,desconto:0,pessoas:1};}
   const P=Object.values(S.pratos).filter(p=>!p.exemplo&&precoVenda(p)>0).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
   open(`<h2>${esc(lab)}</h2><p class="muted" style="margin:-8px 0 0;font-size:14px" id="cmInfo2"></p>
-  <label>Nome do cliente<input id="cmNome" list="cmNomes" placeholder="Opcional" value="${esc(c.nome||'')}" autocomplete="off"></label><datalist id="cmNomes">${Object.values(S.clientes||{}).map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>
+  <div class="dlgacts cmacts"><button type="button" id="cmCancel" style="margin-right:auto">Cancelar mesa</button><button value="x" formnovalidate>Voltar</button><button type="button" id="cmBt">🖨 Bluetooth</button><button type="button" id="cmShare">📤 Compartilhar conta</button><button type="button" id="cmPrint">🖨 Imprimir conta</button><button type="button" class="red" id="cmFechar">Fechar conta</button></div>
+  <label>Nome do cliente<input id="cmNome" list="cmNomes" placeholder="Opcional" value="${esc(c.nome||'')}" autocomplete="off"></label><label>Observações<textarea id="cmObs" rows="2" placeholder="Ex.: sem cebola, ponto da carne, alergia…">${esc(c.obs||'')}</textarea></label><datalist id="cmNomes">${Object.values(S.clientes||{}).map(x=>`<option value="${esc(x.nome)}">`).join('')}</datalist>
   <div id="cmItens" class="cmi"></div>
   <div class="cmt" id="cmTot"></div>
   <div class="g2"><label style="display:flex;gap:8px;align-items:center;font-weight:600"><input type="checkbox" id="cmServ" style="width:22px;min-height:22px" ${c.servico?'checked':''}> Taxa de serviço 10%</label><label>Desconto (R$)<input id="cmDesc" type="number" step="0.01" min="0" inputmode="decimal" value="${num(c.desconto)||''}"></label></div>
@@ -864,8 +866,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   <input id="cmBusca" type="search" placeholder="Buscar prato ou bebida">
   <div id="cmCat" class="chips" style="margin:0">${GRUPOS.filter(g=>P.some(p=>grupo(p)===g)).map((g,i)=>`<button type="button" data-g="${g}" aria-pressed="${i===0}">${gn(g)}</button>`).join('')}</div>
   <div id="cmProd" class="cmp"></div>
-  <div id="cmPag" hidden></div>
-  <div class="dlgacts"><button type="button" id="cmCancel" style="margin-right:auto">Cancelar mesa</button><button value="x" formnovalidate>Voltar</button><button type="button" id="cmBt">🖨 Bluetooth</button><button type="button" id="cmShare">📤 Compartilhar conta</button><button type="button" id="cmPrint">🖨 Imprimir conta</button><button type="button" class="red" id="cmFechar">Fechar conta</button></div>`,()=>false);
+  <div id="cmPag" hidden></div>`,()=>false);
   let cat=GRUPOS.find(g=>P.some(p=>grupo(p)===g));
   const draw=()=>{const T=cmdTot(c);$('#cmInfo2').textContent=(c.itens||[]).length?'Aberta às '+hhmm(c.aberta):'Mesa livre — adicione os itens';
     $('#cmItens').innerHTML=(c.itens||[]).length?c.itens.map((i,k)=>`<div class="ci"><span>${esc(i.n)}<small class="muted num" style="display:block">${brl(i.pu)} cada</small></span><span class="qt2"><button type="button" data-k="${k}" data-d="-1">−</button><b>${i.q}</b><button type="button" data-k="${k}" data-d="1">+</button></span><b class="num">${brl(i.pu*i.q)}</b></div>`).join(''):'<p class="empty" style="padding:6px 0">Nenhum item ainda.</p>';
@@ -876,7 +877,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   dF.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const p=S.pratos[a.dataset.add];const it=c.itens.find(i=>i.p===p.id);if(it)it.q++;else c.itens.push({p:p.id,n:p.nome,pu:precoVenda(p),q:1});saveCmd(c);draw();a.classList.add('ok');setTimeout(()=>a.classList.remove('ok'),250);return}
     const d=e.target.closest('[data-d]');if(d){const it=c.itens[+d.dataset.k];it.q+=+d.dataset.d;if(it.q<=0)c.itens.splice(+d.dataset.k,1);if(c.itens.length)saveCmd(c);else if(S.comandas[c.id]){rm('comandas',c.id)}draw();return}
     const g=e.target.closest('#cmCat button');if(g){cat=g.dataset.g;$('#cmBusca').value='';$('#cmCat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===g));drawP()}});
-  $('#cmBusca').oninput=drawP;$('#cmNome').oninput=e=>{c.nome=e.target.value.trim();if(c.itens.length)saveCmd(c)};$('#cmBt').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}btImprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};$('#cmShare').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}compartilharCupom(cupomHTML(c,'CONFERÊNCIA DE CONTA'),'conta-'+(c.mesa||''))};$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
+  $('#cmBusca').oninput=drawP;$('#cmNome').oninput=e=>{c.nome=e.target.value.trim();if(c.itens.length)saveCmd(c)};$('#cmObs').oninput=e=>{c.obs=e.target.value;if(c.itens.length)saveCmd(c)};$('#cmBt').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}btImprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};$('#cmShare').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}compartilharCupom(cupomHTML(c,'CONFERÊNCIA DE CONTA'),'conta-'+(c.mesa||''))};$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
   $('#cmServ').onchange=e=>{c.servico=e.target.checked;if(c.itens.length)saveCmd(c);draw()};
   $('#cmDesc').oninput=e=>{c.desconto=num(e.target.value);if(c.itens.length)saveCmd(c);draw()};
   $('#cmPes').oninput=e=>{c.pessoas=Math.max(1,Math.round(num(e.target.value)||1));if(c.itens.length)saveCmd(c);draw()};
