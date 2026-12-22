@@ -104,6 +104,11 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
 .cmp button{display:grid;gap:2px;text-align:left;min-height:56px;padding:8px 10px;font-weight:600;font-size:14px;border-width:1px;transition:background .2s}
 .cmp button b{color:var(--green);font-size:14px}.cmp button.ok{background:var(--gold)}
 .pgr{display:grid;grid-template-columns:minmax(0,1fr) 7em 36px;gap:6px;align-items:center;margin-bottom:6px}
+.pgdiv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 10px}.pgdiv span{font-weight:700;margin-right:4px}.pgdiv button{min-height:40px;min-width:40px;padding:0 10px}.pgdiv b{min-width:24px;text-align:center;font-size:18px}
+.pgc{border:1px solid var(--line);padding:8px 10px;margin-bottom:8px}.pgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.pgf{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.pgf button{min-height:40px;padding:0 1px;font-size:12px;letter-spacing:-.2px;overflow:hidden}.pgf button[aria-pressed=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.pgv{display:flex;align-items:center;gap:6px;margin-top:8px}.pgv span{font-weight:700}.pgv input{flex:1;font-size:22px;font-weight:800;min-height:48px;text-align:right}.pgv button{min-height:48px;padding:0 10px;font-size:13px}
+.pgq{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px;font-weight:600}.pgq button{min-height:36px;padding:0 8px;font-size:13px}
 .fech{border:2px solid var(--green);padding:10px 14px;max-width:520px}.fech div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--line)}.fech .t{font-weight:800;font-size:22px;border:0;padding-top:8px}
 </style>
 <section id="mesas" hidden>
@@ -887,14 +892,25 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   $('#cmPes').oninput=e=>{c.pessoas=Math.max(1,Math.round(num(e.target.value)||1));if(c.itens.length)saveCmd(c);draw()};
   $('#cmCancel').onclick=async()=>{const b=$('#cmCancel');if(!c.itens.length){dlg.close();return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Cancelar mesmo? (apaga os itens)';return}dlg.close();await rm('comandas',c.id);toast(lab+' cancelada')};
   $('#cmFechar').onclick=()=>{if(!c.itens.length){toast('Adicione itens antes de fechar');return}const T=cmdTot(c);const pg=$('#cmPag');pg.hidden=false;
-    let pays=[{f:'Pix',v:T.tot}];
-    const dp=()=>{const soma=pays.reduce((s,p)=>s+num(p.v),0),rest=Math.round((T.tot-soma)*100)/100;const din=pays.filter(p=>p.f==='Dinheiro').reduce((s,p)=>s+num(p.v),0);const troco=Math.max(0,-rest);
-      pg.innerHTML=`<h3 style="margin:10px 0 4px">Pagamento · total ${brl(T.tot)}</h3>${pays.map((p,k)=>`<div class="pgr"><select data-pf="${k}">${FORMAS.map(f=>`<option ${f===p.f?'selected':''}>${f}</option>`).join('')}</select><input data-pv="${k}" type="number" step="0.01" min="0" inputmode="decimal" value="${num(p.v).toFixed(2)}">${pays.length>1?`<button type="button" class="x" data-px="${k}" aria-label="Remover">×</button>`:'<span></span>'}</div>`).join('')}
-      <button type="button" id="pgAdd">+ Dividir em outra forma</button>
-      <p class="hint" style="margin-top:8px">${rest>0.009?`Falta receber: <b>${brl(rest)}</b>`:troco>0.009?(din>0?`Troco: <b>${brl(troco)}</b>`:`Valor passou ${brl(troco)} do total`):'Valor certo ✓'}</p>
+    let pays=[{f:'Pix',v:T.tot}];let nDiv=Math.max(1,Math.round(num(c.pessoas)||1));
+    const fv=v=>(Math.round(num(v)*100)/100).toFixed(2).replace('.',',');
+    const calc=()=>{const soma=pays.reduce((s,p)=>s+num(p.v),0),rest=Math.round((T.tot-soma)*100)/100;const din=pays.filter(p=>p.f==='Dinheiro').reduce((s,p)=>s+num(p.v),0);return {rest,din,troco:Math.max(0,-rest)}};
+    const hint=()=>{const {rest,din,troco}=calc();const el=$('#pgHint');if(el)el.innerHTML=rest>0.009?`Falta receber: <b>${brl(rest)}</b>`:troco>0.009?(din>0?`Troco: <b style="font-size:1.3em">${brl(troco)}</b>`:`Valor passou ${brl(troco)} do total`):'Valor certo ✓'};
+    const dividir=n=>{const cent=Math.round(T.tot*100),base=Math.floor(cent/n);pays=[...Array(n)].map((_,k)=>({f:(pays[k]&&pays[k].f)||'Pix',v:(base+(k<cent-base*n?1:0))/100}))};
+    const dp=()=>{const {rest,din,troco}=calc();
+      pg.innerHTML=`<h3 style="margin:10px 0 4px">Pagamento · total ${brl(T.tot)}</h3>
+      <div class="pgdiv"><span>Dividir por pessoa</span><button type="button" data-n="-1" aria-label="Menos uma pessoa">−</button><b>${nDiv}</b><button type="button" data-n="1" aria-label="Mais uma pessoa">+</button><button type="button" id="pgDiv">Dividir igual${nDiv>1?' ('+brl(T.tot/nDiv)+' cada)':''}</button></div>
+      ${pays.map((p,k)=>`<div class="pgc"><div class="pgh"><b>${pays.length>1?'Pagamento '+(k+1):'Forma de pagamento'}</b>${pays.length>1?`<button type="button" class="x" data-px="${k}" aria-label="Remover">×</button>`:''}</div>
+        <div class="pgf">${FORMAS.map(f=>`<button type="button" data-pf="${k}" data-f="${f}" aria-pressed="${f===p.f}">${f==='Vale-refeição'?'VR':f}</button>`).join('')}</div>
+        <div class="pgv"><span>R$</span><input data-pv="${k}" type="text" inputmode="decimal" autocomplete="off" value="${fv(p.v)}" aria-label="Valor do pagamento ${k+1}"><button type="button" data-rest="${k}">Restante</button></div>
+        ${p.f==='Dinheiro'?`<div class="pgq">Cliente deu: ${[10,20,50,100,200].map(n=>`<button type="button" data-cash="${k}" data-v="${n}">R$ ${n}</button>`).join('')}</div>`:''}</div>`).join('')}
+      <button type="button" id="pgAdd">+ Outra forma de pagamento</button>
+      <p class="hint" id="pgHint" style="margin-top:8px"></p>
       <button type="button" class="red" id="pgOk" style="width:100%">Confirmar pagamento e fechar ${esc(lab)}</button>`;
-      $('#pgAdd').onclick=()=>{pays.push({f:'Dinheiro',v:Math.max(0,rest)});dp()};
-      $('#pgOk').onclick=()=>{if(rest>0.009){toast('Ainda falta receber '+brl(rest));return}if(troco>0.009&&!din){toast('O valor passou do total. Ajuste.');return}
+      hint();
+      $('#pgAdd').onclick=()=>{const {rest}=calc();pays.push({f:'Dinheiro',v:Math.max(0,rest)});dp()};
+      $('#pgDiv').onclick=()=>{dividir(nDiv);dp()};
+      $('#pgOk').onclick=()=>{const {rest,din,troco}=calc();if(rest>0.009){toast('Ainda falta receber '+brl(rest));return}if(troco>0.009&&!din){toast('O valor passou do total. Ajuste.');return}
         let sobra=troco;const pf=pays.map(p=>({f:p.f,v:num(p.v)}));for(let k=pf.length-1;k>=0&&sobra>0;k--)if(pf[k].f==='Dinheiro'){const r=Math.min(pf[k].v,sobra);pf[k].v=Math.round((pf[k].v-r)*100)/100;sobra-=r}
         const falta=[];for(const it of c.itens){const p=S.pratos[it.p];if(!p)continue;const f=it.q/(num(p.rend)||1);for(const g of p.ingr||[]){const i=S.insumos[g.insumo];if(!i)continue;const nq=num(S.insumos[i.id].qtd)-num(g.qtd)*f;if(nq<0)falta.push(i.nome);S.insumos[i.id]={...S.insumos[i.id],qtd:nq}}}
         const tocados=new Set();for(const it of c.itens){const p=S.pratos[it.p];for(const g of (p&&p.ingr)||[])tocados.add(g.insumo)}for(const id of tocados)if(S.insumos[id])put('insumos',S.insumos[id]);
@@ -902,8 +918,15 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
         for(const p of pf)if(p.v>0)put('lancamentos',{id:uid(),tipo:'in',data:hoje(),cat,desc,valor:p.v,pgto:p.f,comanda:c.id});
         clearTimeout(cmdT);put('comandas',{...c,status:'fechada',fechada:Date.now(),data:hoje(),total:T.tot,pagamentos:pf,troco:Math.round(troco*100)/100});
         dlg.close();toast(lab+' fechada · '+brl(T.tot)+(troco>0.009?' · troco '+brl(troco):''));if(salao().auto)setTimeout(()=>imprimir(cupomHTML({...c,fechada:Date.now(),pagamentos:pf,troco:Math.round(troco*100)/100},'CUPOM DE PAGAMENTO')),300)}};
-    pg.oninput=e=>{const f=e.target.dataset.pf,v=e.target.dataset.pv;if(f!=null)pays[f].f=e.target.value;if(v!=null){pays[v].v=num(e.target.value);clearTimeout(pg._t);pg._t=setTimeout(dp,500);return}dp()};
-    pg.onclick=e=>{const x=e.target.closest('[data-px]');if(x){pays.splice(+x.dataset.px,1);dp()}};
+    pg.oninput=e=>{const v=e.target.dataset.pv;if(v!=null){pays[v].v=num(e.target.value);hint()}};
+    pg.addEventListener('focusout',e=>{const v=e.target.dataset&&e.target.dataset.pv;if(v!=null)e.target.value=fv(pays[v].v)});
+    pg.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.pv!=null)setTimeout(()=>e.target.select(),0)});
+    pg.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+      if(d.px!=null){pays.splice(+d.px,1);dp();return}
+      if(d.pf!=null){pays[d.pf].f=d.f;dp();return}
+      if(d.rest!=null){const o=pays.reduce((s,p,k)=>k==d.rest?s:s+num(p.v),0);pays[d.rest].v=Math.max(0,Math.round((T.tot-o)*100)/100);dp();return}
+      if(d.cash!=null){pays[d.cash].v=num(d.v);dp();return}
+      if(d.n!=null){nDiv=Math.max(1,Math.min(30,nDiv+Number(d.n)));dp();return}};
     dp();pg.scrollIntoView({behavior:'smooth'})};
   draw();drawP()}
 $('#mesaGrid').onclick=e=>{const b=e.target.closest('[data-mesa]');if(b)dMesa(b.dataset.mesa)};
