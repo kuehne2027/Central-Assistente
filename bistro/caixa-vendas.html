@@ -904,13 +904,13 @@ addEventListener('hashchange',route);route();render();
 
 /* banco */
 /* nuvem (Supabase) — usada nos links do GitHub */
-const SB_URL='https://wimqujskqgabjboihiei.supabase.co/rest/v1/pf_docs',SB_KEY='sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI';
+const SB_URL='https://wimqujskqgabjboihiei.supabase.co/rest/v1/rpc/',SB_KEY='sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI';
 let sbOn=false,sbCur='1970-01-01T00:00:00Z',sbT=null;
-const sbH=()=>{let k='';try{k=localStorage.getItem('pfKey')||''}catch(e){}return {apikey:SB_KEY,'x-pf-key':k,'Content-Type':'application/json'}};
-async function sbPost(rows){const r=await fetch(SB_URL+'?on_conflict=col,id',{method:'POST',headers:{...sbH(),Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});if(!r.ok)throw new Error('nuvem '+r.status)}
+const sbK=()=>{try{return localStorage.getItem('pfKey')||''}catch(e){return ''}};const sbH=()=>({apikey:SB_KEY,'Content-Type':'application/json'});
+async function sbPost(rows){const r=await fetch(SB_URL+'pf_push',{method:'POST',headers:sbH(),body:JSON.stringify({k:sbK(),rows})});if(!r.ok)throw new Error('nuvem '+r.status)}
 const sbdb={sb:true,doc:p=>{const [col,id]=p.split('/');return {set:o=>sbPost([{col,id,data:o,deleted:false}]),delete:()=>sbPost([{col,id,data:{},deleted:true}])}}};
 async function sbPull(first){const since=new Date(Date.parse(sbCur)-5000).toISOString();
-  const r=await fetch(SB_URL+'?select=col,id,data,deleted,updated_at&order=updated_at.asc&limit=5000'+(first?'':'&updated_at=gt.'+encodeURIComponent(since)),{headers:sbH()});
+  const r=await fetch(SB_URL+'pf_pull',{method:'POST',headers:sbH(),body:JSON.stringify({k:sbK(),since:first?null:since})});
   if(!r.ok)throw new Error('nuvem '+r.status);const L=await r.json();let ch=false;
   if(first){for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]={}}
   for(const x of L){if(!S[x.col])continue;if(x.updated_at>sbCur)sbCur=x.updated_at;
