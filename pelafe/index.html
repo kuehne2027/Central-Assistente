@@ -937,7 +937,9 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
         for(const p of pf)if(p.v>0)put('lancamentos',{id:uid(),tipo:'in',data:hoje(),cat,desc,valor:p.v,pgto:p.f,comanda:c.id});
         clearTimeout(cmdT);put('comandas',{...c,status:'fechada',fechada:Date.now(),data:hoje(),total:T.tot,pagamentos:pf,troco:Math.round(troco*100)/100});
         dlg.close();toast(lab+' fechada · '+brl(T.tot)+(troco>0.009?' · troco '+brl(troco):''));if(salao().auto)setTimeout(()=>imprimir(cupomHTML({...c,fechada:Date.now(),pagamentos:pf,troco:Math.round(troco*100)/100},'CUPOM DE PAGAMENTO')),300)}};
-    pg.oninput=e=>{const v=e.target.dataset.pv;if(v!=null){pays[v].v=num(e.target.value);hint()}};
+    pg.oninput=e=>{const v=e.target.dataset.pv;if(v==null)return;const k=+v;pays[k].v=num(e.target.value);
+      if(pays.length>1){const j=k===pays.length-1?pays.length-2:pays.length-1;const outros=pays.reduce((s,p,i)=>i===j?s:s+num(p.v),0);pays[j].v=Math.max(0,Math.round((T.tot-outros)*100)/100);const el=pg.querySelector(`[data-pv="${j}"]`);if(el)el.value=fv(pays[j].v)}
+      hint()};
     pg.addEventListener('focusout',e=>{const v=e.target.dataset&&e.target.dataset.pv;if(v!=null)e.target.value=fv(pays[v].v)});
     pg.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.pv!=null)setTimeout(()=>e.target.select(),0)});
     pg.onclick=e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
