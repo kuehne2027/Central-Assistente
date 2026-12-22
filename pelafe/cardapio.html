@@ -64,7 +64,7 @@ async function liveMenu(){const c=new AbortController();const t=setTimeout(()=>c
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const G=['Cafe','Pratos','Especiais','Saladas','Sobremesas','Sucos','Refrigerantes','Águas','Cervejas','Bebidas'];
-const GN={Cafe:'Café da manhã',Pratos:'Pratos clássicos e carnes',Especiais:'Pratos especiais e grelhados',Sucos:'Sucos naturais',Cervejas:'Cervejas em lata',Bebidas:'Outras bebidas'};
+const GN={Cafe:'Café da manhã',Pratos:'Pratos clássicos e carnes',Especiais:'Pratos especiais e grelhados',Sucos:'Sucos naturais',Cervejas:'Cervejas',Bebidas:'Outras bebidas'};
 const DIAG=['Pratos','Especiais','Saladas','Sobremesas'];
 function draw(){
   const q=new URLSearchParams(location.hash.slice(1));const d=q.get('d'),ids=q.get('i');

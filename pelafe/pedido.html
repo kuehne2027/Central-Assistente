@@ -134,7 +134,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const G=['Cafe','Pratos','Especiais','Saladas','Sobremesas','Sucos','Refrigerantes','Águas','Cervejas','Bebidas'];
-const GN={Cafe:'Café da manhã',Pratos:'Pratos clássicos e carnes',Especiais:'Pratos especiais e grelhados',Sucos:'Sucos naturais',Cervejas:'Cervejas em lata',Bebidas:'Outras bebidas'};
+const GN={Cafe:'Café da manhã',Pratos:'Pratos clássicos e carnes',Especiais:'Pratos especiais e grelhados',Sucos:'Sucos naturais',Cervejas:'Cervejas',Bebidas:'Outras bebidas'};
 const DIAG=['Pratos','Especiais','Saladas','Sobremesas'];
 const taxaKm=km=>{for(const [k,v] of FAIXAS)if(km<=k)return v;return null};
 let cart={};try{cart=JSON.parse(localStorage.getItem('b3330cart')||'{}')}catch(e){}
