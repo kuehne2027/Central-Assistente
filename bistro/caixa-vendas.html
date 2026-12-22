@@ -788,7 +788,12 @@ function btRaster(cv){const W=cv.width,H=cv.height,bw=Math.ceil(W/8);const px=cv
   for(let y0=0;y0<H;y0+=255){const h=Math.min(255,H-y0);out.push(0x1d,0x76,0x30,0,bw&255,bw>>8,h&255,h>>8);
     for(let y=y0;y<y0+h;y++)for(let bx=0;bx<bw;bx++){let b=0;for(let k=0;k<8;k++){const x=bx*8+k;if(x<W){const i=(y*W+x)*4;if(px[i]+px[i+1]+px[i+2]<380)b|=128>>k}}out.push(b)}}
   out.push(0x1b,0x64,4);return new Uint8Array(out)}
-async function btImprimir(html){try{toast('Procurando a impressora…');const c=btChr||await btConectar();const cv=cupomCanvas(html,384);const d=btRaster(cv);
+let serPort=null;
+async function serImprimir(html){if(!serPort){serPort=await navigator.serial.requestPort();await serPort.open({baudRate:9600})}
+  const w=serPort.writable.getWriter();try{const d=btRaster(cupomCanvas(html,384));for(let i=0;i<d.length;i+=512){await w.write(d.slice(i,i+512))}}finally{w.releaseLock()}toast('Enviado para a impressora ✓')}
+async function btImprimir(html){const android=/Android/i.test(navigator.userAgent);
+  if('serial' in navigator&&!android){try{toast('Escolha a porta da impressora (Bluetooth / COM)…');await serImprimir(html);return}catch(e){if(e&&e.name==='NotFoundError')return;try{if(serPort)await serPort.close()}catch(_){}serPort=null;toast('Não consegui imprimir pela porta: '+((e&&e.message)||e));return}}
+  try{toast('Procurando a impressora…');const c=btChr||await btConectar();const cv=cupomCanvas(html,384);const d=btRaster(cv);
     const wr=c.properties.writeWithoutResponse?(x=>c.writeValueWithoutResponse(x)):(x=>c.writeValue(x));
     for(let i=0;i<d.length;i+=180){await wr(d.slice(i,i+180));await new Promise(r=>setTimeout(r,12))}toast('Enviado para a impressora ✓')}
   catch(e){btChr=null;if(e&&e.name==='NotFoundError')return;toast((e&&e.message)||'Não consegui imprimir por Bluetooth')}}
