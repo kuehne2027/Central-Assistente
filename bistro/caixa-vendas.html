@@ -121,7 +121,7 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
   <p class="muted" style="font-size:14px;margin-top:0">Resumo das vendas. Tudo o que entra aqui já está no <a href="#caixa" style="color:var(--green);font-weight:700">Fluxo de caixa</a>.</p>
   <h2>Fechamento de caixa do dia</h2>
   <div id="fechBox"></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a id="fechWa" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none">Enviar fechamento no WhatsApp</a><button id="fechCopy">Copiar fechamento</button><button id="fechPrint">🖨 Imprimir fechamento</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a id="fechWa" href="#" target="_blank" rel="noopener" style="display:inline-grid;place-items:center;min-height:44px;padding:0 16px;background:#1f9d55;color:#fff;font-weight:700;text-decoration:none">Enviar fechamento no WhatsApp</a><button id="fechCopy">Copiar fechamento</button><button id="fechShare">📤 Compartilhar fechamento</button><button id="fechPrint">🖨 Imprimir fechamento</button></div>
 </section>
 
 <section id="saidas" hidden>
@@ -756,6 +756,26 @@ function cupomHTML(c,titulo){const T=cmdTot(c);const lab=/^\d+$/.test(c.mesa)?'M
   ${pes>1?L('Por pessoa ('+pes+')',brl(T.tot/pes)):''}
   ${(c.pagamentos||[]).length?'<div class="cs"></div>'+c.pagamentos.map(p=>L(esc(p.f),brl(p.v))).join('')+(c.troco>0?L('Troco',brl(c.troco)):''):''}
   <div class="cs"></div><div class="cc">Obrigado pela preferência!<br>Peça online: kuehne2027.github.io/<br>Central-Assistente/bistro/pedido.html<br><small>Não é documento fiscal</small></div>`}
+/* conta como imagem para imprimir pelo app da mini impressora (DLabel) */
+function cupomCanvas(html){const tmp=document.createElement('div');tmp.innerHTML=html;const W=salao().papel==='80'?576:384,P=10,fs=W>400?26:22,lh=Math.round(fs*1.35);
+  const ops=[];const txt=el=>el.innerText!==undefined&&el.isConnected?el.innerText:el.textContent;
+  for(const el of tmp.children){const k=el.className;
+    if(k==='cs')ops.push({t:'sep'});
+    else if(k==='ch'||k==='cc'){el.innerHTML.split(/<br\s*\/?>/i).forEach((s,i)=>{const d=document.createElement('div');d.innerHTML=s;const t=d.textContent.trim();if(t)ops.push({t:'c',s:t,b:(k==='ch'&&i===0)||!!d.querySelector('b'),sm:!!d.querySelector('small')})})}
+    else if(k.startsWith('cl')){const sp=el.querySelectorAll('span');ops.push({t:'lr',a:sp[0].textContent.replace(/\u00a0/g,' '),b:sp[1].textContent,big:k.includes('ct')})}
+    else{const t=el.textContent.trim();if(t)ops.push({t:'l',s:t})}}
+  const cv=document.createElement('canvas');const ctx=cv.getContext('2d');const F=(b,sz)=>(b?'700 ':'400 ')+(sz||fs)+'px "Courier New",monospace';
+  const wrap=(s,font,max)=>{ctx.font=font;const w=s.split(' ');const out=[];let cur='';for(let x of w){while(ctx.measureText(x).width>max){let n=x.length;while(n>1&&ctx.measureText(x.slice(0,n)).width>max)n--;if(cur){out.push(cur);cur=''}out.push(x.slice(0,n));x=x.slice(n)}const t=cur?cur+' '+x:x;if(ctx.measureText(t).width>max&&cur){out.push(cur);cur=x}else cur=t}if(cur)out.push(cur);return out};
+  const draw=(go)=>{let y=P+fs;const put=(fn)=>{if(go)fn(y)};
+    for(const o of ops){if(o.t==='sep'){put(y=>{ctx.fillRect(P,y-fs/2,W-2*P,2)});y+=Math.round(lh*0.7);continue}
+      if(o.t==='c'){const f=F(o.b,o.sm?Math.round(fs*0.8):o.b?fs+4:fs);for(const s of wrap(o.s,f,W-2*P)){put(y=>{ctx.font=f;ctx.textAlign='center';ctx.fillText(s,W/2,y)});y+=lh}continue}
+      if(o.t==='l'){const f=F(true);for(const s of wrap(o.s,f,W-2*P)){put(y=>{ctx.font=f;ctx.textAlign='left';ctx.fillText(s,P,y)});y+=lh}continue}
+      if(o.t==='lr'){const f=F(o.big,o.big?fs+6:fs);put(y=>{ctx.font=f;ctx.textAlign='left';ctx.fillText(o.a,P,y);ctx.textAlign='right';ctx.fillText(o.b,W-P,y)});y+=o.big?lh+8:lh}}
+    return y+P};
+  ctx.font=F();const H=draw(false);cv.width=W;cv.height=H;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#000';ctx.textBaseline='alphabetic';draw(true);return cv}
+async function compartilharCupom(html,nome){const cv=cupomCanvas(html);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],(nome||'conta')+'.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Conta — Pela Fé'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast('Imagem da conta salva. Abra no app DLabel para imprimir.')}
 function imprimir(html){const sl=salao();const w=sl.papel==='58'?'48mm':'72mm';let st=$('#cupomSt');if(!st){st=document.createElement('style');st.id='cupomSt';document.head.appendChild(st)}
   st.textContent=`@media print{@page{size:${sl.papel==='58'?'58mm':'80mm'} auto;margin:0}html,body{background:#fff!important}body>*:not(#cupom){display:none!important}dialog{display:none!important}#cupom{display:block!important;width:${w};margin:0 auto;padding:2mm 0;color:#000;font:${sl.papel==='58'?'11px':'12px'}/1.35 "Courier New",monospace}}`;
   $('#cupom').innerHTML=html;
@@ -807,7 +827,7 @@ function rMesas(){const box=$('#mesaGrid');if(!box)return;const sl=salao();const
   const por={};let serv=0,desc=0;for(const c of fh){serv+=cmdTot(c).serv;desc+=num(c.desconto);for(const p of c.pagamentos||[])por[p.f]=(por[p.f]||0)+num(p.v)}
   $('#fechBox').innerHTML=fh.length?`<div class="fech">${FORMAS.filter(f=>por[f]).map(f=>`<div><span>${f}</span><b class="num">${brl(por[f])}</b></div>`).join('')}<div class="t"><span>Total vendido</span><b class="num">${brl(fec)}</b></div></div>
     <p class="muted" style="font-size:14px">${fh.length} contas fechadas · ticket médio ${brl(fec/fh.length)}${serv?` · serviço (10%) ${brl(serv)}`:''}${desc?` · descontos ${brl(desc)}`:''}</p>
-    <div class="list">${fh.sort((a,b)=>b.fechada-a.fechada).map(c=>`<div class="row" style="grid-template-columns:4em minmax(0,1fr) auto"><span class="num muted">${hhmm(c.fechada)}</span><span>${/^\d+$/.test(c.mesa)?'Mesa '+esc(c.mesa):esc(c.mesa)}${c.nome?' · '+esc(c.nome):''}<small>${(c.itens||[]).map(i=>i.q+'× '+esc(i.n)).join(', ')}</small><small>${(c.pagamentos||[]).map(p=>esc(p.f)+' '+brl(p.v)).join(' + ')}</small></span><b class="num v-in">${brl(c.total)}</b><button class="x" data-reimp="${esc(c.id)}" title="Imprimir" aria-label="Imprimir cupom" style="font-size:16px">🖨</button></div>`).join('')}</div>`:'<p class="empty">Nenhuma conta fechada hoje.</p>'}
+    <div class="list">${fh.sort((a,b)=>b.fechada-a.fechada).map(c=>`<div class="row" style="grid-template-columns:4em minmax(0,1fr) auto"><span class="num muted">${hhmm(c.fechada)}</span><span>${/^\d+$/.test(c.mesa)?'Mesa '+esc(c.mesa):esc(c.mesa)}${c.nome?' · '+esc(c.nome):''}<small>${(c.itens||[]).map(i=>i.q+'× '+esc(i.n)).join(', ')}</small><small>${(c.pagamentos||[]).map(p=>esc(p.f)+' '+brl(p.v)).join(' + ')}</small></span><b class="num v-in">${brl(c.total)}</b><button class="x" data-share="${esc(c.id)}" title="Compartilhar" aria-label="Compartilhar cupom" style="font-size:16px">📤</button><button class="x" data-reimp="${esc(c.id)}" title="Imprimir" aria-label="Imprimir cupom" style="font-size:16px">🖨</button></div>`).join('')}</div>`:'<p class="empty">Nenhuma conta fechada hoje.</p>'}
 function fechTexto(){const fh=Object.values(S.comandas||{}).filter(c=>c.status==='fechada'&&c.data===hoje());const por={};let t=0;for(const c of fh){t+=num(c.total);for(const p of c.pagamentos||[])por[p.f]=(por[p.f]||0)+num(p.v)}
   return [`*Fechamento de caixa — ${dBR(hoje())} — Pela Fé Restaurante*`,'',...FORMAS.filter(f=>por[f]).map(f=>`${f}: ${brl(por[f])}`),'',`*Total: ${brl(t)}*`,`Contas fechadas: ${fh.length}`,fh.length?`Ticket médio: ${brl(t/fh.length)}`:''].join('\n')}
 function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
@@ -824,7 +844,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   <div id="cmCat" class="chips" style="margin:0">${GRUPOS.filter(g=>P.some(p=>grupo(p)===g)).map((g,i)=>`<button type="button" data-g="${g}" aria-pressed="${i===0}">${gn(g)}</button>`).join('')}</div>
   <div id="cmProd" class="cmp"></div>
   <div id="cmPag" hidden></div>
-  <div class="dlgacts"><button type="button" id="cmCancel" style="margin-right:auto">Cancelar mesa</button><button value="x" formnovalidate>Voltar</button><button type="button" id="cmPrint">🖨 Imprimir conta</button><button type="button" class="red" id="cmFechar">Fechar conta</button></div>`,()=>false);
+  <div class="dlgacts"><button type="button" id="cmCancel" style="margin-right:auto">Cancelar mesa</button><button value="x" formnovalidate>Voltar</button><button type="button" id="cmShare">📤 Compartilhar conta</button><button type="button" id="cmPrint">🖨 Imprimir conta</button><button type="button" class="red" id="cmFechar">Fechar conta</button></div>`,()=>false);
   let cat=GRUPOS.find(g=>P.some(p=>grupo(p)===g));
   const draw=()=>{const T=cmdTot(c);$('#cmInfo2').textContent=(c.itens||[]).length?'Aberta às '+hhmm(c.aberta):'Mesa livre — adicione os itens';
     $('#cmItens').innerHTML=(c.itens||[]).length?c.itens.map((i,k)=>`<div class="ci"><span>${esc(i.n)}<small class="muted num" style="display:block">${brl(i.pu)} cada</small></span><span class="qt2"><button type="button" data-k="${k}" data-d="-1">−</button><b>${i.q}</b><button type="button" data-k="${k}" data-d="1">+</button></span><b class="num">${brl(i.pu*i.q)}</b></div>`).join(''):'<p class="empty" style="padding:6px 0">Nenhum item ainda.</p>';
@@ -835,7 +855,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   dF.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){const p=S.pratos[a.dataset.add];const it=c.itens.find(i=>i.p===p.id);if(it)it.q++;else c.itens.push({p:p.id,n:p.nome,pu:precoVenda(p),q:1});saveCmd(c);draw();a.classList.add('ok');setTimeout(()=>a.classList.remove('ok'),250);return}
     const d=e.target.closest('[data-d]');if(d){const it=c.itens[+d.dataset.k];it.q+=+d.dataset.d;if(it.q<=0)c.itens.splice(+d.dataset.k,1);if(c.itens.length)saveCmd(c);else if(S.comandas[c.id]){rm('comandas',c.id)}draw();return}
     const g=e.target.closest('#cmCat button');if(g){cat=g.dataset.g;$('#cmBusca').value='';$('#cmCat').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===g));drawP()}});
-  $('#cmBusca').oninput=drawP;$('#cmNome').oninput=e=>{c.nome=e.target.value.trim();if(c.itens.length)saveCmd(c)};$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
+  $('#cmBusca').oninput=drawP;$('#cmNome').oninput=e=>{c.nome=e.target.value.trim();if(c.itens.length)saveCmd(c)};$('#cmShare').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}compartilharCupom(cupomHTML(c,'CONFERÊNCIA DE CONTA'),'conta-'+(c.mesa||''))};$('#cmPrint').onclick=()=>{if(!c.itens.length){toast('Mesa sem itens');return}imprimir(cupomHTML(c,'CONFERÊNCIA DE CONTA'))};
   $('#cmServ').onchange=e=>{c.servico=e.target.checked;if(c.itens.length)saveCmd(c);draw()};
   $('#cmDesc').oninput=e=>{c.desconto=num(e.target.value);if(c.itens.length)saveCmd(c);draw()};
   $('#cmPes').oninput=e=>{c.pessoas=Math.max(1,Math.round(num(e.target.value)||1));if(c.itens.length)saveCmd(c);draw()};
@@ -862,7 +882,7 @@ function dMesa(m){let c=cmdMesa(m);const lab=/^\d+$/.test(m)?'Mesa '+m:m;
   draw();drawP()}
 $('#mesaGrid').onclick=e=>{const b=e.target.closest('[data-mesa]');if(b)dMesa(b.dataset.mesa)};
 $('#mesaN').onchange=e=>{const n=Math.max(1,Math.min(60,Math.round(num(e.target.value))));put('config',{...(S.config.salao||{}),id:'salao',n})};
-$('#fechCopy').onclick=()=>copy(fechTexto(),'Fechamento copiado');$('#fechPrint').onclick=()=>imprimir('<div class="ch"><b>PELA FÉ RESTAURANTE</b></div><div class="cs"></div>'+esc(fechTexto()).replace(/\*/g,'').replace(/\n/g,'<br>'));$('#fechBox').addEventListener('click',e=>{const b=e.target.closest('[data-reimp]');if(b)imprimir(cupomHTML(S.comandas[b.dataset.reimp],'CUPOM DE PAGAMENTO'))});$('#prPapel').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',papel:e.target.value});$('#prAuto').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',auto:e.target.checked});
+$('#fechCopy').onclick=()=>copy(fechTexto(),'Fechamento copiado');$('#fechShare').onclick=()=>compartilharCupom('<div class="ch"><b>PELA FÉ RESTAURANTE</b></div><div class="cs"></div>'+fechTexto().replace(/\*/g,'').split('\n').map(l=>{const m=l.match(/^(.*?):\s(.*)$/);return m?'<div class="cl"><span>'+esc(m[1])+'</span><span>'+esc(m[2])+'</span></div>':l.trim()?'<div class="cc">'+esc(l)+'</div>':''}).join(''),'fechamento');$('#fechPrint').onclick=()=>imprimir('<div class="ch"><b>PELA FÉ RESTAURANTE</b></div><div class="cs"></div>'+esc(fechTexto()).replace(/\*/g,'').replace(/\n/g,'<br>'));$('#fechBox').addEventListener('click',e=>{const s=e.target.closest('[data-share]');if(s){compartilharCupom(cupomHTML(S.comandas[s.dataset.share],'CUPOM DE PAGAMENTO'),'cupom');return}const b=e.target.closest('[data-reimp]');if(b)imprimir(cupomHTML(S.comandas[b.dataset.reimp],'CUPOM DE PAGAMENTO'))});$('#prPapel').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',papel:e.target.value});$('#prAuto').onchange=e=>put('config',{...(S.config.salao||{}),id:'salao',auto:e.target.checked});
 $('#fechWa').onclick=e=>{e.currentTarget.href='https://wa.me/?text='+encodeURIComponent(fechTexto())};
 
 /* eventos */
