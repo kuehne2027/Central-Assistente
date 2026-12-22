@@ -234,6 +234,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
   <p id="cmInfo" class="hint" hidden></p>
   <p class="muted" style="font-size:14px;margin:0 0 6px">Os preços vêm do “preço praticado” de cada prato (aba Pratos e preços). Pratos de exemplo não aparecem aqui.</p>
   <div id="cm"></div>
+  <div id="lixBox"></div>
 </section>
 
 <style>
@@ -535,7 +536,7 @@ function dPrato(id){if(!Object.keys(S.insumos).length){toast('Cadastre os insumo
     const cu=custoPorcao(tmp),sg=precoSug(tmp);$('#pPrev').textContent=`Custo por porção: ${brl(cu)} · preço sugerido: ${sg==null?'percentuais somam 100% ou mais':brl(sg)}`};
   dF.oninput=up;dF.onchange=up;$('#addI').onclick=()=>{$('#ingrs').insertAdjacentHTML('beforeend',ingRow());up()};
   $('#ingrs').onclick=e=>{if(e.target.closest('[data-rmi]')){e.target.closest('.ingr').remove();up()}};up();
-  if(id)$('#dDel').onclick=async()=>{dlg.close();const o=await rm('pratos',id);lastDel={col:'pratos',obj:o};toast(o.nome+' apagado',true)}}
+  if(id)$('#dDel').onclick=async()=>{dlg.close();const o=await rm('pratos',id);lixAdd(o);lastDel={col:'pratos',obj:o};toast(o.nome+' apagado',true)}}
 
 function dVenda(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeCompare(b.nome));if(!P.length){toast('Cadastre um prato primeiro');location.hash='pratos';return}
   open(`<h2>Venda de prato</h2><p class="hint">Entra no caixa e dá baixa nos insumos pela ficha técnica.</p>
@@ -572,7 +573,14 @@ function dVendasDia(){const P=Object.values(S.pratos).sort((a,b)=>a.nome.localeC
 let cmF='todos',cmUser=false;const DIAG=['Pratos','Especiais','Saladas','Sobremesas'];const cdia=()=>S.config.dia||null;
 const ehSexta=()=>new Date().getDay()===5;
 const cmItens=()=>Object.values(S.pratos).filter(p=>!p.exemplo&&(cmF==='todos'||!DIAG.includes(grupo(p))||(cdia()&&(cdia().ids||[]).includes(p.id)))).sort((a,b)=>(a.ordem??999)-(b.ordem??999)||a.nome.localeCompare(b.nome));
-function rCardapio(){const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'todos'}$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===cmF));
+const lix=()=>(S.config.lixeira&&S.config.lixeira.itens)||{};
+function lixAdd(o){if(!o)return;put('config',{id:'lixeira',itens:{...lix(),[o.id]:{...o,excluidoEm:Date.now()}}})}
+function lixRestaurar(id){const it=lix()[id];if(!it)return;const {excluidoEm,...o}=it;put('pratos',o);const L={...lix()};delete L[id];put('config',{id:'lixeira',itens:L});toast(o.nome+' voltou para o cardápio')}
+function lixApagar(id){const L={...lix()};delete L[id];put('config',{id:'lixeira',itens:L})}
+function rLix(){const el=$('#lixBox');if(!el)return;const L=Object.values(lix()).filter(x=>!S.pratos[x.id]).sort((a,b)=>b.excluidoEm-a.excluidoEm);
+  el.innerHTML=L.length?`<h2 class="gh" style="margin-top:28px">Itens excluídos</h2><p class="muted" style="font-size:14px;margin-top:0">Toque em Restaurar para o item voltar ao cardápio com o mesmo preço e ficha técnica.</p><div class="list">${L.map(x=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto auto"><span><b>${esc(x.nome)}</b><small>${esc(gn(grupo(x)))} · ${brl(x.preco)} · excluído em ${new Date(x.excluidoEm).toLocaleDateString('pt-BR')}</small></span><button type="button" data-rest="${esc(x.id)}" style="min-height:40px;padding:0 12px">Restaurar</button><button type="button" class="x" data-lixdel="${esc(x.id)}" aria-label="Apagar de vez" title="Apagar de vez">×</button></div>`).join('')}</div>`:''}
+$('#lixBox').onclick=e=>{const r=e.target.closest('[data-rest]');if(r){lixRestaurar(r.dataset.rest);return}const d=e.target.closest('[data-lixdel]');if(d){if(!d.dataset.ok){d.dataset.ok=1;d.textContent='Apagar?';return}lixApagar(d.dataset.lixdel)}};
+function rCardapio(){rLix();const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'todos'}$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===cmF));
   const inf=$('#cmInfo');if(cmF==='dia'){inf.hidden=false;inf.textContent=!d?'O cardápio do dia ainda não foi montado. Toque em “Montar cardápio do dia”.':d.data===hoje()?`Cardápio de hoje (${dBR(d.data)}): ${(d.ids||[]).length} pratos e sobremesas. Saladas e bebidas aparecem sempre.`:`Atenção: este cardápio foi montado em ${dBR(d.data)}. Toque em “Montar cardápio do dia” para atualizar.`}else inf.hidden=true;
   const P=cmItens();
   $('#cm').innerHTML=P.length?GRUPOS.map(g=>{const L=P.filter(p=>grupo(p)===g);if(!L.length)return '';
@@ -580,7 +588,7 @@ function rCardapio(){const d=cdia();if(!cmUser){cmF=d&&d.data===hoje()?'dia':'to
 $('#cm').addEventListener('click',async e=>{const ed=e.target.closest('[data-ed]');if(ed){dPrato(ed.dataset.ed);return}
   const b=e.target.closest('[data-ex]');if(!b)return;const p=S.pratos[b.dataset.ex];if(!p)return;
   if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Toque de novo para excluir';b.style.background='var(--red)';b.style.color='#fff';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Excluir do cardápio';b.style.background='';b.style.color='var(--red)'}},4000);return}
-  const o=await rm('pratos',p.id);lastDel={col:'pratos',obj:o};toast(o.nome+' excluído do cardápio',true)});
+  const o=await rm('pratos',p.id);lixAdd(o);lastDel={col:'pratos',obj:o};toast(o.nome+' excluído do cardápio — dá para restaurar em “Itens excluídos”',true)});
 $('#cmF').onclick=e=>{const b=e.target.closest('button');if(!b)return;cmF=b.dataset.f;cmUser=true;$('#cmF').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));rCardapio()};
 function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre os insumos primeiro');return}
   open(`<h2>Compras da lista</h2><p class="hint">Preencha só o que comprou: a <b>quantidade</b> e o <b>preço por kg / litro / unidade</b>. O app calcula o total de cada item. Entra tudo no estoque, atualiza o custo do insumo (e o custo dos pratos) e sai do caixa como uma compra só.</p>
