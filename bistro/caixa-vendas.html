@@ -35,7 +35,7 @@ input,select{min-height:44px;font-size:16px;border:2px solid var(--line);backgro
 html.ok #lock{display:none}
 </style>
 <script>window.APP_MODE='caixa'</script>
-<script>try{const k=window.APP_MODE==='caixa'?'pfCaixaOk':'b3330ok';if(localStorage.getItem(k)===(window.APP_MODE==='caixa'?'cx':'e15fcb3d'))document.documentElement.classList.add('ok')}catch(e){}</script>
+<script>try{const k=window.APP_MODE==='caixa'?'pfCaixaOk':'b3330ok';if(localStorage.getItem(k)===(window.APP_MODE==='caixa'?'cx':'d1bd910d'))document.documentElement.classList.add('ok')}catch(e){}</script>
 <div id="lock"><form id="lockF"><div class="lbl" style="color:rgb(246 241 227/.7)">Acesso restrito</div><img src="img/logo-192.jpg" alt="Pela Fé Restaurante" width="150" height="150" style="border-radius:50%;border:3px solid var(--gold);justify-self:center"><h2 style="text-align:center">Pela Fé<span>.</span></h2><label style="display:grid;gap:6px;font-weight:700">Senha<input id="lockP" type="password" autocomplete="current-password" required></label><button type="submit">Entrar</button><p id="lockErr"></p></form></div>
 <style>
 header{border-top:6px solid var(--gold);position:sticky;top:0;background:var(--hdr);color:#f6f1e3;z-index:5;border-bottom:3px solid var(--gold)}
@@ -582,10 +582,10 @@ function dLista(){const I=Object.values(S.insumos);if(!I.length){toast('Cadastre
   dF.oninput=e=>{if(e.target.id==='lBusca'){const q=e.target.value.trim().toLowerCase();dF.querySelectorAll('.li').forEach(r=>r.hidden=q&&!r.dataset.n.includes(q));return}up()}}
 $('#bLista').onclick=dLista;
 $('#bCopLista').onclick=()=>{const I=Object.values(S.insumos);let t='*Lista de compras — Pela Fé Restaurante*\n';for(const c of CATS){const G=I.filter(i=>icat(i)===c).sort((a,b)=>a.nome.localeCompare(b.nome));if(!G.length)continue;t+='\n*'+c+'*\n'+G.map(i=>'☐ '+i.nome+' ('+i.un+')'+(num(i.qtd)<num(i.min)?' — REPOR':'')).join('\n')+'\n'}copy(t,'Lista copiada')};
-const H2='e0a8fe2a8c74791d70917ccc82f1f02058b6fc57a479d2e59467ba1792d64278';const H='e15fcb3d1d460ddb596275e355580d73b099acc6450a34d99cb73807fcb6c9bb';
+const H2='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';const H='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';
 async function sha(t){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return t==='bistro3330'?H:t==='080224'?H2:''}}
 const HCX0='53c195f8a16344dd49e22d6ce0125e43e41010a7fb423a77752efb80c39b9be0';const hCaixa=()=>(S.config.acesso&&S.config.acesso.caixa)||HCX0;
-$('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();const hv=await sha(v);const cx=window.APP_MODE==='caixa';if(cx?(hv===hCaixa()||hv===H):hv===H){try{if(cx)localStorage.setItem('pfCaixaOk','cx');else localStorage.setItem('b3330ok','e15fcb3d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
+$('#lockF').onsubmit=async e=>{e.preventDefault();const v=$('#lockP').value.trim().toLowerCase();const hv=await sha(v);const cx=window.APP_MODE==='caixa';if(cx?(hv===hCaixa()||hv===H):hv===H){try{if(cx)localStorage.setItem('pfCaixaOk','cx');else localStorage.setItem('b3330ok','d1bd910d')}catch(e){}document.documentElement.classList.add('ok');$('#lockP').value='';$('#lockErr').textContent=''}else{$('#lockErr').textContent='Senha incorreta.';$('#lockP').select()}};
 $('#bLock').onclick=()=>{try{localStorage.removeItem('b3330ok');localStorage.removeItem('pfCaixaOk')}catch(e){}document.documentElement.classList.remove('ok');$('#lockP').focus()};
 function dZerar(){open(`<h2>Zerar dados</h2><p class="hint">Escolha o que zerar. Isso não pode ser desfeito. Cardápio, pratos, preços e a lista de insumos continuam.</p>
   <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="cx" checked style="width:22px;min-height:22px"> Caixa: apagar todos os lançamentos (${Object.keys(S.lancamentos).length})</label>
