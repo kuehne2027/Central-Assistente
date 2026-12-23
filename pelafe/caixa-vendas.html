@@ -262,7 +262,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 </section>
 
 <section id="plano" hidden>
-  <div class="cmtop"><div><div class="lbl">Plano de negócios · real x meta · inauguração 04/01/2027</div><h2>Plano<span>.</span></h2></div>
+  <div class="cmtop"><div><div class="lbl">Plano de negócios · real x meta · inauguração 06/01/2027</div><h2>Plano<span>.</span></h2></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="plP" style="margin:0"><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="30">Últimos 30 dias</button></div><a class="btn" href="plano.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid currentColor;border-radius:6px;text-decoration:none;font-weight:600">Abrir o plano completo ↗</a></div></div>
   <p class="muted" style="font-size:14px;margin:0 0 10px">Números reais do caixa comparados com as metas do Plano do Bistrô Sucherido. Atualiza sozinho com as vendas e as saídas.</p>
   <div id="plKpi"></div>
@@ -445,7 +445,7 @@ function inPer(d){const h=hoje();if(per==='tudo')return true;if(per==='hoje')ret
 let plPer='mes';
 const PL_META={2027:[63,64,66,68,69,70,72,74,75,76,79,80]};
 function plDados(){const hj=hoje();let ini;if(plPer==='mes')ini=hj.slice(0,8)+'01';else{const d=new Date();d.setDate(d.getDate()-29);ini=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-  if(ini<'2027-01-04')ini='2027-01-04';const dentro=x=>x&&x>=ini&&x<=hj;const L=Object.values(S.lancamentos||{}).filter(l=>dentro(l.data));
+  if(ini<'2027-01-06')ini='2027-01-06';const dentro=x=>x&&x>=ini&&x<=hj;const L=Object.values(S.lancamentos||{}).filter(l=>dentro(l.data));
   const fat=L.filter(l=>l.tipo==='in').reduce((s,l)=>s+num(l.valor),0),desp=L.filter(l=>l.tipo==='out').reduce((s,l)=>s+num(l.valor),0),comp=L.filter(l=>l.tipo==='out'&&l.cat==='Compra de insumos').reduce((s,l)=>s+num(l.valor),0);
   const dias=new Set(L.filter(l=>l.tipo==='in').map(l=>l.data));const ehRef=p=>p&&['Pratos','Especiais'].includes(p.grupo);let ref=0,cmv=0,contas=0;
   const conta=(pid,q)=>{const p=S.pratos[pid]||lix()[pid];if(!p)return;cmv+=custoPorcao(p)*q;if(ehRef(p))ref+=q};
@@ -461,7 +461,7 @@ function rPlano(){if(!$('#plKpi'))return;const hj=hoje();$('#plP').querySelector
   $('#plInd').innerHTML='<tr><th style="text-align:left">Indicador</th><th>Real</th><th>Meta</th><th>Alerta</th><th></th></tr>'+I.map(r=>`<tr style="border-top:1px solid var(--line,#ddd)"><td style="padding:8px 8px 8px 0">${r[0]}</td><td class="num" style="text-align:right;padding:8px"><b>${r[1]}</b></td><td style="padding:8px">${r[2]}</td><td style="padding:8px">${r[3]}</td><td style="padding:8px;white-space:nowrap">${d.fat||d.ref?st(r[4],r[5]):'—'}</td></tr>`).join('');
   const C=[['Loja lucrando (6 meses seguidos)',d.lucro>0,'Este período: '+brl(d.lucro)],['Pelo menos 80 refeições por dia',d.refDia>=80,'Hoje: '+f1(d.refDia)+' por dia'],['Ingredientes até 32% das vendas',d.fat&&d.ingr<=32,d.fat?'Hoje: '+f1(d.ingr)+'%':'Sem vendas no período'],['Dinheiro da obra (R$ 180 mil) + R$ 40 mil de reserva','—','Acompanhe pelo saldo do Fluxo de caixa'],['Gerente treinado por 3 meses','—','Marque quando tiver']];
   $('#plCond').innerHTML=C.map(c=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line,#ddd)"><span style="font-size:18px;line-height:1.2">${c[1]==='—'?'○':c[1]?'✅':'⬜'}</span><div><b>${c[0]}</b><div class="muted" style="font-size:13px">${c[2]}</div></div></div>`).join('');
-  $('#plObs').textContent=(hj<'2027-01-04'?'Inauguração em 04/01/2027: os números começam a contar a partir dela. ':'')+'Refeições contam pratos clássicos e especiais vendidos nas mesas e nas vendas lançadas. Ingredientes usam o custo das fichas técnicas (aba Pratos e preços). Período desde '+d.ini.split('-').reverse().join('/')+'.'}
+  $('#plObs').textContent=(hj<'2027-01-06'?'Inauguração em 06/01/2027: os números começam a contar a partir dela. ':'')+'Refeições contam pratos clássicos e especiais vendidos nas mesas e nas vendas lançadas. Ingredientes usam o custo das fichas técnicas (aba Pratos e preços). Período desde '+d.ini.split('-').reverse().join('/')+'.'}
 function render(){document.querySelectorAll('.perc button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===per));rMesas();rVendas();rSaidas();$('#prPapel').value=salao().papel||'80';$('#prModo').value=salao().btModo||'auto';$('#prAuto').checked=!!salao().auto;if(document.activeElement!==$('#mesaN'))$('#mesaN').value=salao().n;rCaixa();rEstoque();rPratos();rPlano();rCfg();rCardapio();rProducao();rClientes();
   const ex=[...Object.values(S.insumos),...Object.values(S.pratos),...Object.values(S.lancamentos)].some(o=>o.exemplo);$('#exBanner').hidden=!ex}
 
@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798034416';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798035421';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);

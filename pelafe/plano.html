@@ -43,7 +43,7 @@ nav{background:var(--deep);color:#fff;z-index:5}nav div{display:flex;gap:4px;ove
 @media(min-width:900px){nav{position:sticky;top:48px}}
 </style>
 <header class="hero band"><div class="in">
-<small>Bistrô Sucherido · Plano de negócios e expansão · Inauguração do Pela Fé em 4 de janeiro de 2027</small>
+<small>Bistrô Sucherido · Plano de negócios e expansão · Inauguração do Pela Fé em 6 de janeiro de 2027</small>
 <div class="top"><h1>Dez restaurantes em dez anos: possível com 95 refeições por dia em cada loja</h1>
 <p>Com 80 refeições por loja, abrir uma por ano exige R$ 1,45 milhão de fora. Com 95 e ingredientes em 30% das vendas, a rede quase paga a própria expansão.</p></div>
 <svg id="cx" role="img" aria-label="Caixa acumulado de 2027 a 2036: com 95 refeições por loja termina em 652 mil reais positivos; com 80, em 1 milhão 446 mil negativos"></svg>
@@ -178,7 +178,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid #6e1423;border-radius:6
 <section class="band" id="cronograma"><div class="in">
 <h2>O primeiro ano é dedicado à loja atual</h2>
 <p>As datas de abertura valem apenas se as cinco condições estiverem cumpridas.</p>
-<table class="stack"><thead><tr><th>Período</th><th>O que fazer</th><th>Resultado esperado</th></tr></thead><tbody><tr><td>4 jan 2027</td><td>Inauguração do Pela Fé, na Av. Abelardo Bueno, 3330</td><td>Caixa registrando todas as vendas desde o primeiro dia</td></tr><tr><td>Jan–mar 2027</td><td>Trocar as estimativas pelos custos reais e montar as fichas técnicas</td><td>Lucro real conhecido</td></tr><tr><td>Abr–jun 2027</td><td>Fechar almoço com empresas e reduzir sobras</td><td>70 refeições por dia</td></tr><tr><td>Jul–set 2027</td><td>Escrever o manual e treinar um substituto para o dono</td><td>Loja funciona uma semana sem o dono</td></tr><tr><td>Out–dez 2027</td><td>Ajustar a escala para 40 horas e avaliar a segunda loja</td><td>80 refeições por dia</td></tr><tr><td>2028</td><td>Completar a reserva, orçar a obra e pesquisar pontos</td><td>Decisão sobre a segunda loja</td></tr><tr><td>2029–2031</td><td>Abrir a segunda e a terceira lojas e criar o financeiro</td><td>Modelo repetido com lucro</td></tr><tr><td>2032–2034</td><td>Abrir até uma loja por ano e avaliar cozinha central e franquia</td><td>5 ou 6 lojas</td></tr><tr><td>2035–2036</td><td>Continuar as aberturas ou acelerar com franquia</td><td>De 6 a 10 lojas</td></tr></tbody></table>
+<table class="stack"><thead><tr><th>Período</th><th>O que fazer</th><th>Resultado esperado</th></tr></thead><tbody><tr><td>6 jan 2027</td><td>Inauguração do Pela Fé, na Av. Abelardo Bueno, 3330</td><td>Caixa registrando todas as vendas desde o primeiro dia</td></tr><tr><td>Jan–mar 2027</td><td>Trocar as estimativas pelos custos reais e montar as fichas técnicas</td><td>Lucro real conhecido</td></tr><tr><td>Abr–jun 2027</td><td>Fechar almoço com empresas e reduzir sobras</td><td>70 refeições por dia</td></tr><tr><td>Jul–set 2027</td><td>Escrever o manual e treinar um substituto para o dono</td><td>Loja funciona uma semana sem o dono</td></tr><tr><td>Out–dez 2027</td><td>Ajustar a escala para 40 horas e avaliar a segunda loja</td><td>80 refeições por dia</td></tr><tr><td>2028</td><td>Completar a reserva, orçar a obra e pesquisar pontos</td><td>Decisão sobre a segunda loja</td></tr><tr><td>2029–2031</td><td>Abrir a segunda e a terceira lojas e criar o financeiro</td><td>Modelo repetido com lucro</td></tr><tr><td>2032–2034</td><td>Abrir até uma loja por ano e avaliar cozinha central e franquia</td><td>5 ou 6 lojas</td></tr><tr><td>2035–2036</td><td>Continuar as aberturas ou acelerar com franquia</td><td>De 6 a 10 lojas</td></tr></tbody></table>
 <h3>Primeiras tarefas</h3><div id="tarefas"></div>
 </div></section>
 </main>
@@ -242,14 +242,14 @@ async function carregar(){let k='';try{k=localStorage.getItem('pfKey')||''}catch
     if(!r.ok)throw 0;const L=await r.json();const S={insumos:{},pratos:{},lancamentos:{},config:{},comandas:{}};for(const x of L)if(!x.deleted&&S[x.col])S[x.col][x.id]=x.data;PF=calc(S);mostrar()}
   catch(e){$('pfStatus').textContent='Não consegui ler os dados do restaurante agora. Confira a internet e recarregue.'}}
 window.pfCarregar=carregar;
-{const hj=new Date();hj.setHours(0,0,0,0);const ia=new Date(2027,0,4);const dd=Math.round((ia-hj)/864e5);$('inaug').textContent=dd>1?'Faltam '+dd+' dias para a inauguração (4 de janeiro de 2027).':dd===1?'A inauguração é amanhã, 4 de janeiro!':dd===0?'Hoje é a inauguração do Pela Fé!':'Aberto desde 4 de janeiro de 2027 · '+(-dd)+' dias de funcionamento.'}
+{const hj=new Date();hj.setHours(0,0,0,0);const ia=new Date(2027,0,6);const dd=Math.round((ia-hj)/864e5);$('inaug').textContent=dd>1?'Faltam '+dd+' dias para a inauguração (6 de janeiro de 2027).':dd===1?'A inauguração é amanhã, 6 de janeiro!':dd===0?'Hoje é a inauguração do Pela Fé!':'Aberto desde 6 de janeiro de 2027 · '+(-dd)+' dias de funcionamento.'}
 function calc(S){const g={...{aluguel:2300,luz:900,outrosFix:0,dias:26},...(S.config.geral||{})};
   const custo=p=>{let t=0;for(const x of p.ingr||[]){const i=S.insumos[x.insumo];if(i)t+=num(x.qtd)*num(i.custo)}return t/Math.max(num(p.rend)||1,1e-9)};
   const pr=Object.values(S.pratos).filter(p=>['Pratos','Especiais'].includes(p.grupo)&&num(p.preco)>0&&!p.exemplo);
   const precoMed=pr.length?pr.reduce((s,p)=>s+num(p.preco),0)/pr.length:0;
   const cmvs=pr.map(p=>custo(p)/num(p.preco)).filter(x=>x>0&&x<1.5);const cmv=cmvs.length?cmvs.reduce((a,b)=>a+b,0)/cmvs.length*100:0;
   // vendas reais (últimos 30 dias)
-  const d=new Date();d.setDate(d.getDate()-29);let ini=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(ini<'2027-01-04')ini='2027-01-04';
+  const d=new Date();d.setDate(d.getDate()-29);let ini=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(ini<'2027-01-06')ini='2027-01-06';
   let ref=0,fat=0;const dias=new Set();
   for(const c of Object.values(S.comandas))if(c.status==='fechada'&&c.data>=ini){dias.add(c.data);fat+=num(c.total);for(const it of c.itens||[]){const p=S.pratos[it.p];if(p&&['Pratos','Especiais'].includes(p.grupo))ref+=num(it.q)||1}}
   for(const l of Object.values(S.lancamentos))if(l.tipo==='in'&&l.data>=ini&&l.prato){dias.add(l.data);const p=S.pratos[l.prato];if(p&&['Pratos','Especiais'].includes(p.grupo))ref+=num(l.qtd)||1}
