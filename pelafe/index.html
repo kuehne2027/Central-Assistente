@@ -142,6 +142,7 @@ h2{font-size:clamp(22px,4vw,30px);margin:0 0 12px}
 </section>
 
 <section id="caixa" hidden>
+  <a href="#plano" style="display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:10px 16px;margin:0 0 12px;background:#14234a;color:#fff;border-radius:8px;text-decoration:none;font-weight:700;border-left:5px solid #c9a24a"><span>📈 Plano de negócios — real x meta</span><span style="color:#e9c46a">Abrir ›</span></a>
   <div class="chips" id="per">
     <button data-p="hoje">Hoje</button><button data-p="7d">7 dias</button><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="tudo">Tudo</button>
   </div>
@@ -1062,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798026345';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798026519';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
