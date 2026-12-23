@@ -427,10 +427,39 @@ document.addEventListener('dblclick', e=>{
 $('#acessoBtn').onclick = abrirAcesso;
 function sair(silencioso){ SENHA=null; try{ sessionStorage.removeItem('kn-dia-s'); }catch(e){} document.body.classList.remove('admin'); location.reload(); return; if(!silencioso){ toast('Saiu da administração.'); carregar().then(recarregarApp); } }
 function modal(html, larga){ const bg=document.createElement('div'); bg.className='modal-bg'; bg.innerHTML=`<div class="modal ${larga?'larga':''}">${html}</div>`; document.body.appendChild(bg); bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); }); return bg; }
+function trocarSenha(){
+  const bg = modal(`<h3>Trocar senha</h3><p class="sub">A senha nova vale para a Central e para o Controle de Diaristas, em todos os computadores.</p>
+    <form id="tForm" autocomplete="off">
+    <div class="field"><label for="tAtual">Senha atual</label><input id="tAtual" type="password" autocomplete="off" required></div>
+    <div class="field"><label for="tNova">Senha nova</label><input id="tNova" type="password" autocomplete="new-password" minlength="4" required></div>
+    <div class="field"><label for="tConf">Repita a senha nova</label><input id="tConf" type="password" autocomplete="new-password" required></div>
+    <div class="erro" id="tErro"></div>
+    <div class="acoes"><button type="button" class="btn sec" id="tFechar">Cancelar</button><button type="submit" class="btn" id="tSalvar">Salvar senha nova</button></div></form>`);
+  const q=s=>bg.querySelector(s), erro=m=>{ q('#tErro').textContent=m; };
+  q('#tAtual').focus(); q('#tFechar').onclick=()=>bg.remove();
+  q('#tForm').onsubmit = async e=>{
+    e.preventDefault(); erro('');
+    const a=q('#tAtual').value, n=q('#tNova').value;
+    if(n.length<4) return erro('A senha nova precisa ter pelo menos 4 caracteres.');
+    if(n!==q('#tConf').value) return erro('As duas senhas novas não estão iguais.');
+    if(n===a) return erro('A senha nova é igual à atual.');
+    q('#tSalvar').disabled=true;
+    try{
+      if(await rpc('kn_dia_definir_senha',{p_atual:a,p_nova:n})===true){
+        SENHA=n; try{ sessionStorage.setItem('kn-dia-s', n); }catch(_){}
+        bg.remove(); toast('Senha trocada.','ok'); recarregarApp(); return;
+      }
+      erro('Senha atual incorreta.');
+    }catch(x){ erro(x.message||'Não foi possível trocar a senha agora. Tente de novo.'); }
+    q('#tSalvar').disabled=false;
+  };
+}
 async function abrirAcesso(){
+  if(!document.body.classList.contains("liberado")) return; // na tela de bloqueio só vale o campo de senha da entrada
   if(isAdmin()){
     const bg = modal(`<h3>Administração</h3><p class="sub">Você pode adicionar, editar e organizar os apps. Ao fechar o navegador, volta para consulta.</p>
-      <div class="acoes"><button class="btn danger" id="mSair">Sair da administração</button><button class="btn sec" id="mFechar">Fechar</button></div>`);
+      <div class="acoes"><button class="btn danger" id="mSair">Sair da administração</button><button class="btn" id="mTrocar">🔑 Trocar senha</button><button class="btn sec" id="mFechar">Fechar</button></div>`);
+    bg.querySelector('#mTrocar').onclick=()=>{ bg.remove(); trocarSenha(); };
     bg.querySelector('#mFechar').onclick=()=>bg.remove(); bg.querySelector('#mSair').onclick=()=>{ bg.remove(); sair(); }; return;
   }
   const bg = modal(`<h3>Entrar</h3><p class="sub">Acesso para organizar a Central.</p>
