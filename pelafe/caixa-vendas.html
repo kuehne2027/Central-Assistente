@@ -263,7 +263,7 @@ details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:32px}
 
 <section id="plano" hidden>
   <div class="cmtop"><div><div class="lbl">Plano de negócios · real x meta</div><h2>Plano<span>.</span></h2></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="plP" style="margin:0"><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="30">Últimos 30 dias</button></div><a class="btn" href="https://claude.ai/artifact/Pb1R1XyP1uyWw1oW81ZNGW" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid currentColor;border-radius:6px;text-decoration:none;font-weight:600">Abrir o plano completo ↗</a></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="chips" id="plP" style="margin:0"><button data-p="mes" aria-pressed="true">Este mês</button><button data-p="30">Últimos 30 dias</button></div><a class="btn" href="plano.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1.5px solid currentColor;border-radius:6px;text-decoration:none;font-weight:600">Abrir o plano completo ↗</a></div></div>
   <p class="muted" style="font-size:14px;margin:0 0 10px">Números reais do caixa comparados com as metas do Plano do Bistrô Sucherido. Atualiza sozinho com as vendas e as saídas.</p>
   <div id="plKpi"></div>
   <h3 style="margin:22px 0 8px">Indicadores do plano</h3>
@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798026519';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798027100';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
