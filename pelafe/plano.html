@@ -31,7 +31,7 @@ th{text-align:left;font-size:14px;color:var(--soft);font-weight:600}th,td{paddin
 </head>
 <body>
 <div id="lk"><form id="lkF"><h2 style="font-family:Figtree,sans-serif;font-size:22px">Plano do Pela Fé</h2><p style="color:#dfe4f2">Digite a senha da Gestão.</p><input id="lkP" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Senha"><button>Entrar</button><p id="lkE" style="color:#ffb4b4;min-height:1.4em"></p></form></div>
-<script>document.getElementById('lkF').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkP').value.trim();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const hx=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(hx==='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8'){try{localStorage.setItem('b3330ok','d1bd910d')}catch(_){}document.documentElement.classList.add('ok')}else document.getElementById('lkE').textContent='Senha incorreta.'}</script>
+<script>document.getElementById('lkF').onsubmit=async e=>{e.preventDefault();const v=document.getElementById('lkP').value.trim();const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));const hx=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(hx==='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8'){try{localStorage.setItem('b3330ok','d1bd910d');const kb=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('pelafe:'+v));localStorage.setItem('pfKey',[...new Uint8Array(kb)].map(x=>x.toString(16).padStart(2,'0')).join(''))}catch(_){}document.documentElement.classList.add('ok');window.pfCarregar&&window.pfCarregar()}else document.getElementById('lkE').textContent='Senha incorreta.'}</script>
 <a class="voltar" href="./#plano">‹ Voltar para a Gestão do Pela Fé</a>
 
 <style>
@@ -56,8 +56,11 @@ nav{background:var(--deep);color:#fff;z-index:5}nav div{display:flex;gap:4px;ove
 <section class="band" id="real"><div class="in">
 <h2>Os números reais vêm direto do caixa do Pela Fé</h2>
 <p>A aba Plano da Gestão compara, ao vivo, as vendas e saídas lançadas no caixa com as metas deste plano: refeições por dia, valor médio por refeição, ingredientes sobre vendas, lucro e as condições para abrir a próxima loja.</p>
+<div id="pfReal" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:18px 0"></div>
+<p id="pfStatus" style="font-size:14px">Carregando os dados do Pela Fé…</p>
 <a class="bt" href="./#plano">Ver real x meta na Gestão</a>
 </div></section>
+<style>#pfReal div{background:#ffffff14;border:1px solid #ffffff30;border-radius:6px;padding:12px 14px}#pfReal span{display:block;font-size:13px;color:#fbe3dc}#pfReal b{display:block;font-size:24px;font-variant-numeric:tabular-nums}#pfReal small{font-size:12px;color:#ffd166}</style>
 <section class="band" id="resumo"><div class="in">
 <h2>A primeira loja é viável, mas ainda não sustenta uma abertura por ano</h2>
 <p>Com 63 refeições por dia, ela fatura R$ 52.486 por mês. Com equipe completa de 4 pessoas e R$ 4.000 para o dono, deixa cerca de R$ 6.750 de lucro. A recomendação é manter a meta de 10 restaurantes e abrir cada um por condição cumprida, não por data. O ano de 2027 serve para provar a primeira loja.</p>
@@ -82,7 +85,7 @@ button{min-height:44px;padding:0 18px;border:1.5px solid #6e1423;border-radius:6
 <p>Esse resultado depende do trabalho dos donos. Para abrir outra loja, eles precisam ser substituídos, e por isso o restante do plano usa a equipe completa, com 4 pessoas.</p>
 <h3>Teste com os seus números</h3>
 <p>O resultado muda na hora. Os campos marcados como estimativa não foram informados e precisam do valor real. O que você digitar fica salvo neste navegador.</p>
-<div class="g"><div><div id="campos"></div><button id="hoje" type="button">Hoje: 1 funcionário + 2 donos</button> <button id="cheia" type="button">Equipe completa: 4 pessoas</button></div>
+<div class="g"><div><div id="campos"></div><button id="hoje" type="button">Hoje: 1 funcionário + 2 donos</button> <button id="cheia" type="button">Equipe completa: 4 pessoas</button> <button id="usarPf" type="button" style="background:#6e1423;color:#fff">Usar dados do Pela Fé</button><p id="simFonte" style="font-size:14px;margin-top:10px"></p></div>
 <div id="saida" aria-live="polite"><span id="rot">Lucro por mês</span><b class="big" id="lucro"></b><dl id="linhas"></dl></div></div>
 </div></section>
 
@@ -202,7 +205,7 @@ const calc=()=>{
 por(salvo);calc();
 $('campos').addEventListener('input',()=>{const o={};C.forEach(([id])=>{if($(id).value!=='')o[id]=$(id).value});gravar('sucherido-sim',o);calc()});
 const usar=o=>{por(o);gravar('sucherido-sim',o);calc()};
-$('hoje').addEventListener('click',()=>usar({}));$('cheia').addEventListener('click',()=>usar({equipe:11849,dono:4000}));
+window.pfSim={usar,salvo};$('hoje').addEventListener('click',()=>{usar({});$('simFonte').textContent='Valores do plano original.'});$('cheia').addEventListener('click',()=>usar({equipe:11849,dono:4000}));
 
 $('dre').innerHTML=[['Faturamento','52.486','629.834','100%'],['Ingredientes','16.796','201.547','32,0%'],['Embalagens','936','11.232','1,8%'],['Imposto (Simples)','3.831','45.978','7,3%'],['Taxa de cartão','1.575','18.895','3,0%'],['Margem de contribuição','29.349','352.182','55,9%',1],['Aluguel, água, luz e gás','4.500','54.000','8,6%'],['Equipe com encargos','11.849','142.188','22,6%'],['Retirada do dono','4.000','48.000','7,6%'],['Contador, sistema, manutenção','1.200','14.400','2,3%'],['Marketing','1.050','12.597','2,0%'],['Lucro líquido','6.750','80.997','12,9%',1]].map(r=>`<tr${r[4]?' class="sum"':''}><td>${r[0]}</td><td>R$ ${r[1]}</td><td>R$ ${r[2]}</td><td>${r[3]}</td></tr>`).join('');
 $('be').innerHTML=[[40,-3581],[45,-1335],[50,911],[55,3156],[63,6750],[70,9894],[75,12140],[80,14386]].map(([q,l])=>`<div class="${l<0?'m':q===63?'hoje':''}"><span>${q}/dia${q===63?' hoje':''}</span><i style="width:${Math.abs(l)/143.86}%"></i><span>${brl(l)}</span></div>`).join('');
@@ -225,6 +228,40 @@ const draw=()=>{
    +B.map((_,i)=>p&&i%3?'':tx(x(i),h-6,2027+i,`text-anchor="${i?'middle':'start'}"`)).join('');
 };
 const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+
+<script>
+{
+const $=i=>document.getElementById(i),num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:0},brl=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),f1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1});
+let PF=null;
+async function carregar(){let k='';try{k=localStorage.getItem('pfKey')||''}catch(e){}
+  if(!k){$('pfStatus').textContent='Entre uma vez na Gestão neste aparelho para o plano ler os dados do restaurante.';return}
+  try{const r=await fetch('https://wimqujskqgabjboihiei.supabase.co/rest/v1/rpc/pf_pull',{method:'POST',headers:{apikey:'sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI','Content-Type':'application/json'},body:JSON.stringify({k,since:null})});
+    if(!r.ok)throw 0;const L=await r.json();const S={insumos:{},pratos:{},lancamentos:{},config:{},comandas:{}};for(const x of L)if(!x.deleted&&S[x.col])S[x.col][x.id]=x.data;PF=calc(S);mostrar()}
+  catch(e){$('pfStatus').textContent='Não consegui ler os dados do restaurante agora. Confira a internet e recarregue.'}}
+window.pfCarregar=carregar;
+function calc(S){const g={...{aluguel:2300,luz:900,outrosFix:0,dias:26},...(S.config.geral||{})};
+  const custo=p=>{let t=0;for(const x of p.ingr||[]){const i=S.insumos[x.insumo];if(i)t+=num(x.qtd)*num(i.custo)}return t/Math.max(num(p.rend)||1,1e-9)};
+  const pr=Object.values(S.pratos).filter(p=>['Pratos','Especiais'].includes(p.grupo)&&num(p.preco)>0&&!p.exemplo);
+  const precoMed=pr.length?pr.reduce((s,p)=>s+num(p.preco),0)/pr.length:0;
+  const cmvs=pr.map(p=>custo(p)/num(p.preco)).filter(x=>x>0&&x<1.5);const cmv=cmvs.length?cmvs.reduce((a,b)=>a+b,0)/cmvs.length*100:0;
+  // vendas reais (últimos 30 dias)
+  const d=new Date();d.setDate(d.getDate()-29);const ini=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  let ref=0,fat=0;const dias=new Set();
+  for(const c of Object.values(S.comandas))if(c.status==='fechada'&&c.data>=ini){dias.add(c.data);fat+=num(c.total);for(const it of c.itens||[]){const p=S.pratos[it.p];if(p&&['Pratos','Especiais'].includes(p.grupo))ref+=num(it.q)||1}}
+  for(const l of Object.values(S.lancamentos))if(l.tipo==='in'&&l.data>=ini&&l.prato){dias.add(l.data);const p=S.pratos[l.prato];if(p&&['Pratos','Especiais'].includes(p.grupo))ref+=num(l.qtd)||1}
+  const nd=dias.size,prod=num((S.config.prod||{}).total)||45,usaReal=nd>=7;
+  return{precoMed,cmv,fixas:num(g.aluguel)+num(g.luz)+num(g.outrosFix),diasMes:num(g.dias)||26,refDia:usaReal?ref/nd:prod,usaReal,nd,ticket:ref?fat/ref:0,nPratos:pr.length}}
+function mostrar(){const P=PF;const card=(t,v,s)=>`<div><span>${t}</span><b>${v}</b><small>${s}</small></div>`;
+  $('pfReal').innerHTML=card('Refeições por dia',f1(P.refDia),P.usaReal?'vendas dos últimos '+P.nd+' dias':'média informada na Produção')+card('Preço médio do prato',brl(P.precoMed),P.nPratos+' pratos do cardápio')+card('Ingredientes sobre o preço',f1(P.cmv)+'%','fichas técnicas e custos do estoque')+card('Aluguel, condomínio e luz',brl(P.fixas),'aba Ajustes')+card('Dias abertos por mês',P.diasMes,'aba Ajustes');
+  $('pfStatus').textContent=P.usaReal?'Dados atualizados agora, direto do caixa.':'Ainda há poucos dias de vendas registradas ('+P.nd+'). Enquanto isso, as refeições por dia usam a média de 45 que você informou. Com 7 dias de vendas, passa a usar o real.';
+  let s={};try{s=JSON.parse(localStorage.getItem('sucherido-sim'))||{}}catch(e){}
+  if(!Object.keys(s).length||s._pf)usarPf(false)}
+function usarPf(msg=true){if(!PF)return;const o={salao:Math.round(PF.refDia),quent:0,psalao:+PF.precoMed.toFixed(2),dias:PF.diasMes,fixas:Math.round(PF.fixas),ingr:+PF.cmv.toFixed(1),_pf:1};
+  window.pfSim.usar(o);$('simFonte').textContent='Usando os dados do Pela Fé: '+o.salao+' refeições por dia a '+brl(o.psalao)+', ingredientes em '+f1(o.ingr)+'% e R$ '+o.fixas.toLocaleString('pt-BR')+' de aluguel, condomínio e luz. Quentinhas zeradas porque o caixa ainda não separa entregas. Os campos de equipe e retirada continuam estimativas.'}
+$('usarPf').addEventListener('click',()=>usarPf());
+if(document.documentElement.classList.contains('ok'))carregar();
 }
 </script>
 </body>
