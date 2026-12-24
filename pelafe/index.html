@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798108093';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798109038';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
@@ -1179,6 +1179,7 @@ function answer(q){const s=q.toLowerCase();const m=s.match(/mesa\s*(\d+)/);
  for(const [t,r] of KEYS)if(r.test(s)&&tabs().includes(t)){go(t);return}
  if(/oi|ol[aá]|bom dia|boa tarde|boa noite/.test(s)){say('Olá! Toque num atalho abaixo ou me diga para onde quer ir.','a');return}
  say('Não entendi. Tente algo como "abrir mesa 3", "fechamento do dia"'+(tabs().includes('estoque')?' ou "ir para estoque"':'')+'.','a')}
+window.pfBotAsk=q=>{if(pn.hidden){pn.hidden=false;hi();chips()}say(q,'u');setTimeout(()=>answer(q),200)};
 function hi(){const h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';$b('#botHi').innerHTML='<b>'+sd+'!</b>Sou o Bruno Nardoto, assistente do Pela Fé. Como posso te ajudar hoje?'}
 fab.onclick=()=>{pn.hidden=!pn.hidden;if(!pn.hidden){hi();chips();$b('#botIn').focus()}};
 $b('#botX').onclick=()=>pn.hidden=true;
@@ -1213,5 +1214,66 @@ html.pf nav a{transition:background .2s,box-shadow .2s,transform .2s}html.pf nav
 .bm{animation:pfPop .25s ease-out both}
 @media (prefers-reduced-motion:reduce){html.pf body,html.pf *,#botFab,#botFab i,.bhero img,.bhero p,.bm,#botPanel{animation:none!important;transition:none!important}}
 </style>
+<style id="pflayout">
+.ng{display:contents}.ngh,.nstat,.ptop .pc,.ptop .pu,.phero{display:none}
+.ptop{display:flex;gap:12px;align-items:center;margin:0 0 14px}
+.ptop .ps{flex:1;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border-radius:14px;background:rgb(255 255 255/.05);border:1px solid var(--line)}
+.ptop .ps input{border:0!important;background:transparent!important;min-height:42px;padding:0;outline:0}
+@media(min-width:1000px){
+ .ng{display:block;border:1px solid var(--line);border-radius:16px;background:rgb(255 255 255/.03);margin-bottom:8px;overflow:hidden}
+ .ngh{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 14px;border:0!important;border-radius:0!important;background:transparent!important;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#dfe6f7;text-align:left}
+ .ngh .ic{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgb(90 168 255/.15);border:1px solid rgb(90 168 255/.35)}
+ .ngh span b{color:var(--gold);font-weight:800}
+ .ngh .ch{margin-left:auto;transition:transform .25s}
+ .ng.op .ngh .ch{transform:rotate(90deg)}
+ .ngi{display:grid;gap:4px;padding:0 8px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s}
+ .ng.op .ngi{max-height:400px;padding:0 8px 8px}
+ .nstat{display:flex;gap:12px;align-items:center;margin-top:auto;padding:14px;border-radius:16px;border:1px solid var(--line);background:rgb(255 255 255/.03)}
+ .nstat i{width:14px;height:14px;border-radius:50%;background:#2ecc71;box-shadow:0 0 12px #2ecc71;flex:none;animation:pfDot 1.6s ease-in-out infinite}
+ .nstat b{display:block;font-size:14px}.nstat small{font-size:12px;color:var(--grey)}
+ html.pf header .mode{display:none}
+ .ptop .pc{display:flex;flex-direction:column;line-height:1.1;padding:0 12px;border-left:1px solid var(--line)}
+ .ptop .pc b{font-size:20px}.ptop .pc small{font-size:12px;color:var(--grey)}
+ .ptop .pu{display:flex!important;align-items:center;gap:10px;padding:6px 12px 6px 6px;border-radius:999px;border:1px solid var(--line);background:rgb(255 255 255/.04)}
+ .ptop .pu img{width:36px;height:36px;border-radius:50%}
+ .ptop .pu b{display:block;font-size:14px}.ptop .pu small{font-size:11px;color:var(--grey)}
+ .phero{display:flex;position:relative;overflow:hidden;align-items:center;min-height:130px;margin:0 0 16px;padding:20px 24px;border-radius:20px;border:1px solid rgb(90 168 255/.3);background:linear-gradient(100deg,rgb(30 52 110/.85) 35%,rgb(30 52 110/.2)),url(img/05-carne-de-panela.jpg) right center/45% auto no-repeat,#13265a;animation:pfIn .5s ease-out both}
+ .phero h2{margin:0;font-size:30px}.phero p{margin:4px 0 0;color:#c9d3ee;max-width:55ch}
+}
+@media(min-width:1360px){
+ html.pf main.wrap{margin-right:380px}
+ #botPanel.dock{top:16px;bottom:16px;right:16px;width:350px;max-height:none}
+ #botPanel.dock .bhero{height:260px}#botPanel.dock .bhero img{height:250px;width:220px}
+}
+</style>
+<script>
+(function(){
+const nav=document.querySelector('#nav');if(!nav)return;
+const IC={v:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cc6ff" stroke-width="2"><path d="M3 11h18M5 11v8m14-8v8M8 7h8"/></svg>',f:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cc6ff" stroke-width="2"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>',k:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cc6ff" stroke-width="2"><path d="M6 13a6 6 0 1 1 12 0v6H6z"/><path d="M4 19h16"/></svg>',c:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9cc6ff" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+const G=[['v','Controle de','vendas',['mesas','resumo']],['f','Controle','financeiro',['caixa','saidas','plano']],['k','Cozinha e','cardápio',['estoque','producao','cardapio','pratos']],['c','Clientes e','ajustes',['clientes','ajustes']]];
+const links=[...nav.querySelectorAll('a')];const rest=links.filter(a=>!/^#/.test(a.getAttribute('href')||'')||a.textContent==='Sair');
+const frag=document.createDocumentFragment();
+for(const [ic,t1,t2,ids] of G){const as=ids.map(i=>nav.querySelector('a[href="#'+i+'"]')).filter(Boolean);if(!as.length)continue;
+ const g=document.createElement('div');g.className='ng';g.innerHTML='<button type="button" class="ngh"><span class="ic">'+IC[ic]+'</span><span>'+t1+' <b>'+t2+'</b></span><svg class="ch" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg></button><div class="ngi"></div>';
+ as.forEach(a=>g.querySelector('.ngi').appendChild(a));g.querySelector('.ngh').onclick=()=>g.classList.toggle('op');frag.appendChild(g)}
+nav.prepend(frag);rest.forEach(a=>nav.appendChild(a));
+const openCur=()=>nav.querySelectorAll('.ng').forEach(g=>{if(g.querySelector('a[aria-current=page]'))g.classList.add('op')});openCur();addEventListener('hashchange',()=>setTimeout(openCur,50));
+const st=document.createElement('div');st.className='nstat';st.innerHTML='<i></i><div><b>Sistema online</b><small id="nstatT"></small></div>';document.querySelector('header .wrap').appendChild(st);
+const main=document.querySelector('main.wrap');const top=document.createElement('div');top.className='ptop';
+top.innerHTML='<label class="ps"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9aa6c4" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="pSearch" placeholder="Buscar: mesa 3, fechamento, estoque, cardápio..." aria-label="Buscar"></label><div class="pc"><b id="pcA">0</b><small>mesas abertas</small></div><div class="pc"><b id="pcV">R$ 0</b><small>vendido hoje</small></div><div class="pu"><img src="img/assistente.jpg" alt=""><div><b>'+(window.APP_MODE==='caixa'?'Caixa':'Administrador')+'</b><small>Pela Fé Restaurante</small></div></div>';
+main.prepend(top);
+const hero=document.createElement('div');hero.className='phero';const hh=new Date().getHours();hero.innerHTML='<div><h2>'+(hh<12?'Bom dia':hh<18?'Boa tarde':'Boa noite')+'!</h2><p>Aqui está o resumo do Pela Fé de hoje, '+new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})+'.</p></div>';top.after(hero);
+const showHero=()=>{const first=(nav.querySelector('a[href^="#"]')||{}).getAttribute?.('href');hero.style.display=(location.hash||first)===first?'':'none'};showHero();addEventListener('hashchange',showHero);
+document.querySelector('#pSearch').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()&&window.pfBotAsk){window.pfBotAsk(e.target.value.trim());e.target.value=''}});
+const hj=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+setInterval(()=>{const S=window.__pf&&window.__pf.S;if(!S)return;const C=Object.values(S.comandas||{});document.querySelector('#pcA').textContent=C.filter(c=>c.status==='aberta').length;
+ const v=Object.values(S.lancamentos||{}).filter(l=>l.tipo==='in'&&l.data===hj()).reduce((s,l)=>s+(+l.valor||0),0);document.querySelector('#pcV').textContent=brl(v);
+ const m=document.querySelector('#mode');document.querySelector('#nstatT').textContent=(m&&m.textContent||'')+' · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})},1500);
+const pn=document.querySelector('#botPanel'),fab=document.querySelector('#botFab');
+const dock=()=>{const big=innerWidth>=1360;pn.classList.toggle('dock',big);const lk=document.querySelector('#lock');const locked=lk&&!lk.hidden&&getComputedStyle(lk).display!=='none';if(big&&!locked&&!pn.dataset.closed){if(pn.hidden)fab.click()}};
+document.querySelector('#botX').addEventListener('click',()=>{pn.dataset.closed=1});setInterval(dock,1200);addEventListener('resize',dock);
+})();
+</script>
 </body>
 </html>
