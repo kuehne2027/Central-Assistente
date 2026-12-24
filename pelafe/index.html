@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html class="pf" lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,7 +7,7 @@
 <link rel="icon" href="img/logo-192.jpg">
 <meta name="claude:search" content="App de fluxo de caixa do Pela Fé Restaurante, um restaurante, com pratos ilustrados e uma aba de cardápio com fotos, controle de estoque de insumos e fichas técnicas dos pratos. Registra vendas, compras e despesas, baixa o estoque pela receita e calcula o custo e o preço sugerido de cada prato a partir do que foi pago nos insumos. Visual em verde e dourado, com números grandes, no estilo de um quadro de horários.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#0e0e0e,#f2f2f2);--grey:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f4f4f4,#181818);--red:light-dark(#8a6608,#e2c15a);--gold:#c9a227;--green:light-dark(#1b2a4a,#8fa8d8);--hdr:light-dark(#16213a,#0d1424);--ok:light-dark(#0e0e0e,#f2f2f2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798035421';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798107012';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
@@ -1075,5 +1075,59 @@ setMode('Salvo só neste aparelho');
 })();
 }
 </script>
+<style id="pfdark">
+html.pf{color-scheme:dark;--bg:#0b1532;--ink:#eef1fa;--grey:#9aa6c4;--line:rgb(120 150 220/.18);--soft:rgb(255 255 255/.04);--red:#ff8a8f;--gold:#d9b25a;--green:#5aa8ff;--hdr:#091128;--ok:#eef1fa;--card:linear-gradient(160deg,rgb(30 52 110/.55),rgb(14 26 60/.75));--glow:0 0 0 1px rgb(90 168 255/.25),0 10px 30px rgb(0 0 0/.35)}
+html.pf body{background:radial-gradient(1200px 700px at 80% -10%,#16306b 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#2a1a55 0%,transparent 55%),#081029;background-attachment:fixed;font-family:Figtree,Archivo,system-ui,sans-serif}
+html.pf header{background:rgb(9 17 40/.85);backdrop-filter:blur(10px);border-top:0;border-bottom:1px solid var(--line)}
+html.pf nav a{border-radius:10px 10px 0 0}
+html.pf nav a[aria-current=page]{color:#fff;border-color:var(--gold);background:rgb(90 168 255/.1)}
+html.pf button{border-radius:12px;border:1px solid var(--line);background:rgb(255 255 255/.05);color:var(--ink)}
+html.pf button:hover{border-color:rgb(90 168 255/.6);background:rgb(90 168 255/.1)}
+html.pf button.pri{background:linear-gradient(135deg,#2f7bff,#4fa3ff);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgb(47 123 255/.35)}
+html.pf button.red{background:linear-gradient(135deg,#c99a3a,#e8c46c);border-color:transparent;color:#1a1405;box-shadow:0 6px 18px rgb(217 178 90/.3)}
+html.pf input,html.pf select,html.pf textarea{border-radius:12px;border:1px solid var(--line);background:rgb(255 255 255/.04);color:var(--ink)}
+html.pf input:focus,html.pf select:focus,html.pf textarea:focus{outline:2px solid rgb(90 168 255/.6);border-color:transparent}
+html.pf .kpis{border-bottom:0;gap:14px}
+html.pf .kpis>div{background:var(--card);border:1px solid rgb(90 168 255/.35);border-radius:18px;padding:16px 18px;box-shadow:var(--glow)}
+html.pf .kpis>div:nth-child(2){border-color:rgb(168 110 255/.5);background:linear-gradient(160deg,rgb(80 50 150/.5),rgb(20 20 60/.8))}
+html.pf .kpis>div:nth-child(3){border-color:rgb(60 200 150/.45);background:linear-gradient(160deg,rgb(20 90 80/.5),rgb(10 30 50/.8))}
+html.pf .kpis>div:nth-child(4){border-color:rgb(255 160 70/.5);background:linear-gradient(160deg,rgb(110 60 20/.5),rgb(30 20 30/.8))}
+html.pf .kpis .lbl{color:var(--grey);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+html.pf .mesa{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgb(0 0 0/.25);transition:transform .15s,border-color .15s}
+html.pf .mesa:hover{transform:translateY(-2px);border-color:rgb(90 168 255/.6)}
+html.pf .mesa span{color:#ffd88a}
+html.pf .mesa.on{border:1px solid var(--gold);background:linear-gradient(160deg,rgb(120 90 30/.45),rgb(30 25 15/.8));box-shadow:0 0 0 1px rgb(217 178 90/.4),0 10px 28px rgb(217 178 90/.18)}
+html.pf .abar{background:rgb(9 17 40/.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--gold);border-radius:0 0 14px 14px;padding:8px}
+html.pf .abar button{border:1px solid var(--gold);background:rgb(217 178 90/.12);border-radius:12px}
+html.pf .abar button small{color:#ffd88a}
+html.pf .card,html.pf .fech,html.pf .cmt,html.pf .pgc{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--glow)}
+html.pf .card{border-color:rgb(90 168 255/.3)}
+html.pf .hero{border-bottom:1px solid var(--line)}
+html.pf dialog{background:#0d1838;color:var(--ink);border:1px solid rgb(90 168 255/.35);border-top:4px solid var(--gold);border-radius:20px;box-shadow:0 30px 80px rgb(0 0 0/.6)}
+html.pf dialog::backdrop{background:rgb(3 8 22/.7);backdrop-filter:blur(4px)}
+html.pf .cmacts{background:#0d1838}
+html.pf .cmp button{border-radius:12px;background:rgb(255 255 255/.04)}
+html.pf .cmp button b{color:#ffd88a}
+html.pf .cmp button.ok{background:rgb(217 178 90/.35)}
+html.pf .pgf button[aria-pressed=true]{background:linear-gradient(135deg,#2f7bff,#4fa3ff);color:#fff;border-color:transparent}
+html.pf .chips button{border-radius:999px}
+html.pf .chips button[aria-pressed=true]{background:rgb(90 168 255/.2);border-color:#5aa8ff;color:#fff}
+html.pf table{border-radius:14px;overflow:hidden}
+html.pf h2{letter-spacing:-.01em}
+html.pf .toast{border-radius:14px}
+@media(min-width:1000px){
+ html.pf header{position:fixed;left:0;top:0;bottom:0;width:250px;border-right:1px solid var(--line);border-bottom:0;overflow:auto}
+ html.pf header .wrap{padding:18px 14px;display:flex;flex-direction:column;gap:10px;height:100%}
+ html.pf header .top{flex-direction:column;align-items:flex-start;padding:4px 4px 14px;border-bottom:1px solid var(--line)}
+ html.pf header .top h1{font-size:22px;flex-wrap:wrap;line-height:1.1}
+ html.pf header .top h1 img{width:64px!important;height:64px!important;flex-basis:100%;max-width:64px;margin-bottom:4px}
+ html.pf nav{flex-direction:column;overflow:visible;gap:6px}
+ html.pf nav a{border:1px solid transparent;border-radius:12px;padding:12px 14px;min-height:46px;display:flex;align-items:center;gap:10px}
+ html.pf nav a[aria-current=page]{border-color:rgb(90 168 255/.5);background:linear-gradient(135deg,rgb(47 123 255/.28),rgb(47 123 255/.08));box-shadow:0 0 18px rgb(47 123 255/.25)}
+ html.pf nav a:hover{background:rgb(255 255 255/.05)}
+ html.pf main.wrap,html.pf body>.wrap{margin-left:250px;max-width:none;padding:22px 28px}
+ html.pf .abar{top:0}
+}
+</style>
 </body>
 </html>
