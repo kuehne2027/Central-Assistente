@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798108033';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798108093';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
@@ -1186,5 +1186,32 @@ $b('#botForm').onsubmit=e=>{e.preventDefault();const v=$b('#botIn').value.trim()
 const show=()=>{const lk=$b('#lock');fab.hidden=!!(lk&&!lk.hidden&&getComputedStyle(lk).display!=='none')};show();setInterval(show,1000);
 })();
 </script>
+<style id="pfmove">
+@keyframes pfBg{0%{background-position:0% 0%,100% 100%,0 0}50%{background-position:30% 20%,70% 80%,0 0}100%{background-position:0% 0%,100% 100%,0 0}}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pfGlow{0%,100%{box-shadow:0 0 0 1px rgb(217 178 90/.4),0 10px 28px rgb(217 178 90/.15)}50%{box-shadow:0 0 0 1px rgb(217 178 90/.8),0 10px 36px rgb(217 178 90/.4)}}
+@keyframes pfShine{from{background-position:-200% 0}to{background-position:200% 0}}
+@keyframes pfFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pfPulse{0%{box-shadow:0 10px 30px rgb(0 0 0/.45),0 0 0 0 rgb(217 178 90/.55)}70%{box-shadow:0 10px 30px rgb(0 0 0/.45),0 0 0 16px rgb(217 178 90/0)}100%{box-shadow:0 10px 30px rgb(0 0 0/.45),0 0 0 0 rgb(217 178 90/0)}}
+@keyframes pfDot{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes pfPop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+html.pf body{background-size:160% 160%,160% 160%,auto;animation:pfBg 18s ease-in-out infinite}
+html.pf main section:not([hidden]){animation:pfIn .45s ease-out both}
+html.pf main section:not([hidden]) .kpis>div,html.pf main section:not([hidden]) .mesa,html.pf main section:not([hidden]) .card{animation:pfIn .5s ease-out both}
+html.pf .kpis>div:nth-child(2){animation-delay:.06s!important}html.pf .kpis>div:nth-child(3){animation-delay:.12s!important}html.pf .kpis>div:nth-child(4){animation-delay:.18s!important}
+html.pf .mesa:nth-child(2){animation-delay:.03s}html.pf .mesa:nth-child(3){animation-delay:.06s}html.pf .mesa:nth-child(4){animation-delay:.09s}html.pf .mesa:nth-child(5){animation-delay:.12s}html.pf .mesa:nth-child(6){animation-delay:.15s}html.pf .mesa:nth-child(n+7){animation-delay:.18s}
+html.pf .mesa.on{animation:pfIn .5s ease-out both,pfGlow 2.6s ease-in-out .5s infinite}
+html.pf .kpis>div{position:relative;overflow:hidden}
+html.pf .kpis>div:after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255/.08) 50%,transparent 70%);background-size:200% 100%;animation:pfShine 4.5s linear infinite;pointer-events:none}
+html.pf .card:hover,html.pf .kpis>div:hover{transform:translateY(-3px);transition:transform .2s}
+html.pf nav a{transition:background .2s,box-shadow .2s,transform .2s}html.pf nav a:hover{transform:translateX(3px)}
+#botFab{animation:pfPulse 2.4s ease-out infinite}
+#botFab i,.bh small:before{animation:pfDot 1.6s ease-in-out infinite}
+.bhero img{animation:pfFloat 3.5s ease-in-out infinite}
+#botPanel:not([hidden]){animation:pfPop .3s ease-out both}
+.bhero p{animation:pfPop .5s ease-out .15s both}
+.bm{animation:pfPop .25s ease-out both}
+@media (prefers-reduced-motion:reduce){html.pf body,html.pf *,#botFab,#botFab i,.bhero img,.bhero p,.bm,#botPanel{animation:none!important;transition:none!important}}
+</style>
 </body>
 </html>
