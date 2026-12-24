@@ -28,6 +28,24 @@ th{text-align:left;font-size:14px;color:var(--soft);font-weight:600}th,td{paddin
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>html:not(.ok) body>*:not(#lk){display:none!important}#lk{display:none}html:not(.ok) #lk{display:grid;place-items:center;min-height:100vh;background:#14234a;color:#fff;padding:20px}#lk form{width:min(360px,100%)}#lk input{width:100%;height:48px;font-size:18px;padding:0 12px;border-radius:6px;border:0;margin:10px 0}#lk button{width:100%;height:48px;border:0;border-radius:6px;background:#c9a24a;color:#14234a;font-weight:700;font-size:16px;margin:0}</style>
 <script>try{if(localStorage.getItem('b3330ok')==='d1bd910d')document.documentElement.classList.add('ok')}catch(e){}</script>
+<style id="pfdark">
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#081029;--ink:#eef1fa;--soft:#a8b3d1;--line:rgb(120 150 220/.22);--wine:#13265a;--deep:#0b1636;--butter:#e2c27a;--field:rgb(30 52 110/.28);--red:#ff8a8f}
+body{background:radial-gradient(1100px 700px at 85% -10%,#16306b 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#2a1a55 0%,transparent 55%),#081029!important;background-attachment:fixed!important;font-family:Figtree,system-ui,sans-serif}
+.hero{background:linear-gradient(160deg,#16306b,#0b1636)!important}
+#simulador{background:linear-gradient(160deg,rgb(30 52 110/.6),rgb(14 26 60/.85))!important;color:#eef1fa!important}
+#simulador input[type=number]{background:rgb(255 255 255/.06)!important;color:#eef1fa!important;border-color:rgb(120 150 220/.35)!important;border-radius:12px}
+#simulador button{color:#e2c27a!important;border-color:#e2c27a!important;border-radius:12px}
+#saida{background:linear-gradient(160deg,#1d3d86,#0b1636)!important;border:1px solid rgb(90 168 255/.35);border-radius:18px!important}
+.band.field{background:rgb(255 255 255/.03)!important}
+.sum td{background:rgb(217 178 90/.15)!important}
+#be .hoje i{background:#e2c27a!important}
+#cronograma{background:linear-gradient(160deg,#13265a,#0b1636)!important}
+#real{background:linear-gradient(160deg,rgb(30 52 110/.7),rgb(11 22 54/.9))!important}
+#pfReal div{border-radius:16px!important}
+.band{animation:pfIn .6s ease-out both}
+@keyframes pfIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 </head>
 <body>
 <div id="lk"><form id="lkF"><h2 style="font-family:Figtree,sans-serif;font-size:22px">Plano do Pela Fé</h2><p style="color:#dfe4f2">Digite a senha da Gestão.</p><input id="lkP" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Senha"><button>Entrar</button><p id="lkE" style="color:#ffb4b4;min-height:1.4em"></p></form></div>
@@ -222,7 +240,7 @@ const draw=()=>{
   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
   const ln=(a,c,s)=>`<path d="${a.map((v,i)=>(i?'L':'M')+x(i)+' '+y(v)).join('')}" fill="none" stroke="${c}" stroke-width="${s}" stroke-linejoin="round"/>`+a.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="${s+1}" fill="${c}"><title>${2027+i}: ${brl(v)} mil</title></circle>`).join('');
   const tx=(X,Y,s,o='')=>`<text x="${X}" y="${Y}" fill="#fff" font-size="14" ${o}>${s}</text>`;
-  const area=`<path d="M${x(0)} ${y(0)}${B.map((v,i)=>'L'+x(i)+' '+y(v)).join('')}L${x(9)} ${y(0)}Z" fill="#4d0b17"/>`;
+  const area=`<path d="M${x(0)} ${y(0)}${B.map((v,i)=>'L'+x(i)+' '+y(v)).join('')}L${x(9)} ${y(0)}Z" fill="rgb(255 138 143 / .18)"/>`;
   svg.innerHTML=area+`<line x1="0" x2="${x(9)}" y1="${y(0)}" y2="${y(0)}" stroke="#ffffff80"/>`+ln(B,'#e8a5a0',3)+ln(F,'#ffd166',4)
    +tx(x(9)+14,y(652)+2,'+R$ 652 mil','font-weight="700"')+tx(x(9)+14,y(652)+20,p?'95 por dia':'95 refeições/dia')
    +tx(x(9)+14,y(-1446)-10,'−R$ 1.446 mil','font-weight="700"')+tx(x(9)+14,y(-1446)+8,p?'80 por dia':'80 refeições/dia')
