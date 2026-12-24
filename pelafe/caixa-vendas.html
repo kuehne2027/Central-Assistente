@@ -1063,7 +1063,7 @@ function saveLocalCache(){try{localStorage.setItem('caixaRest',JSON.stringify(S)
 
 const setMode=t=>$('#mode').textContent=t;
 window.__pf={S,put,rm};if($('#plP'))$('#plP').onclick=e=>{const b=e.target.closest('[data-p]');if(b){plPer=b.dataset.p;rPlano()}};
-(function(){const B='PFBUILD_1798107030';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
+(function(){const B='PFBUILD_1798108033';if(!/^https?:/.test(location.protocol)||/claude|usercontent/.test(location.host))return;const chk=async()=>{try{const t=await (await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'})).text();const m=t.match(/PFBUILD_(\d+)/);if(m&&('PFBUILD_'+m[1])!==B&&!sessionStorage.getItem('pfrl'+m[1])){sessionStorage.setItem('pfrl'+m[1],1);location.reload()}}catch(e){}};chk();setInterval(chk,120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();
 setMode('Salvo só neste aparelho');
 (async()=>{if(!(window.claude&&claude.use)){if(window.PF_FIXED&&document.documentElement.classList.contains('ok')){sbStart()}if(!Object.keys(S.pratos).length){try{{const j=SEED;for(const c of ['insumos','pratos','lancamentos','config','clientes','comandas'])S[c]=j[c]||{};saveLocal();render()}}catch(e){}}return}setMode('Conectando ao banco…');
   const tm=setTimeout(()=>{if(!db)setMode('Sem conexão — salvo só neste aparelho')},10000);
@@ -1131,5 +1131,60 @@ html.pf #lock form{background:linear-gradient(160deg,rgb(30 52 110/.55),rgb(14 2
  html.pf .abar{top:0}
 }
 </style>
+<style id="pfbot">
+#botFab{position:fixed;right:18px;bottom:18px;z-index:40;width:68px;height:68px;border-radius:50%;padding:0;border:3px solid #d9b25a;background:#0d1838;box-shadow:0 10px 30px rgb(0 0 0/.45),0 0 0 6px rgb(217 178 90/.15);overflow:visible}
+#botFab img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+#botFab i{position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:#2ecc71;border:2px solid #0d1838}
+#botPanel{position:fixed;right:18px;bottom:96px;z-index:41;width:min(360px,calc(100vw - 24px));max-height:min(640px,calc(100vh - 120px));display:flex;flex-direction:column;background:#0d1838;color:#eef1fa;border:1px solid rgb(90 168 255/.35);border-radius:22px;box-shadow:0 30px 80px rgb(0 0 0/.6);overflow:hidden}
+#botPanel[hidden]{display:none!important}
+.bh{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgb(120 150 220/.18)}
+.bh img{width:38px;height:38px;border-radius:50%;border:2px solid #d9b25a}
+.bh b{font-size:16px}.bh em{font-style:normal;font-size:10px;font-weight:800;background:#2f7bff;color:#fff;border-radius:6px;padding:2px 6px;margin-left:6px}
+.bh small{display:block;font-size:12px;color:#8fd9a8}.bh small:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:#2ecc71;margin-right:5px}
+.bh button{margin-left:auto;min-height:36px;width:36px;padding:0;border-radius:10px;background:transparent;border:1px solid rgb(120 150 220/.25);color:#eef1fa}
+.bhero{position:relative;height:200px;background:radial-gradient(400px 200px at 70% 0%,#1d3d86,transparent),#0a1430;overflow:hidden}
+.bhero img{position:absolute;right:-6px;bottom:0;height:190px;width:170px;object-fit:cover;border-radius:50% 50% 0 0;mask-image:linear-gradient(#000 75%,transparent)}
+.bhero p{position:absolute;z-index:1;left:14px;top:22px;width:56%;margin:0;background:rgb(15 30 70/.92);border:1px solid rgb(90 168 255/.5);border-radius:14px;padding:12px;font-size:13.5px;line-height:1.4}
+.bhero p b{display:block;font-size:15px;margin-bottom:4px}
+#botLog{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:60px}
+.bm{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.4}
+.bm.u{align-self:flex-end;background:linear-gradient(135deg,#2f7bff,#4fa3ff);color:#fff;border-bottom-right-radius:4px}
+.bm.a{align-self:flex-start;background:rgb(255 255 255/.06);border:1px solid rgb(120 150 220/.2);border-bottom-left-radius:4px}
+#botChips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+#botChips button{min-height:34px;padding:0 12px;font-size:13px;border-radius:999px;background:rgb(255 255 255/.05);border:1px solid rgb(120 150 220/.3);color:#eef1fa}
+#botForm{display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgb(120 150 220/.18)}
+#botForm input{flex:1;min-height:44px;border-radius:12px;background:rgb(255 255 255/.05);border:1px solid rgb(120 150 220/.25);color:#eef1fa}
+#botForm button{min-height:44px;width:48px;padding:0;border-radius:12px;background:linear-gradient(135deg,#2f7bff,#4fa3ff);border:0;color:#fff;font-size:18px}
+@media print{#botFab,#botPanel{display:none!important}}
+</style>
+<button id="botFab" type="button" aria-label="Abrir o assistente Bruno Nardoto" hidden><img src="img/assistente.jpg" alt=""><i></i></button>
+<div id="botPanel" role="dialog" aria-label="Bruno Nardoto, assistente Pela Fé" hidden>
+ <div class="bh"><img src="img/assistente.jpg" alt=""><div><b>Bruno Nardoto<em>BETA</em></b><small>Assistente Pela Fé · Online</small></div><button type="button" id="botX" aria-label="Fechar">✕</button></div>
+ <div class="bhero"><p id="botHi"></p><img src="img/assistente.jpg" alt="Bruno Nardoto"></div>
+ <div id="botLog" aria-live="polite"></div>
+ <div id="botChips"></div>
+ <form id="botForm"><input id="botIn" placeholder="Digite sua mensagem..." autocomplete="off"><button aria-label="Enviar">➤</button></form>
+</div>
+<script>
+(function(){
+const $b=s=>document.querySelector(s),fab=$b('#botFab'),pn=$b('#botPanel'),log=$b('#botLog');
+const NAMES={mesas:'Mesas',resumo:'Fechamento do dia',caixa:'Fluxo de caixa',saidas:'Saídas',estoque:'Estoque',cardapio:'Cardápio',producao:'Produção',clientes:'Clientes',pratos:'Pratos e preços',plano:'Plano',ajustes:'Ajustes'};
+const KEYS=[['mesas',/mesa|venda|comanda|atend/],['resumo',/fecha|resumo|zerar/],['caixa',/fluxo|caixa|saldo/],['saidas',/sa[ií]da|despesa|gasto|compra/],['estoque',/estoque|insumo/],['cardapio',/card[aá]pio|menu/],['producao',/produ[cç]/],['clientes',/cliente/],['pratos',/prato|pre[cç]o|lucro|custo/],['plano',/plano|meta/],['ajustes',/ajuste|config|senha/]];
+const tabs=()=>[...document.querySelectorAll('#nav a[href^="#"]')].map(a=>a.getAttribute('href').slice(1)).filter(t=>NAMES[t]);
+function say(t,w){const d=document.createElement('div');d.className='bm '+w;d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function go(t){location.hash=t;say('Abrindo '+NAMES[t]+'…','a')}
+function chips(){const c=$b('#botChips');c.innerHTML='';for(const t of tabs()){const b=document.createElement('button');b.type='button';b.textContent=NAMES[t];b.onclick=()=>{say(NAMES[t],'u');go(t)};c.appendChild(b)}}
+function answer(q){const s=q.toLowerCase();const m=s.match(/mesa\s*(\d+)/);
+ if(m&&tabs().includes('mesas')&&typeof dMesa==='function'){location.hash='mesas';setTimeout(()=>dMesa(m[1]),150);say('Abrindo a comanda da mesa '+m[1]+'.','a');return}
+ for(const [t,r] of KEYS)if(r.test(s)&&tabs().includes(t)){go(t);return}
+ if(/oi|ol[aá]|bom dia|boa tarde|boa noite/.test(s)){say('Olá! Toque num atalho abaixo ou me diga para onde quer ir.','a');return}
+ say('Não entendi. Tente algo como "abrir mesa 3", "fechamento do dia"'+(tabs().includes('estoque')?' ou "ir para estoque"':'')+'.','a')}
+function hi(){const h=new Date().getHours(),sd=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';$b('#botHi').innerHTML='<b>'+sd+'!</b>Sou o Bruno Nardoto, assistente do Pela Fé. Como posso te ajudar hoje?'}
+fab.onclick=()=>{pn.hidden=!pn.hidden;if(!pn.hidden){hi();chips();$b('#botIn').focus()}};
+$b('#botX').onclick=()=>pn.hidden=true;
+$b('#botForm').onsubmit=e=>{e.preventDefault();const v=$b('#botIn').value.trim();if(!v)return;say(v,'u');$b('#botIn').value='';setTimeout(()=>answer(v),200)};
+const show=()=>{const lk=$b('#lock');fab.hidden=!!(lk&&!lk.hidden&&getComputedStyle(lk).display!=='none')};show();setInterval(show,1000);
+})();
+</script>
 </body>
 </html>
