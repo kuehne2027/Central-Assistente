@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recebendo fotos</title></head><body style="font-family:sans-serif">
+<p id="s">Aguardando fotos…</p>
+<script>
+async function up(k,rows){const r=await fetch('https://wimqujskqgabjboihiei.supabase.co/rest/v1/rpc/pf_push',{method:'POST',headers:{apikey:'sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI','Content-Type':'application/json'},body:JSON.stringify({k,rows})});return r.status}
+(async()=>{if(location.hash.length<10)return;try{const d=JSON.parse(decodeURIComponent(location.hash.slice(1)));history.replaceState(null,'',location.pathname);
+  const st=await up(d.k,d.items.map(x=>({col:'img',id:x.id,data:{b64:x.b64}})));document.getElementById('s').textContent='Fotos recebidas: '+d.items.map(x=>x.id).join(', ')+' (status '+st+')';document.title='OK '+st}catch(e){document.getElementById('s').textContent='Erro: '+e;document.title='ERRO'}})();
+</script></body></html>
