@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1532">
+<title>Painel de pedidos online — Pela Fé</title>
+<link rel="icon" href="img/logo-192.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1532;--card:#13224a;--line:rgb(130 160 230/.2);--ink:#eef1fa;--grey:#a3aecb;--gold:#d9b25a;--gold2:#f0d48c;--green:#2ecc71;--red:#ff6b6b;--blue:#5aa8ff;--orange:#ffa94d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1000px 600px at 90% -10%,#16306b,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.4 Figtree,system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#lock{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:var(--bg)}
+#lock form{width:min(360px,92vw);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;text-align:center}
+#lock img{width:84px;height:84px;border-radius:50%;border:2px solid var(--gold)}
+input,select,textarea{background:rgb(255 255 255/.05);border:1px solid rgb(130 160 230/.3);border-radius:12px;min-height:46px;padding:9px 12px;width:100%}
+select option{background:#13224a}
+.b{min-height:42px;border-radius:12px;border:1px solid var(--line);background:rgb(255 255 255/.05);font-weight:700;padding:0 14px}
+.b.g{background:linear-gradient(135deg,#c99a3a,#e8c46c);color:#1a1405;border:0}
+.b.ok{background:var(--green);color:#06210f;border:0}
+.b.bl{background:var(--blue);color:#05182e;border:0}
+.b.r{border-color:rgb(255 107 107/.5);color:#ffb3b3}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;background:rgb(11 21 50/.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header img{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold)}
+header h1{margin:0;font-size:18px;line-height:1.1}header h1 small{display:block;color:var(--grey);font-weight:600;font-size:12px}
+.sp{flex:1}
+.kp{display:flex;flex-direction:column;padding:0 12px;border-left:1px solid var(--line);line-height:1.1}.kp b{font-size:19px}.kp small{color:var(--grey);font-size:12px}
+.tg{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:800;border:1px solid}
+.tg.on{background:rgb(46 204 113/.15);color:#7ee2a8;border-color:rgb(46 204 113/.4)}
+.tg.off{background:rgb(255 107 107/.12);color:#ffb3b3;border-color:rgb(255 107 107/.4)}
+.tg i{width:9px;height:9px;border-radius:50%;background:currentColor}
+#sync{font-size:12px;color:var(--grey)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:14px;padding:16px;align-items:start;overflow-x:auto}
+@media(max-width:1100px){.board{grid-template-columns:repeat(4,minmax(280px,86vw));scroll-snap-type:x mandatory}.col{scroll-snap-align:start}}
+.col{background:rgb(255 255 255/.03);border:1px solid var(--line);border-radius:18px;padding:12px;min-height:200px}
+.col h2{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.05em}
+.col h2 .n{margin-left:auto;background:rgb(255 255 255/.08);border-radius:999px;padding:1px 10px;font-size:13px}
+.col h2 i{width:10px;height:10px;border-radius:50%}
+.pc{background:linear-gradient(160deg,rgb(30 52 110/.6),rgb(14 26 60/.85));border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px;animation:in .3s ease-out}
+.pc.novo{border-color:var(--gold);box-shadow:0 0 0 3px rgb(217 178 90/.2);animation:in .3s ease-out,gl 1.6s ease-in-out infinite}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}@keyframes gl{50%{box-shadow:0 0 0 7px rgb(217 178 90/.08)}}
+.pc .h{display:flex;align-items:center;gap:8px}.pc .h b{font-size:20px}.pc .h small{color:var(--grey)}
+.pill{font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.pill.e{background:rgb(90 168 255/.16);color:#9cc6ff}.pill.r{background:rgb(255 169 77/.16);color:#ffc98f}
+.pc .cl{margin-top:6px;font-weight:700}.pc .cl a{color:#7ee2a8;font-weight:600;text-decoration:none;font-size:13px}
+.pc .ad{color:var(--grey);font-size:13px;margin-top:2px}
+.pc ul{list-style:none;padding:8px 0;margin:8px 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.pc li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.pc li em{display:block;color:var(--gold2);font-size:12.5px;font-style:normal}
+.pc .ob{background:rgb(217 178 90/.1);border-radius:10px;padding:6px 9px;color:var(--gold2);font-size:13px;margin-bottom:8px}
+.pc .tt{display:flex;justify-content:space-between;font-weight:800}.pc .tt span:last-child{color:var(--gold2);font-size:17px}
+.pc .pg{color:var(--grey);font-size:13px}
+.pc .ac{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pc .ac .b{flex:1;min-height:40px;padding:0 10px;font-size:14px}
+.pc .mt{font-size:12.5px;color:var(--grey);margin-top:6px}
+.vz{color:var(--grey);text-align:center;padding:24px 8px;font-size:14px}
+dialog{background:#0f1c40;color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgb(3 8 22/.7)}
+dialog h3{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:rgb(255 255 255/.05);border-radius:999px;padding:6px 11px;font-size:13px}
+#ban{display:none;position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:30;background:var(--gold);color:#1a1405;font-weight:800;padding:12px 18px;border-radius:14px;box-shadow:0 10px 30px rgb(0 0 0/.5);cursor:pointer}
+#som{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:rgb(3 8 22/.75)}
+#som button{font-size:18px;min-height:60px;padding:0 26px}
+@media print{body *{visibility:hidden}#cupom,#cupom *{visibility:visible}#cupom{position:absolute;left:0;top:0;width:72mm;color:#000;font:12px/1.35 monospace}}
+#cupom{display:none}
+@media print{#cupom{display:block}}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lf"><img src="img/logo-192.jpg" alt=""><h2 style="margin:10px 0 4px">Pedidos online</h2><p style="color:var(--grey);margin:0 0 14px">Pela Fé Restaurante</p><input id="lp" type="password" inputmode="numeric" placeholder="Senha" aria-label="Senha" autocomplete="current-password"><p id="le" style="color:#ffaaaa;min-height:1.2em;margin:8px 0"></p><button class="b g" style="width:100%">Entrar</button></form></div>
+<header>
+  <img src="img/logo-192.jpg" alt=""><h1>Pedidos online<small>Pela Fé Restaurante</small></h1>
+  <button class="tg on" id="tgl" title="Pausar ou reabrir os pedidos"><i></i><span id="tglT">Recebendo pedidos</span></button>
+  <select id="tempo" style="width:auto;min-height:40px" aria-label="Tempo de entrega mostrado ao cliente"><option>25–40 min</option><option>40–60 min</option><option>60–80 min</option></select>
+  <span class="sp"></span>
+  <div class="kp"><b id="kN">0</b><small>pedidos hoje</small></div>
+  <div class="kp"><b id="kV">R$ 0,00</b><small>vendido hoje</small></div>
+  <button class="b" id="bLink" title="Copiar o link do cardápio para o WhatsApp">🔗 Link do cardápio</button>
+  <span id="sync">conectando…</span>
+</header>
+<div id="ban" role="status"></div>
+<div class="board">
+  <section class="col"><h2><i style="background:var(--gold)"></i>Novos<span class="n" id="n1">0</span></h2><div id="c1"></div></section>
+  <section class="col"><h2><i style="background:var(--orange)"></i>Em preparo<span class="n" id="n2">0</span></h2><div id="c2"></div></section>
+  <section class="col"><h2><i style="background:var(--blue)"></i>Saiu / pronto<span class="n" id="n3">0</span></h2><div id="c3"></div></section>
+  <section class="col"><h2><i style="background:var(--green)"></i>Finalizados hoje<span class="n" id="n4">0</span></h2><div id="c4"></div></section>
+</div>
+<dialog id="dRec"><form method="dialog"><h3>Recusar pedido nº <span id="rN"></span></h3><p style="color:var(--grey);margin:0">O cliente vê o motivo na tela do pedido.</p>
+  <div class="chips"><button type="button">Acabou este prato hoje</button><button type="button">Fora da nossa área de entrega</button><button type="button">Estamos fechando</button><button type="button">Muitos pedidos no momento</button></div>
+  <textarea id="rM" maxlength="160" placeholder="Motivo"></textarea>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="b" value="x" style="flex:1">Voltar</button><button class="b r" value="ok" style="flex:1">Recusar</button></div></form></dialog>
+<div id="som"><button class="b g" id="bSom">🔔 Ativar som dos pedidos</button></div>
+<div id="cupom"></div>
+<script>
+(()=>{
+const SB='https://wimqujskqgabjboihiei.supabase.co/rest/v1/rpc/',SBK='sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI',HASH='d1bd910d8a693d1fcdeb634e8de6368883d5d6d82ce323e3fb56bf0827cc10a8';
+const LINK='https://kuehne2027.github.io/Central-Assistente/pelafe/delivery.html';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ehHoje=iso=>{const d=new Date(iso);return d.toDateString()===new Date().toDateString()};
+const hm=iso=>new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+let K='';try{K=localStorage.getItem('pfKey')||''}catch(e){}
+const rpc=async(fn,body)=>{const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error(r.status);return r.json()};
+/* login */
+async function entrar(){$('#lock').style.display='none';$('#som').style.display='grid';start()}
+try{if(K&&localStorage.getItem('b3330ok')==='d1bd910d')entrar()}catch(e){}
+$('#lf').onsubmit=async e=>{e.preventDefault();const p=$('#lp').value.trim();if(await sha(p)!==HASH){$('#le').textContent='Senha incorreta.';return}
+  K=await sha('pelafe:'+p);try{localStorage.setItem('pfKey',K);localStorage.setItem('b3330ok','d1bd910d')}catch(e){}entrar()};
+/* som */
+let ac=null;$('#bSom').onclick=()=>{try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}$('#som').style.display='none';bip()};
+function bip(){if(!ac)return;const t=ac.currentTime;[0,.18,.36].forEach((d,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=[880,1175,1568][i];g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.35,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.16);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+.18)})}
+/* dados */
+const P={},C={};let since=null,vistos=null;
+async function pull(){try{const L=await rpc('pf_pull',{k:K,since});for(const r of L){if(r.col==='pedidos')(r.deleted?delete P[r.id]:P[r.id]={...r.data,id:r.id});if(r.col==='config')C[r.id]=r.data;if(!since||r.updated_at>since)since=r.updated_at}
+  $('#sync').textContent='ao vivo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const novos=Object.values(P).filter(p=>p.status==='novo').map(p=>p.id);
+  if(vistos){const ch=novos.filter(i=>!vistos.has(i));if(ch.length){bip();const p=P[ch[0]];$('#ban').textContent='🔔 Novo pedido nº '+p.num+' — '+p.nome;$('#ban').style.display='block';setTimeout(()=>$('#ban').style.display='none',8000)}}
+  vistos=new Set([...(vistos||[]),...novos]);render()}catch(e){$('#sync').textContent='sem conexão, tentando…'}}
+async function push(rows){const r=await fetch(SB+'pf_push',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({k:K,rows})});if(!r.ok)throw new Error('nuvem '+r.status)}
+async function salva(p,extra){const n={...p,...extra};delete n.id;P[p.id]={...n,id:p.id};render();try{await push([{col:'pedidos',id:p.id,data:n}])}catch(e){alert('Não salvou: sem conexão. Tente de novo.');}}
+function start(){pull();setInterval(pull,5000);setInterval(()=>{if(Object.values(P).some(p=>p.status==='novo'))bip()},25000)}
+/* render */
+const FORMA={'Pix':'Pix','Dinheiro':'Dinheiro','Cartão de crédito':'Crédito','Cartão de débito':'Débito','Vale-refeição':'Vale-refeição'};
+function card(p){const ent=p.tipo==='entrega';let ac='';
+  if(p.status==='novo')ac=`<button class="b ok" data-a="aceitar">Aceitar</button><button class="b r" data-a="recusar">Recusar</button>`;
+  else if(p.status==='preparo')ac=`<button class="b bl" data-a="pronto">${ent?'Saiu p/ entrega':'Pronto p/ retirar'}</button>`;
+  else if(p.status==='pronto')ac=`<button class="b ok" data-a="concluir">${ent?'Entregue':'Retirado'} · lançar no caixa</button>`;
+  const tel=String(p.tel||'');
+  return `<article class="pc ${p.status==='novo'?'novo':''}" data-id="${esc(p.id)}"><div class="h"><b>nº ${esc(p.num)}</b><span class="pill ${ent?'e':'r'}">${ent?'Entrega':'Retirada'}</span><span class="sp" style="flex:1"></span><small>${hm(p.criado)}</small></div>
+   <div class="cl">${esc(p.nome)} · <a href="https://wa.me/55${esc(tel)}" target="_blank" rel="noopener">📱 ${esc(tel.replace(/^(\d{2})(\d{4,5})(\d{4})$/,'($1) $2-$3'))}</a></div>
+   ${ent?`<div class="ad">📍 ${esc(p.endereco)}${p.comp?' · '+esc(p.comp):''}<br>${esc(p.bairro)}</div>`:''}
+   <ul>${(p.itens||[]).map(i=>`<li><span>${i.q}× ${esc(i.nome)}${i.obs?`<em>↳ ${esc(i.obs)}</em>`:''}</span><span>${brl(i.q*i.preco)}</span></li>`).join('')}${ent?`<li><span>Taxa de entrega</span><span>${p.taxaCombinar?'a combinar':brl(p.taxa)}</span></li>`:''}</ul>
+   ${p.obs?`<div class="ob">💬 ${esc(p.obs)}</div>`:''}
+   <div class="tt"><span>Total</span><span>${brl(p.total)}</span></div><div class="pg">💳 ${esc(p.pg)}${p.troco?' · troco para R$ '+esc(p.troco):''}</div>
+   ${p.status==='recusado'?`<div class="mt">Recusado: ${esc(p.motivo||'')}</div>`:p.status==='entregue'?`<div class="mt">✓ Finalizado ${p.fim?hm(p.fim):''} · lançado no fluxo de caixa</div>`:p.prev?`<div class="mt">Previsão informada: ${esc(p.prev)}</div>`:''}
+   <div class="ac">${ac}<button class="b" data-a="imprimir" title="Imprimir cupom">🖨</button><button class="b" data-a="zap" title="Avisar o cliente no WhatsApp">💬</button></div></article>`}
+function render(){const L=Object.values(P).sort((a,b)=>String(a.criado).localeCompare(String(b.criado)));
+  const g=s=>L.filter(p=>s.includes(p.status));const fin=L.filter(p=>['entregue','recusado'].includes(p.status)&&ehHoje(p.criado)).reverse();
+  [[1,g(['novo'])],[2,g(['preparo'])],[3,g(['pronto'])],[4,fin]].forEach(([i,l])=>{$('#c'+i).innerHTML=l.map(card).join('')||'<div class="vz">Nenhum pedido</div>';$('#n'+i).textContent=l.length});
+  const hj=L.filter(p=>ehHoje(p.criado)&&p.status!=='recusado');$('#kN').textContent=hj.length;$('#kV').textContent=brl(hj.filter(p=>p.status==='entregue').reduce((s,p)=>s+(+p.total||0),0));
+  const lj=C.loja||{};$('#tgl').className='tg '+(lj.pausado?'off':'on');$('#tglT').textContent=lj.pausado?'Pedidos pausados':'Recebendo pedidos';if(lj.tempo&&document.activeElement!==$('#tempo'))$('#tempo').value=lj.tempo;
+  const nv=g(['novo']).length;document.title=(nv?'('+nv+') ':'')+'Painel de pedidos online — Pela Fé'}
+/* ações */
+function msgCli(p){const n='nº '+p.num,ent=p.tipo==='entrega';const M={novo:'recebemos seu pedido '+n+'.',preparo:'seu pedido '+n+' foi aceito e já está em preparo! Previsão: '+(p.prev||(C.loja&&C.loja.tempo)||'25–40 min')+'.',pronto:ent?'seu pedido '+n+' saiu para entrega! 🛵':'seu pedido '+n+' está pronto para retirar no Flex Tower.',entregue:'obrigado pelo pedido '+n+'! Bom apetite. 🙏',recusado:'infelizmente não conseguimos aceitar o pedido '+n+'. '+(p.motivo||'')};
+  return 'Olá, '+String(p.nome).split(' ')[0]+'! Aqui é do Pela Fé Restaurante: '+M[p.status]+'\nAcompanhe: '+LINK+'#pedido='+p.id}
+let recId=null;
+document.querySelector('.board').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const p=P[b.closest('.pc').dataset.id];const a=b.dataset.a;
+  if(a==='aceitar'){const t=(C.loja&&C.loja.tempo)||'25–40 min';await salva(p,{status:'preparo',aceito:new Date().toISOString(),prev:t})}
+  if(a==='recusar'){recId=p.id;$('#rN').textContent=p.num;$('#rM').value='';$('#dRec').showModal()}
+  if(a==='pronto')await salva(p,{status:'pronto',saiu:new Date().toISOString()});
+  if(a==='concluir'){b.disabled=true;const pg=FORMA[p.pg]||'Pix',d=hoje();
+    const rows=(p.itens||[]).map(i=>({col:'lancamentos',id:uid(),data:{tipo:'in',data:d,cat:'Delivery',desc:i.q+'× '+i.nome+' — pedido online nº '+p.num,valor:i.q*i.preco,pgto:pg,prato:i.id,qtd:i.q,pedido:p.id}}));
+    if(+p.taxa>0)rows.push({col:'lancamentos',id:uid(),data:{tipo:'in',data:d,cat:'Delivery',desc:'Taxa de entrega — pedido online nº '+p.num,valor:+p.taxa,pgto:pg,pedido:p.id}});
+    rows.forEach(r=>r.data.id=r.id);
+    try{await push(rows);await salva(p,{status:'entregue',fim:new Date().toISOString()})}catch(e){alert('Não lançou: sem conexão. Tente de novo.');b.disabled=false}}
+  if(a==='imprimir')imprimir(p);
+  if(a==='zap')window.open('https://wa.me/55'+p.tel+'?text='+encodeURIComponent(msgCli(p)),'_blank','noopener')};
+$('#dRec').querySelector('.chips').onclick=e=>{if(e.target.tagName==='BUTTON')$('#rM').value=e.target.textContent};
+$('#dRec').onclose=async()=>{if($('#dRec').returnValue==='ok'&&recId){const p=P[recId];await salva(p,{status:'recusado',motivo:$('#rM').value.trim()||'Não foi possível atender agora.'});window.open('https://wa.me/55'+p.tel+'?text='+encodeURIComponent(msgCli(P[recId])),'_blank','noopener')}recId=null};
+function imprimir(p){const ent=p.tipo==='entrega';const ln='--------------------------------';
+  $('#cupom').innerHTML=`<div style="text-align:center"><b>PELA FÉ RESTAURANTE</b><br>Pedido online nº ${esc(p.num)}<br>${new Date(p.criado).toLocaleString('pt-BR')}</div>${ln}<br><b>${ent?'ENTREGA':'RETIRADA'}</b><br>${esc(p.nome)} · ${esc(p.tel)}<br>${ent?esc(p.endereco)+(p.comp?' - '+esc(p.comp):'')+'<br>'+esc(p.bairro)+'<br>':''}${ln}<br>${(p.itens||[]).map(i=>`${i.q}x ${esc(i.nome)}  ${brl(i.q*i.preco)}${i.obs?'<br>  > '+esc(i.obs):''}`).join('<br>')}<br>${ln}<br>${ent?'Entrega: '+(p.taxaCombinar?'a combinar':brl(p.taxa))+'<br>':''}<b>TOTAL: ${brl(p.total)}</b><br>Pagamento: ${esc(p.pg)}${p.troco?' (troco p/ R$ '+esc(p.troco)+')':''}${p.obs?'<br>'+ln+'<br>Obs.: '+esc(p.obs):''}<br>${ln}<div style="text-align:center">Obrigado pela preferência!</div>`;window.print()}
+$('#tgl').onclick=async()=>{const lj={...(C.loja||{}),id:'loja'};lj.pausado=!lj.pausado;lj.aviso=lj.pausado?'Estamos com muitos pedidos agora. Voltamos a aceitar em instantes.':'';C.loja=lj;render();try{await push([{col:'config',id:'loja',data:lj}])}catch(e){alert('Sem conexão.')}};
+$('#tempo').onchange=async()=>{const lj={...(C.loja||{}),id:'loja',tempo:$('#tempo').value};C.loja=lj;try{await push([{col:'config',id:'loja',data:lj}])}catch(e){}};
+$('#bLink').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);$('#bLink').textContent='✓ Link copiado'}catch(e){prompt('Copie o link:',LINK)}setTimeout(()=>$('#bLink').textContent='🔗 Link do cardápio',2000)};
+})();
+</script>
+</body>
+</html>
