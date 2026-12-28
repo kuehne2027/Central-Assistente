@@ -88,6 +88,9 @@ dialog h3{margin:0 0 10px}
 #ms{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
 .bl{max-width:78%;padding:8px 12px;border-radius:14px;background:rgb(255 255 255/.07);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
 .bl.robo,.bl.equipe{align-self:flex-end;background:rgb(217 178 90/.16)}.bl.equipe{background:rgb(46 204 113/.16)}.bl small{display:block;color:var(--grey);font-size:11.5px;margin-top:3px}
+.tb{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:18px;height:min(66vh,620px);overflow:hidden;max-width:640px}
+.tb .ms{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+#tF{display:flex;gap:8px;padding:10px}.bl .b{display:block;width:100%;margin-top:6px}.bl.eu{align-self:flex-end;background:rgb(46 204 113/.16)}.bl.rb{align-self:flex-start;background:rgb(217 178 90/.16)}
 #rf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
 .cfgf{display:grid;gap:6px;max-width:640px}.cfgf label{font-weight:700;margin-top:12px}.cfgf small,.hint{color:var(--grey);font-size:13px}
 .chk{display:flex!important;gap:10px;align-items:center;font-weight:600!important}.chk input{width:20px;min-height:20px;accent-color:#d9b25a}
@@ -110,9 +113,11 @@ dialog h3{margin:0 0 10px}
   <span id="sync">conectando…</span>
 </header>
 <div id="ban" role="status"></div>
-<nav class="tabs" aria-label="Partes do painel"><button data-v="ped" class="on">Pedidos</button><button data-v="conv">Conversas<span class="n" id="nCh" hidden></span></button><button data-v="cli">Clientes</button><button data-v="cfg">Ajustes de venda</button></nav>
+<nav class="tabs" aria-label="Partes do painel"><button data-v="ped" class="on">Pedidos</button><button data-v="conv">Conversas<span class="n" id="nCh" hidden></span></button><button data-v="cli">Clientes</button><button data-v="rob">Testar robô</button><button data-v="cfg">Ajustes de venda</button></nav>
 <section class="view" id="vCli" hidden><input id="cBusca" type="search" placeholder="Buscar por nome ou telefone" aria-label="Buscar cliente"><div class="fl" id="cFl"></div><div id="cL"></div></section>
 <section class="view" id="vConv" hidden><div class="conv"><div id="vL"></div><div id="cx" hidden><div class="top"><b id="cxN" style="flex:1"></b><button class="b" id="cxR"></button></div><div id="ms"></div><form id="rf"><input id="rt" maxlength="1000" placeholder="Escreva a resposta" aria-label="Resposta"><button class="b g">Enviar</button></form></div></div></section>
+<section class="view" id="vRob" hidden><p class="hint" style="margin:0 0 12px">Escreva como se você fosse o cliente. O robô responde aqui do mesmo jeito que vai responder no WhatsApp. Nada é enviado nem salvo.</p>
+<div class="tb"><div class="ms" id="tM" aria-live="polite"></div><div class="fl" id="tS" style="margin:0;padding:10px 10px 0"></div><form id="tF"><input id="tT" maxlength="500" placeholder="Escreva como cliente" aria-label="Mensagem de teste"><button class="b g">Enviar</button></form></div></section>
 <section class="view" id="vCfg" hidden><form class="cfgf" id="cfgF">
   <h2 style="margin:0">Pix do restaurante</h2><small>O cliente vê o QR code e o copia e cola com o valor certo. Você confere e toca em “Marcar pago”.</small>
   <label for="gTp">Tipo da chave</label><select id="gTp"><option value="doc">CPF ou CNPJ</option><option value="tel">Celular</option><option value="mail">E-mail</option><option value="ale">Chave aleatória</option></select>
@@ -228,7 +233,7 @@ $('#tgl').onclick=async()=>{const lj={...(C.loja||{}),id:'loja'};lj.pausado=!lj.
 $('#tempo').onchange=async()=>{const lj={...(C.loja||{}),id:'loja',tempo:$('#tempo').value};C.loja=lj;try{await push([{col:'config',id:'loja',data:lj}])}catch(e){}};
 /* abas */
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;vista=b.dataset.v;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  [['ped','#vPed'],['conv','#vConv'],['cli','#vCli'],['cfg','#vCfg']].forEach(([v,s])=>$(s).hidden=v!==vista);if(vista==='cli')clientes();if(vista==='conv')conversas();if(vista==='cfg')ajustes()};
+  [['ped','#vPed'],['conv','#vConv'],['cli','#vCli'],['rob','#vRob'],['cfg','#vCfg']].forEach(([v,s])=>$(s).hidden=v!==vista);if(vista==='cli')clientes();if(vista==='conv')conversas();if(vista==='cfg')ajustes();if(vista==='rob')$('#tT').focus()};
 /* clientes */
 const dias=iso=>Math.floor((Date.now()-new Date(iso))/864e5);
 const FIL={todos:['Todos',()=>true],chamar:['Chamar hoje',c=>c.retorno&&c.retorno<=hoje()],inter:['Só conversaram',c=>!c.pedidos&&c.previaEm],um:['Pediram 1 vez',c=>c.pedidos===1],fieis:['Pediram 3 vezes ou mais',c=>c.pedidos>=3],sumidos:['Sem pedir há 15 dias',c=>c.ultimo&&dias(c.ultimo)>=15]};
@@ -252,6 +257,16 @@ async function abre(ch){const c=CL.find(x=>x.chave===ch);if(!c)return;const nova
 $('#vL').onclick=e=>{const b=e.target.closest('[data-c]');if(b)abre(b.dataset.c)};
 $('#cxR').onclick=async()=>{const c=CL.find(x=>x.chave===aberto);try{await vd('robo',{tel:c.tel,pausar:!!$('#cxR').dataset.p});conversas()}catch(e){alert('Sem conexão.')}};
 $('#rf').onsubmit=async e=>{e.preventDefault();const t=$('#rt').value.trim(),c=CL.find(x=>x.chave===aberto);if(!t||!c)return;const b=$('#rf button');b.disabled=true;try{const j=await fn('enviar',{k:K,tel:c.tel,texto:t});if(j.ok){$('#rt').value='';conversas()}else if(j.manual){alert((j.motivo||'O WhatsApp não está conectado.')+' Vou abrir a conversa no seu WhatsApp.');window.open('https://wa.me/55'+nTel(c.tel)+'?text='+encodeURIComponent(t),'_blank','noopener')}else alert(j.erro||'Não enviou. Tente de novo.')}catch(x){alert('Não enviou: sem conexão.')}b.disabled=false};
+/* testar robô */
+const SUG=['Oi, boa noite','Qual o cardápio de hoje?','Tem strogonoff?','Fazem entrega?','Tenho alergia a camarão'];
+$('#tS').innerHTML=SUG.map(s=>`<button type="button" class="b" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+const fala=(cls,h)=>{const d=document.createElement('div');d.className='bl '+cls;d.innerHTML=h;$('#tM').append(d);$('#tM').scrollTop=$('#tM').scrollHeight;return d};
+let testando=false;async function testa(txt,id){if(testando||!txt)return;testando=true;fala('eu',esc(txt));const d=fala('rb','digitando…');
+  try{const j=await fn('testar',{k:K,texto:id||txt});if(j.texto)d.innerHTML=esc(j.texto).replace(/https:\/\/[^\s<]+/g,u=>`<a href="${u}" target="_blank" rel="noopener" style="color:var(--gold2)">${u}</a>`)+(j.botoes||[]).map(([i,t])=>`<button type="button" class="b" data-i="${esc(i)}">${esc(t)}</button>`).join('')+(j.chamar?'<small>O robô para aqui e avisa você na aba Conversas.</small>':'');
+    else d.innerHTML=j.silencio?'<small>O robô não responde a agradecimentos, para não gastar mensagem.</small>':esc(j.erro||'Não respondeu. Tente de novo.')}catch(e){d.textContent='Sem conexão. Tente de novo.'}testando=false;$('#tM').scrollTop=$('#tM').scrollHeight}
+$('#tF').onsubmit=e=>{e.preventDefault();const t=$('#tT').value.trim();$('#tT').value='';testa(t)};
+$('#tS').onclick=e=>{const b=e.target.closest('[data-s]');if(b)testa(b.dataset.s)};
+$('#tM').onclick=e=>{const b=e.target.closest('[data-i]');if(b)testa(b.textContent,b.dataset.i)};
 /* ajustes */
 function pLig(){$('#gLig').innerHTML=[['WhatsApp automático',LIG.wa],['Pagamento online (Mercado Pago)',LIG.mp]].map(([n,o])=>`<div class="lig"><span style="flex:1">${n}</span><span class="pago ${o?'':'npago'}">${o?'Conectado':'Falta conectar'}</span></div>`).join('')}
 function ajustes(){pLig();$('#gTp').value=V.pixTipo||'doc';$('#gCh').value=V.pixChave||'';$('#gNo').value=V.pixNome||'';$('#gBot').checked=V.bot!==false;$('#gAv').checked=V.avisar!==false;$('#gBv').value=V.boasvindas||'';$('#gOk').textContent=''}

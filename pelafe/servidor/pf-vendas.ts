@@ -179,6 +179,14 @@ async function tratar(req) {
       if (r.ok) for (const p of (await r.json()).results || []) if (await baixar(p)) return J({ pago: true });
       return J({ pago: !!(await srv("pedido", { id: b.id }))?.pago });
     }
+    if (rota === "testar") {
+      // Conversa de teste do painel: usa as mesmas respostas, sem WhatsApp e sem gravar nada.
+      if (!(await srv("sessao", { k: b.k }))) return J({ sair: true }, 401);
+      const texto = String(b.texto || "").trim().slice(0, 1000);
+      if (!texto) return J({ erro: "Mensagem vazia." }, 400);
+      const r = await responder(texto, { c: await srv("cfg"), pedido: null, menu: await rpc("pf_menu", {}) });
+      return J(r ? { texto: r.t, botoes: r.b || null, chamar: !!r.chamar } : { silencio: true });
+    }
     if (rota === "enviar" || rota === "avisar") {
       if (!(await srv("sessao", { k: b.k }))) return J({ sair: true }, 401);
       let tel = b.tel, texto = String(b.texto || "").trim();
