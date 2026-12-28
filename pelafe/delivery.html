@@ -119,6 +119,12 @@ footer{color:var(--grey);text-align:center;font-size:13px;padding:30px 16px 10px
 .msg{color:var(--grey);font-size:13px;margin:6px 0 0}
 .geo{margin-top:8px;width:100%}
 .row2{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+/* pagamento */
+.pay{margin-top:14px;border:1px solid var(--gold);background:rgb(217 178 90/.1);border-radius:16px;padding:14px;text-align:center}
+.pay b{font-size:16px}.pay p{margin:4px 0 0;color:var(--grey);font-size:13.5px}
+.pay .qr{background:#fff;border-radius:12px;padding:10px;width:190px;height:190px;margin:12px auto}.pay .qr svg{width:100%;height:100%;display:block}
+.pay .go{width:100%;margin-top:12px}
+.pay.ok{border-color:rgb(46 204 113/.45);background:rgb(46 204 113/.12);color:#7ee2a8}
 /* acompanhamento */
 .trk{text-align:center}
 .trk .big{font:400 40px "DM Serif Display",serif;color:var(--gold2);margin:4px 0}
@@ -181,9 +187,10 @@ footer{color:var(--grey);text-align:center;font-size:13px;padding:30px 16px 10px
       <div class="row2"><div><label class="lbl" for="fRua">Rua</label><input id="fRua" autocomplete="address-line1" maxlength="140"></div><div><label class="lbl" for="fNum">Número</label><input id="fNum" inputmode="numeric" maxlength="10"></div></div>
       <label class="lbl" for="fComp">Complemento / referência</label><input id="fComp" maxlength="140" placeholder="Apto, bloco, torre, sala…">
     </div>
-    <span class="lbl">Pagamento <span style="color:var(--grey);font-weight:500">(na entrega ou retirada)</span></span>
-    <div class="seg c3" id="pgs"><label class="opt"><input type="radio" name="pg" value="Pix" checked><span>Pix</span></label><label class="opt"><input type="radio" name="pg" value="Dinheiro"><span>Dinheiro</span></label><label class="opt"><input type="radio" name="pg" value="Cartão de crédito"><span>Crédito</span></label><label class="opt"><input type="radio" name="pg" value="Cartão de débito"><span>Débito</span></label><label class="opt" style="grid-column:1/-1"><input type="radio" name="pg" value="Vale-refeição"><span>Vale-refeição</span></label></div>
+    <span class="lbl">Pagamento</span>
+    <div class="seg c3" id="pgs"><label class="opt" id="oOn" style="grid-column:1/-1" hidden><input type="radio" name="pg" value="Online"><span>Pagar agora pelo celular<small>Pix ou cartão, com confirmação na hora</small></span></label><label class="opt"><input type="radio" name="pg" value="Pix" checked><span>Pix<small id="sPix">na entrega ou retirada</small></span></label><label class="opt"><input type="radio" name="pg" value="Dinheiro"><span>Dinheiro<small>na entrega ou retirada</small></span></label><label class="opt"><input type="radio" name="pg" value="Cartão de crédito"><span>Crédito<small>na maquininha</small></span></label><label class="opt"><input type="radio" name="pg" value="Cartão de débito"><span>Débito<small>na maquininha</small></span></label><label class="opt" style="grid-column:1/-1"><input type="radio" name="pg" value="Vale-refeição"><span>Vale-refeição</span></label></div>
     <div id="trocoW" hidden><label class="lbl" for="fTroco">Troco para quanto?</label><input id="fTroco" inputmode="decimal" placeholder="Ex.: 100 (deixe vazio se não precisar)" maxlength="10"></div>
+    <label class="opt" style="margin-top:16px;font-weight:500"><input type="checkbox" id="fAceita"><span>Quero receber o cardápio do dia e promoções pelo WhatsApp<small>Para parar, é só responder PARAR</small></span></label>
   </div>
   <div class="bd" style="padding-top:0"><div class="sum" id="cSum"></div><p class="err" id="cErr"></p></div>
   <div class="ft"><button class="go" id="cGo"><span id="cGoT">Continuar</span><span id="cGoV"></span></button></div>
@@ -204,16 +211,19 @@ footer{color:var(--grey);text-align:center;font-size:13px;padding:30px 16px 10px
   <div class="bd inf">
     <div><small>Endereço</small>Condomínio Flex Tower · Av. Abelardo Bueno, 3330 · Barra Olímpica, Rio de Janeiro</div>
     <div><small>Horário</small>Segunda a sexta: 9h às 18h<br>Sábado: 9h às 12h<br>Domingo: fechado</div>
-    <div><small>Pagamento na entrega ou retirada</small>Pix, dinheiro, cartão de crédito e débito, vale-refeição</div>
+    <div><small>Pagamento</small>Pix, dinheiro, cartão de crédito e débito, vale-refeição</div>
     <div><small>Tempo médio</small>Preparo em cerca de 25 minutos, mais o tempo de entrega</div>
     <a class="wa" href="https://wa.me/5521975972177" target="_blank" rel="noopener">Falar no WhatsApp</a>
   </div>
 </div></div>
 <div id="toast" role="status"></div>
 
+<script src="qrcode.js"></script>
 <script>
 (()=>{
 const SB='https://wimqujskqgabjboihiei.supabase.co/rest/v1/rpc/',SBK='sb_publishable_9fcTqUHHJK8R3ebe_l1lXQ_LQwmWWlI',WA='5521975972177',INAUG='2027-01-06';
+const FN='https://wimqujskqgabjboihiei.supabase.co/functions/v1/pf-vendas/';
+let PIX=null,ONLINE=false;
 const LOJA={lat:-22.9765,lng:-43.3935};
 const FAIXAS=[[2,5],[4,7],[6,9],[8,12],[10,15]];
 const BAIRROS=[['Condomínio Flex Tower',0,0],['Barra Olímpica (Abelardo Bueno)',1],['Curicica',2.6],['Camorim',3],['Gardênia Azul',3.8],['Cidade de Deus',4.6],['Barra da Tijuca (centro)',5],['Taquara',5.2],['Vargem Pequena',5.8],['Anil',6],['Pechincha',6.2],['Tanque',6.5],['Recreio dos Bandeirantes',7],['Freguesia (Jacarepaguá)',7.2],['Itanhangá',8],['Praça Seca',8.5],['Vargem Grande',9],['Jardim Oceânico',10]];
@@ -226,6 +236,11 @@ const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const ls={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const rpc=async(fn,body,ms=8000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(SB+fn,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});const j=await r.json().catch(()=>null);if(!r.ok)throw new Error((j&&j.message)||'Falha na conexão');return j}finally{clearTimeout(t)}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)};
+const fn=async(rota,body)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(FN+rota,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c.signal}:{signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
+/* Pix copia e cola (padrão BR Code do Banco Central) */
+const limpa=(s,n)=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().slice(0,n);
+function pixCode(v,num){const f=(id,x)=>id+String(x.length).padStart(2,'0')+x;let s=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',PIX.chave))+f('52','0000')+f('53','986')+f('54',Number(v).toFixed(2))+f('58','BR')+f('59',limpa(PIX.nome,25)||'PELA FE')+f('60',limpa(PIX.cidade,15)||'RIO DE JANEIRO')+f('62',f('05','PEDIDO'+String(num).replace(/\D/g,'')))+'6304';
+  let c=0xFFFF;for(const ch of s){c^=ch.charCodeAt(0)<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&0xFFFF:c<<1&0xFFFF}return s+c.toString(16).toUpperCase().padStart(4,'0')}
 const taxaKm=km=>{for(const [k,v] of FAIXAS)if(km<=k)return v;return null};
 
 /* horário (hora de Brasília) */
@@ -309,32 +324,44 @@ $('#cGo').onclick=async()=>{const er=$('#cErr');er.textContent='';if(!cart.lengt
   try{const r=await rpc('pf_order_new',body,12000);
     ls.set('pfDelMe',{fNome:nome,fTel:$('#fTel').value,fRua:$('#fRua').value,fNum:$('#fNum').value,fComp:$('#fComp').value,fBairro:v==='geo'?'':v,tipo:t});
     const meus=ls.get('pfDelMeus',[]);meus.unshift({id:r.id,num:r.num,total:r.total,em:Date.now()});ls.set('pfDelMeus',meus.slice(0,15));
+    if($('#fAceita').checked)rpc('pf_venda_aceita',{oid:r.id}).catch(()=>{});
     const msg=waMsg(r,body.o);cart=[];saveCart();$('#cObs').value='';close($('#shCart'));track(r.id,msg)}
   catch(e){er.textContent=(e.name==='AbortError'?'A conexão demorou demais.':e.message)+' Tente de novo ou peça pelo WhatsApp.'}
   finally{sending=false;$('#cGo').disabled=false;pCart()}};
 function waMsg(r,o){const L=['*Pedido nº '+r.num+' — Pela Fé Restaurante*',''];for(const c of o.itens){const x=byId(c.id);if(x)L.push(c.q+'x '+x.n+(c.obs?' ('+c.obs+')':''))}
-  L.push('','Total: '+brl(r.total)+(o.taxaCombinar?' + entrega a combinar':''),o.tipo==='entrega'?'Entrega: '+o.endereco+(o.comp?' — '+o.comp:'')+' · '+o.bairro:'Retirada no local','Pagamento: '+o.pg+(o.troco?' (troco para R$ '+o.troco+')':''),'Nome: '+o.nome);return L.join('\n')}
+  L.push('','Total: '+brl(r.total)+(o.taxaCombinar?' + entrega a combinar':''),o.tipo==='entrega'?'Entrega: '+o.endereco+(o.comp?' — '+o.comp:'')+' · '+o.bairro:'Retirada no local','Pagamento: '+(o.pg==='Online'?'pelo celular':o.pg)+(o.troco?' (troco para R$ '+o.troco+')':''),'Nome: '+o.nome);return L.join('\n')}
 
 /* acompanhamento */
-let tId=null,tTimer=null,tMsg='';
+let tId=null,tTimer=null,tMsg='',tPix='';
+function payBox(d,g){if(d.status==='recusado')return g.pago?'<div class="pay"><b>Seu pagamento será devolvido</b><p>Fale com a gente pelo WhatsApp para combinar a devolução.</p></div>':'';
+  if(g.pago)return '<div class="pay ok"><b>Pagamento confirmado</b></div>';
+  const on=d.pg==='Online'&&ONLINE,px=d.pg==='Pix'&&PIX&&PIX.chave;if(d.status==='entregue'||(!on&&!px))return '';
+  if(g.taxaCombinar)return '<div class="pay"><b>Falta confirmar a taxa de entrega</b><p>Assim que o restaurante informar o valor, o pagamento aparece aqui.</p></div>';
+  if(on)return `<div class="pay"><b>Falta pagar ${brl(d.total)}</b><p>Pix ou cartão, pelo Mercado Pago.</p><button class="go c" id="bPagar">Pagar agora</button><p class="err" id="pErr"></p></div>`;
+  tPix=pixCode(d.total,d.num);let q='';try{const c=qrcode(0,'M');c.addData(tPix);c.make();q='<div class="qr">'+c.createSvgTag({cellSize:4,margin:0,scalable:true})+'</div>'}catch(e){}
+  return `<div class="pay"><b>Pague ${brl(d.total)} com Pix</b><p>Se preferir, pague na entrega ou retirada.</p>${q}<button class="go c" id="bPix">Copiar código Pix</button><p>Depois de pagar, mande o comprovante pelo WhatsApp. O restaurante confirma aqui.</p></div>`}
+$('#tBody').addEventListener('click',async e=>{if(e.target.id==='bPix'){try{await navigator.clipboard.writeText(tPix);toast('Código Pix copiado')}catch(x){prompt('Copie o código Pix:',tPix)}}
+  if(e.target.id==='bPagar'){const b=e.target;b.disabled=true;b.textContent='Abrindo o pagamento…';try{const j=await fn('pagar',{id:tId});if(j.url){location.href=j.url;return}if(j.pago)return pTrk();$('#pErr').textContent=j.erro||'Não abriu. Tente de novo.'}catch(x){$('#pErr').textContent='Sem conexão. Tente de novo.'}b.disabled=false;b.textContent='Pagar agora'}});
 const PASSOS=t=>[['novo','Pedido enviado','O restaurante já recebeu'],['preparo','Em preparo','Estamos preparando com carinho'],['pronto',t==='retirada'?'Pronto para retirar':'Saiu para entrega',t==='retirada'?'Pode vir buscar no Flex Tower':'Já está a caminho'],['entregue',t==='retirada'?'Retirado':'Entregue','Bom apetite!']];
 async function track(id,msg){tId=id;tMsg=msg||'';open('#shTrk');$('#tBody').innerHTML='<p class="empty">Buscando seu pedido…</p>';clearInterval(tTimer);await pTrk();tTimer=setInterval(()=>{if($('#shTrk').classList.contains('on'))pTrk();else clearInterval(tTimer)},10000)}
-async function pTrk(){let d;try{d=await rpc('pf_order_status',{oid:tId})}catch(e){return}
+async function pTrk(){if($('#bPagar')&&$('#bPagar').disabled)return;const id=tId;let d,g;try{[d,g]=await Promise.all([rpc('pf_order_status',{oid:id}),rpc('pf_venda_pago',{oid:id}).catch(()=>null)]);g=g||{};if(d&&d.pg==='Online'&&ONLINE&&!g.pago){const j=await fn('conferir',{id}).catch(()=>({}));if(j.pago)g.pago=true}}catch(e){return}if(id!==tId)return;
   if(!d){$('#tBody').innerHTML='<p class="empty">Pedido não encontrado.</p>';return}
   const P=PASSOS(d.tipo),i=P.findIndex(p=>p[0]===d.status);const rec=d.status==='recusado';
   $('#tBody').innerHTML=`<div class="trk"><small style="color:var(--grey)">Pedido</small><div class="big">nº ${esc(d.num)}</div><small style="color:var(--grey)">${new Date(d.criado).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}${d.prev&&!rec&&i<2?' · previsão '+esc(d.prev):''}</small></div>
    ${rec?`<div class="recus"><b>Pedido não aceito.</b> ${esc(d.motivo||'Fale com a gente pelo WhatsApp.')}</div>`:`<ul class="tl">${P.map((p,k)=>`<li class="${k<i||(k===i&&k===3)?'ok':k===i?'ok cur':''}"><span class="dt">${k<=i?'✓':''}</span><span><b>${p[1]}</b>${p[2]}</span></li>`).join('')}</ul>`}
+   ${payBox(d,g)}
    <div class="sum">${(d.itens||[]).map(x=>`<div><span>${x.q}× ${esc(x.nome)}</span><span>${brl(x.q*x.preco)}</span></div>`).join('')}<div><span>Entrega</span><span>${d.tipo==='retirada'?'Retirada':brl(d.taxa)}</span></div><div class="t"><span>Total</span><span>${brl(d.total)}</span></div></div>
-   <p class="msg">Pagamento: ${esc(d.pg)} · esta tela atualiza sozinha.</p>
+   <p class="msg">Pagamento: ${d.pg==='Online'?'pelo celular':esc(d.pg)} · esta tela atualiza sozinha.</p>
    <a class="wa" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(tMsg||('Olá! Sobre o meu pedido nº '+d.num+' no Pela Fé.'))}">${tMsg?'Enviar o pedido também no WhatsApp':'Falar sobre o pedido no WhatsApp'}</a>`}
 $('#bMeus').onclick=()=>{const L=ls.get('pfDelMeus',[]);$('#meusL').innerHTML=L.length?L.map(p=>`<button class="mp" data-t="${esc(p.id)}"><b>Pedido nº ${esc(p.num)}</b> · ${brl(p.total)}<br><small>${new Date(p.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · toque para acompanhar</small></button>`).join(''):'<p class="empty">Você ainda não fez pedidos por aqui.</p>';open('#shMeus')};
 $('#meusL').onclick=e=>{const b=e.target.closest('[data-t]');if(b){close($('#shMeus'));track(b.dataset.t)}};
 $('#bInfo').onclick=()=>open('#shInfo');
 
 /* início */
-(async()=>{try{const [menu,lj]=await Promise.all([rpc('pf_menu',{}),rpc('pf_loja',{}).catch(()=>({}))]);loja=lj||{};
+(async()=>{try{const [menu,lj,px,lg]=await Promise.all([rpc('pf_menu',{}),rpc('pf_loja',{}).catch(()=>({})),rpc('pf_venda_pix',{}).catch(()=>null),fn('ligado').catch(()=>({}))]);loja=lj||{};
+  PIX=px;ONLINE=!!(lg&&lg.mp);$('#oOn').hidden=!ONLINE;if(ONLINE)$('input[name=pg][value=Online]').checked=true;if(PIX&&PIX.chave)$('#sPix').textContent='código na próxima tela';
   M=(menu||[]).map(r=>({id:r.id,...r.data})).filter(x=>x.nome&&Number(x.preco)>0).map(x=>({id:x.id,o:Number(x.ordem)||999,n:x.nome,d:x.desc||'',p:Number(x.preco),g:G.includes(x.grupo)?x.grupo:'Bebidas',f:x.foto||'',s:x.dia==='sexta'?1:0})).sort((a,b)=>a.o-b.o||a.n.localeCompare(b.n));
-  paintSt();saveCart();const h=new URLSearchParams(location.hash.slice(1)).get('pedido');if(h)track(h)}
+  paintSt();saveCart();const h=(location.hash.match(/pedido=(po-[0-9a-f]{16})/)||[])[1];if(h)track(h)}
  catch(e){$('#m').innerHTML='<p class="empty">Não conseguimos carregar o cardápio. <button class="ghost" onclick="location.reload()">Tentar de novo</button><br><br><a class="wa" href="https://wa.me/'+WA+'">Pedir pelo WhatsApp</a></p>';paintSt()}})();
 setInterval(paintSt,60000);
 })();
