@@ -683,7 +683,7 @@ function formatCPF(cpf){
 function cpfTela(x){
   if(!x) return '';
   if(!isAdmin() && !x.cpf) return formatCPF(CPF_EQUIPE[x.diarista_id] || CPF_EQUIPE[x.id] || '');
-  return cpfTela(x);
+  return formatCPF(x.cpf);
 }
 function maskCPF(cpf){
   const d = onlyDigits(cpf);
