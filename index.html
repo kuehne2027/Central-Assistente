@@ -61,7 +61,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .atual .nome{padding:5px 14px;border-radius:999px;background:var(--pill);color:var(--on-pill);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
 .atual .icon-btn{width:30px;height:30px;font-size:13px;background:transparent}
 .acesso-btn{flex-shrink:0;font-size:12px;font-weight:600;padding:7px 13px;border-radius:999px;border:0;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green);white-space:nowrap}
-body:not(.admin) .acesso-btn{display:none}
+body:not(.admin):not(.equipe) .acesso-btn{display:none}
 
 /* ===== Menu lateral ===== */
 #side{position:fixed;top:var(--nav);left:0;bottom:0;width:var(--side);z-index:40;background:var(--sidebg);border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .22s ease,transform .22s ease}
@@ -271,6 +271,9 @@ let APPS = [];
 let atual = null;
 let SENHA = null; try{ SENHA = sessionStorage.getItem('kn-dia-s'); }catch(e){}
 const isAdmin = ()=>!!SENHA;
+/* Ambiente da equipe: a senha da equipe mostra só os apps marcados (Diarista e ABS), sem administração */
+let EQUIPE = null; try{ EQUIPE = sessionStorage.getItem('kn-central-eq'); }catch(e){}
+function guardarEquipe(s){ EQUIPE=s; try{ if(s) sessionStorage.setItem('kn-central-eq', s); else sessionStorage.removeItem('kn-central-eq'); }catch(e){} }
 const $ = s=>document.querySelector(s);
 const esc = s=>(s==null?'':String(s)).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg, tipo){ const el=document.createElement('div'); el.className='toast '+(tipo||''); el.textContent=msg; document.body.appendChild(el); setTimeout(()=>el.remove(), 3000); }
@@ -285,12 +288,17 @@ async function carregar(){
       const r = await rpc('central_apps_listar', {p_senha:SENHA});
       if(r && r.erro){ sair(true); return carregar(); }
       APPS = r || [];
+    } else if(EQUIPE){
+      const r = await rpc('central_entrar', {p_senha:EQUIPE});
+      if(!r || r.nivel!=='equipe'){ guardarEquipe(null); location.reload(); return; }
+      APPS = r.apps || [];
     } else {
       APPS = await rest('central_apps?select=id,nome,url,icone,descricao,ordem,restrito,grupo&order=ordem.asc,nome.asc');
     }
     marcarConexao(true);
   }catch(e){ console.error(e); marcarConexao(false); }
-  document.body.classList.toggle('admin', isAdmin());
+  document.body.classList.toggle('admin', isAdmin()); document.body.classList.toggle('equipe', !isAdmin() && !!EQUIPE);
+  $('#acessoBtn').textContent = isAdmin()?'🔓 Admin':'👥 Equipe'; $('#acessoBtn').title = isAdmin()?'Administração ativa — sair ou trocar a senha':'Ambiente da equipe — sair ou entrar com a senha completa';
   desenharLista();
   if(atual){ const a = APPS.find(x=>x.id===atual.id); if(a){ atual=a; $('#atualNome').textContent=a.nome; } else voltarInicio(); }
   else desenharHome();
@@ -426,7 +434,7 @@ document.addEventListener('dblclick', e=>{
   abrirAcesso();
 });
 $('#acessoBtn').onclick = abrirAcesso;
-function sair(silencioso){ SENHA=null; try{ sessionStorage.removeItem('kn-dia-s'); }catch(e){} document.body.classList.remove('admin'); location.reload(); return; if(!silencioso){ toast('Saiu da administração.'); carregar().then(recarregarApp); } }
+function sair(silencioso){ SENHA=null; guardarEquipe(null); try{ sessionStorage.removeItem('kn-dia-s'); }catch(e){} document.body.classList.remove('admin'); location.reload(); return; if(!silencioso){ toast('Saiu da administração.'); carregar().then(recarregarApp); } }
 function modal(html, larga){ const bg=document.createElement('div'); bg.className='modal-bg'; bg.innerHTML=`<div class="modal ${larga?'larga':''}">${html}</div>`; document.body.appendChild(bg); bg.addEventListener('click',e=>{ if(e.target===bg) bg.remove(); }); return bg; }
 function trocarSenha(){
   const bg = modal(`<h3>Trocar senha</h3><p class="sub">A senha nova vale para a Central e para o Controle de Diaristas, em todos os computadores.</p>
@@ -455,20 +463,44 @@ function trocarSenha(){
     q('#tSalvar').disabled=false;
   };
 }
+function senhaEquipe(){
+  const bg = modal(`<h3>Senha da equipe</h3><p class="sub">Quem entrar com esta senha vê só Diarista e ABS, com o Diarista em modo consulta. A sua senha continua abrindo tudo.</p>
+    <form id="eForm" autocomplete="off">
+    <div class="field"><label for="eNova">Senha da equipe</label><input id="eNova" type="password" autocomplete="new-password" minlength="4" required></div>
+    <div class="field"><label for="eConf">Repita a senha</label><input id="eConf" type="password" autocomplete="new-password" required></div>
+    <div class="erro" id="eErro"></div>
+    <div class="acoes"><button type="button" class="btn sec" id="eFechar">Cancelar</button><button type="submit" class="btn" id="eSalvar">Salvar</button></div></form>`);
+  const q=s=>bg.querySelector(s), erro=m=>{ q('#eErro').textContent=m; };
+  q('#eNova').focus(); q('#eFechar').onclick=()=>bg.remove();
+  q('#eForm').onsubmit = async e=>{
+    e.preventDefault(); erro('');
+    const n=q('#eNova').value;
+    if(n.length<4) return erro('A senha precisa ter pelo menos 4 caracteres.');
+    if(n!==q('#eConf').value) return erro('As duas senhas não estão iguais.');
+    q('#eSalvar').disabled=true;
+    try{
+      if(await rpc('central_definir_senha_equipe',{p_senha:SENHA,p_nova:n})===true){ bg.remove(); toast('Senha da equipe salva.','ok'); return; }
+      erro('Sua sessão expirou. Saia e entre de novo.');
+    }catch(x){ erro(x.message||'Não foi possível salvar agora. Tente de novo.'); }
+    q('#eSalvar').disabled=false;
+  };
+}
 async function abrirAcesso(){
   if(!document.body.classList.contains("liberado")) return; // na tela de bloqueio só vale o campo de senha da entrada
   if(isAdmin()){
     const bg = modal(`<h3>Administração</h3><p class="sub">Você pode adicionar, editar e organizar os apps. Ao fechar o navegador, volta para consulta.</p>
-      <div class="acoes"><button class="btn danger" id="mSair">Sair da administração</button><button class="btn" id="mTrocar">🔑 Trocar senha</button><button class="btn sec" id="mFechar">Fechar</button></div>`);
+      <div class="acoes"><button class="btn danger" id="mSair">Sair da administração</button><button class="btn" id="mTrocar">🔑 Trocar senha</button><button class="btn" id="mEquipe">👥 Senha da equipe</button><button class="btn sec" id="mFechar">Fechar</button></div>`);
+    bg.querySelector('#mEquipe').onclick=()=>{ bg.remove(); senhaEquipe(); };
     bg.querySelector('#mTrocar').onclick=()=>{ bg.remove(); trocarSenha(); };
     bg.querySelector('#mFechar').onclick=()=>bg.remove(); bg.querySelector('#mSair').onclick=()=>{ bg.remove(); sair(); }; return;
   }
   const bg = modal(`<h3>Entrar</h3><p class="sub">Acesso para organizar a Central.</p>
     <div class="field"><label for="mSenha">Senha</label><input id="mSenha" type="password" autocomplete="off"></div><div class="erro" id="mErro"></div>
-    <div class="acoes"><button class="btn sec" id="mFechar">Cancelar</button><button class="btn" id="mEntrar">Entrar</button></div>`);
+    <div class="acoes">${EQUIPE?'<button class="btn danger" id="mSairEq">Sair da Central</button>':''}<button class="btn sec" id="mFechar">Cancelar</button><button class="btn" id="mEntrar">Entrar</button></div>`);
   const inp = bg.querySelector('#mSenha'); inp.focus();
+  if(EQUIPE) bg.querySelector('#mSairEq').onclick=()=>sair();
   bg.querySelector('#mFechar').onclick=()=>bg.remove();
-  const go = async ()=>{ const s=inp.value; if(!s) return; try{ const ok = await rpc('kn_dia_login',{p_senha:s}); if(ok===true){ SENHA=s; try{ sessionStorage.setItem('kn-dia-s', s); }catch(e){} bg.remove(); toast('Administração liberada.','ok'); await carregar(); recarregarApp(); } else { bg.querySelector('#mErro').textContent='Senha incorreta.'; inp.select(); } }catch(e){ bg.querySelector('#mErro').textContent=e.message; } };
+  const go = async ()=>{ const s=inp.value; if(!s) return; try{ const ok = await rpc('kn_dia_login',{p_senha:s}); if(ok===true){ guardarEquipe(null); SENHA=s; try{ sessionStorage.setItem('kn-dia-s', s); }catch(e){} bg.remove(); toast('Administração liberada.','ok'); await carregar(); recarregarApp(); } else { bg.querySelector('#mErro').textContent='Senha incorreta.'; inp.select(); } }catch(e){ bg.querySelector('#mErro').textContent=e.message; } };
   bg.querySelector('#mEntrar').onclick=go; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
 }
 
@@ -531,7 +563,8 @@ $('#isisAuthorBtn').onclick = ()=>{
 
 /* ===================== INÍCIO ===================== */
 /* A Central só abre com a mesma senha do Controle de Diaristas (kn_dia_login no Supabase).
-   A senha não fica escrita neste arquivo. */
+   A senha da equipe (central_entrar) abre só os apps marcados como "equipe".
+   Nenhuma senha fica escrita neste arquivo. */
 async function iniciarCentral(){
   document.body.classList.add('liberado');
   await carregar();
@@ -542,17 +575,22 @@ async function iniciarCentral(){
 }
 (function(){
   const form=document.getElementById('lockForm'), inp=document.getElementById('lockSenha'), btn=document.getElementById('lockBtn'), err=document.getElementById('lockErro');
-  const confere = async s => (await rpc('kn_dia_login',{p_senha:s}))===true;
-  const entra = s => { SENHA=s; try{ sessionStorage.setItem('kn-dia-s', s); }catch(e){} iniciarCentral(); };
+  const nivelDe = async s => { const r = await rpc('central_entrar',{p_senha:s}); return r && r.nivel; }; // 'total', 'equipe' ou null
+  const entra = (s,nivel) => {
+    if(nivel==='equipe'){ SENHA=null; try{ sessionStorage.removeItem('kn-dia-s'); }catch(e){} guardarEquipe(s); }
+    else { guardarEquipe(null); SENHA=s; try{ sessionStorage.setItem('kn-dia-s', s); }catch(e){} }
+    iniciarCentral();
+  };
   form.addEventListener('submit', async ev=>{
     ev.preventDefault(); const s=inp.value; if(!s) return;
     btn.disabled=true; err.textContent='';
-    try{ if(await confere(s)) entra(s); else { err.textContent='Senha incorreta.'; inp.select(); } }
+    try{ const nv=await nivelDe(s); if(nv) entra(s,nv); else { err.textContent='Senha incorreta.'; inp.select(); } }
     catch(e){ err.textContent='Não foi possível conferir a senha agora. Tente de novo.'; }
     btn.disabled=false;
   });
-  if(SENHA){ const s=SENHA; SENHA=null;
-    confere(s).then(ok=>{ if(ok) entra(s); else { try{sessionStorage.removeItem('kn-dia-s');}catch(e){} } }).catch(()=>{});
+  const guardada = SENHA || EQUIPE;
+  if(guardada){ SENHA=null; EQUIPE=null;
+    nivelDe(guardada).then(nv=>{ if(nv) entra(guardada,nv); else { guardarEquipe(null); try{sessionStorage.removeItem('kn-dia-s');}catch(e){} } }).catch(()=>{});
   }
   /* Senha escondida: tela vazia; duplo clique numa área sem nada (ou Ctrl+Shift+K) mostra o campo */
   (function(){
