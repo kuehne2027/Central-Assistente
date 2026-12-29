@@ -383,7 +383,7 @@ body.consulta .dist-input::-webkit-inner-spin-button,body.consulta .abs-input::-
 #regDet th,#regDet td{padding:12px 12px}
 #regDet th{padding-top:8px}
 #regDet td.reg-nome{white-space:normal;min-width:170px;line-height:1.3}
-body.consulta .reg-cpf{display:none}
+body.consulta:not(.equipe-cpf) .reg-cpf{display:none}
 .reg-edit-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 12px}
 table.reg-editavel td{padding:6px 6px!important;vertical-align:middle}
 table.reg-editavel select,table.reg-editavel input{padding:6px 10px;border-radius:12px;font-size:12.5px;min-height:34px}
@@ -590,6 +590,24 @@ async function sbInsertMany(table, rows){ if(!rows.length) return []; const r = 
 async function sbUpdate(table, id, patch){ const r = await kdw(table,'update',id,patch); return r.erro ? null : r.data; }
 async function sbDelete(table, id){ if(!isAdmin()) return false; const r = await kdw(table,'delete',id,null); return !r.erro; }
 
+// CPF parcial do ambiente da equipe: {id: '123.***.***-45'}. Fica separado do campo cpf para
+// nunca ser usado para identificar ou juntar pessoas. O banco confere a senha da equipe.
+let CPF_EQUIPE = {};
+async function carregarCpfEquipe(){
+  CPF_EQUIPE = {};
+  if(!isAdmin()){
+    let s = null; try{ s = sessionStorage.getItem('kn-central-eq'); }catch(e){}
+    if(s){
+      try{
+        const {data, error} = await sb.rpc('kn_dia_cpf_parcial_equipe', {p_senha:s});
+        if(error) console.error('Erro ao carregar CPF parcial', error);
+        else if(data && !data.erro) CPF_EQUIPE = data;
+      }catch(e){ console.error('Erro ao carregar CPF parcial', e); }
+    }
+  }
+  document.body.classList.toggle('equipe-cpf', Object.keys(CPF_EQUIPE).length>0);
+}
+
 let DIARISTAS = [];
 const OBS_PENDENTE = new Set(); // observações sendo digitadas (não deixa a atualização automática apagar)
 let HISTORICO = [];
@@ -650,6 +668,12 @@ function formatCPF(cpf){
   const d = onlyDigits(cpf);
   if(d.length!==11) return cpf || '';
   return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+}
+// CPF para exibir: administração vê completo; ambiente da equipe vê só uma parte (123.***.***-45).
+function cpfTela(x){
+  if(!x) return '';
+  if(!isAdmin() && !x.cpf) return CPF_EQUIPE[x.diarista_id] || CPF_EQUIPE[x.id] || formatCPF('');
+  return cpfTela(x);
 }
 function maskCPF(cpf){
   const d = onlyDigits(cpf);
@@ -1182,7 +1206,7 @@ function renderDashboard(c){
   const cards=document.createElement('div'); cards.className='cards-row kn-kpis'; const KC=['var(--accent)','var(--amber)','var(--green)','var(--violet)','var(--pink)','var(--red)'];
   const kd=[['👥','Diaristas hoje',agg.total,'#4cc3ff'],['🚚','MELI',meli,'#ffb547'],['◇','KN',kn,'#3ddc97'],['◉','T1',agg.T1,'#8f9bff'],['◉','T2',agg.T2,'#c58bff'],['◉','T3',agg.T3,'#ff6b6e']];
   cards.innerHTML=kd.map((x,i)=>`<div class="card" style="--kc:${KC[i]}"><div class="khead"><div class="kicon">${x[0]}</div><span style="color:#5de5ff">•••</span></div><div class="label">${x[1]}</div><div class="value">${x[2]}</div><svg class="mini-line" viewBox="0 0 160 36" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${x[3]}" stop-opacity=".34"/><stop offset="1" stop-color="${x[3]}" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 31 L18 26 L34 28 L52 19 L69 22 L88 13 L105 16 L124 8 L142 11 L160 3 L160 36 L0 36Z"/><path class="line" d="M0 31 L18 26 L34 28 L52 19 L69 22 L88 13 L105 16 L124 8 L142 11 L160 3"/></svg></div>`).join(''); c.appendChild(cards);
-  const colunas=[{key:'nome',label:'Nome',get:r=>r.nome},{key:'cpf',label:'CPF',get:r=>formatCPF(r.cpf)},{key:'groot',label:'GROOT ID',get:r=>r.groot_id||'-'},{key:'empresa',label:'Empresa',get:r=>r.empresa},{key:'cargo',label:'Cargo',get:r=>r.cargo},{key:'turno',label:'Turno',get:r=>r.turno},{key:'horario_previsto',label:'Horário previsto',get:r=>r.horario_entrada},{key:'entrada_ponto',label:'Entrada (ponto)',get:r=>fmtBatida(r.qr_entrada_batida_em,r.data)},{key:'saida_ponto',label:'Saída (ponto)',get:r=>fmtBatida(r.qr_saida_batida_em,r.data)}];
+  const colunas=[{key:'nome',label:'Nome',get:r=>r.nome},{key:'cpf',label:'CPF',get:r=>cpfTela(r)},{key:'groot',label:'GROOT ID',get:r=>r.groot_id||'-'},{key:'empresa',label:'Empresa',get:r=>r.empresa},{key:'cargo',label:'Cargo',get:r=>r.cargo},{key:'turno',label:'Turno',get:r=>r.turno},{key:'horario_previsto',label:'Horário previsto',get:r=>r.horario_entrada},{key:'entrada_ponto',label:'Entrada (ponto)',get:r=>fmtBatida(r.qr_entrada_batida_em,r.data)},{key:'saida_ponto',label:'Saída (ponto)',get:r=>fmtBatida(r.qr_saida_batida_em,r.data)}];
   // filtro por empresa (HD, TSI, ...) com a quantidade de cada uma
   const empCont={}; regs.forEach(r=>{const e=String(r.empresa||'(sem empresa)').trim().toUpperCase()||'(sem empresa)'; empCont[e]=(empCont[e]||0)+1;});
   let empSel=renderDashboard._emp||''; if(empSel && !empCont[empSel]) empSel='';
@@ -1226,7 +1250,7 @@ function renderDashboard(c){
   const tick=()=>{const e=document.getElementById('knClock');if(e)e.textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};tick(); clearInterval(window._knClockTimer);window._knClockTimer=setInterval(tick,1000);
 
   document.getElementById('dashDate').addEventListener('change',e=>{renderDashboard._data=e.target.value;navigate();});
-  document.getElementById('quickSearch').addEventListener('input',e=>{const q=e.target.value.trim(),res=document.getElementById('quickResult');if(!q){res.innerHTML='';return;}let match=onlyDigits(q).length>=6?findDiaristaByCPF(q):null;if(!match)match=DIARISTAS.find(d=>normalizeName(d.nome).includes(normalizeName(q)));res.innerHTML=match?`<div class="alert ok mt16"><b>${esc(match.nome)}</b> · ${formatCPF(match.cpf)} · ${esc(match.empresa||'-')} · ${esc(match.cargo||'-')}</div>`:`<div class="alert warn mt16">Nenhum diarista encontrado para "${esc(q)}".</div>`;});
+  document.getElementById('quickSearch').addEventListener('input',e=>{const q=e.target.value.trim(),res=document.getElementById('quickResult');if(!q){res.innerHTML='';return;}let match=onlyDigits(q).length>=6?findDiaristaByCPF(q):null;if(!match)match=DIARISTAS.find(d=>normalizeName(d.nome).includes(normalizeName(q)));res.innerHTML=match?`<div class="alert ok mt16"><b>${esc(match.nome)}</b> · ${cpfTela(match)} · ${esc(match.empresa||'-')} · ${esc(match.cargo||'-')}</div>`:`<div class="alert warn mt16">Nenhum diarista encontrado para "${esc(q)}".</div>`;});
   list.querySelectorAll('.colcopy').forEach(el=>el.addEventListener('click',async()=>{const col=colunas.find(cc=>cc.key===el.dataset.col);if(!regsV.length)return toast('Não há dados para copiar nesta data.','warn');try{await navigator.clipboard.writeText(regsV.map(r=>col.get(r)||'').join('\n'));toast('Coluna copiada.','ok')}catch(e){toast('Não foi possível copiar automaticamente.','err')}}));
 }
 
@@ -1287,7 +1311,7 @@ function renderBanco(c){
         return `<tr>
           <td>${esc(d.groot_id||'-')}</td>
           <td><span class="link" data-open="${d.id}">${esc(d.nome)}</span></td>
-          <td>${formatCPF(d.cpf)}</td>
+          <td>${cpfTela(d)}</td>
           <td><span class="pill empresa">${esc(d.empresa)}</span></td>
           <td>${esc(d.cargo)}</td>
           <td><span class="pill ${d.status==='Ativo'?'ativo':'inativo'}">${d.status}</span></td>
@@ -1417,7 +1441,7 @@ function renderFicha(c, id){
       <h2 style="font-size:20px;">${esc(d.nome)}</h2>
       <div class="grid4">
         <div><label>GROOT ID</label><div>${esc(d.groot_id||'-')}</div></div>
-        <div><label>CPF</label><div>${formatCPF(d.cpf)}</div></div>
+        <div><label>CPF</label><div>${cpfTela(d)}</div></div>
         <div><label>Empresa</label><div><span class="pill empresa">${esc(d.empresa)}</span></div></div>
         <div><label>Cargo</label><div>${esc(d.cargo)}</div></div>
         <div><label>Ext</label><div>${esc(d.ext||'-')}</div></div>
@@ -2260,7 +2284,7 @@ function renderHistorico(c){
     const visiveis = list.slice(0,500);
     document.getElementById('hTable').innerHTML = `
       <table><thead><tr><th><input type="checkbox" id="selAllHist"></th><th>Data</th><th>Dia</th><th>Nome</th><th>CPF</th><th>GROOT ID</th><th>Empresa</th><th>Cargo</th><th>Turno</th><th>Horário previsto</th><th>Entrada (ponto)</th><th>Saída (ponto)</th><th></th></tr></thead>
-      <tbody>${visiveis.length?visiveis.map(h=>`<tr><td><input type="checkbox" class="rowSel" data-id="${h.id}" ${selecionados.has(h.id)?'checked':''}></td><td>${fmtDateBR(h.data)}</td><td>${diaSemana(h.data)}</td><td><span class="link" data-d="${h.diarista_id}">${esc(h.nome)}</span></td><td>${formatCPF(h.cpf)}</td><td>${esc(h.groot_id||'-')}</td><td><span class="pill empresa">${esc(h.empresa)}</span></td><td>${esc(h.cargo)}</td><td>${esc(h.turno)}</td><td>${esc(h.horario_entrada)}</td><td>${fmtBatida(h.qr_entrada_batida_em,h.data)}</td><td>${fmtBatida(h.qr_saida_batida_em,h.data)}</td><td><span class="link small" data-del="${h.id}">excluir</span></td></tr>`).join(''):'<tr><td colspan="13" class="muted">Nenhum registro encontrado.</td></tr>'}</tbody></table>
+      <tbody>${visiveis.length?visiveis.map(h=>`<tr><td><input type="checkbox" class="rowSel" data-id="${h.id}" ${selecionados.has(h.id)?'checked':''}></td><td>${fmtDateBR(h.data)}</td><td>${diaSemana(h.data)}</td><td><span class="link" data-d="${h.diarista_id}">${esc(h.nome)}</span></td><td>${cpfTela(h)}</td><td>${esc(h.groot_id||'-')}</td><td><span class="pill empresa">${esc(h.empresa)}</span></td><td>${esc(h.cargo)}</td><td>${esc(h.turno)}</td><td>${esc(h.horario_entrada)}</td><td>${fmtBatida(h.qr_entrada_batida_em,h.data)}</td><td>${fmtBatida(h.qr_saida_batida_em,h.data)}</td><td><span class="link small" data-del="${h.id}">excluir</span></td></tr>`).join(''):'<tr><td colspan="13" class="muted">Nenhum registro encontrado.</td></tr>'}</tbody></table>
       ${list.length>500?`<div class="muted small mt8">Mostrando 500 de ${list.length} registros. Refine os filtros para ver mais detalhes.</div>`:''}
     `;
     document.getElementById('hTable').querySelectorAll('[data-d]').forEach(el=>el.addEventListener('click',()=>{ if(el.dataset.d){currentView='banco'; fichaDiaristaId=el.dataset.d; navigate();} }));
@@ -2312,7 +2336,7 @@ function renderHistorico(c){
   panel.querySelector('#expHist').onclick = ()=>{
     const list = getFiltered();
     exportCSV('historico.csv', ['Data','Dia','Nome','CPF','GROOT ID','Empresa','Cargo','Turno','Horário previsto','Entrada (ponto)','Saída (ponto)'],
-      list.map(h=>[fmtDateBR(h.data), diaSemana(h.data), h.nome, formatCPF(h.cpf), h.groot_id||'', h.empresa, h.cargo, h.turno, h.horario_entrada, fmtBatida(h.qr_entrada_batida_em,h.data), fmtBatida(h.qr_saida_batida_em,h.data)]));
+      list.map(h=>[fmtDateBR(h.data), diaSemana(h.data), h.nome, cpfTela(h), h.groot_id||'', h.empresa, h.cargo, h.turno, h.horario_entrada, fmtBatida(h.qr_entrada_batida_em,h.data), fmtBatida(h.qr_saida_batida_em,h.data)]));
   };
   panel.querySelector('#delSelected').onclick = async ()=>{
     if(selecionados.size===0) return;
@@ -2594,7 +2618,7 @@ function relatorioMensal(el){
     `;
     document.getElementById('expMensal').onclick = ()=>{
       exportCSV(`resumo_mensal_${m}.csv`, ['Data','Dia','Nome','CPF','GROOT ID','Empresa','Cargo','Turno','Entrada'],
-        regs.sort((a,b)=>a.data.localeCompare(b.data)).map(r=>[fmtDateBR(r.data), diaSemana(r.data), r.nome, formatCPF(r.cpf), r.groot_id||'', r.empresa, r.cargo, r.turno, r.horario_entrada]));
+        regs.sort((a,b)=>a.data.localeCompare(b.data)).map(r=>[fmtDateBR(r.data), diaSemana(r.data), r.nome, cpfTela(r), r.groot_id||'', r.empresa, r.cargo, r.turno, r.horario_entrada]));
     };
   }
   draw(mes);
@@ -2707,7 +2731,7 @@ function renderRegistros(c){
     regTg.title = regRecolhido?'Mostrar lista de dias':'Recolher lista de dias (ver a tabela inteira)';
   });
 
-  const colunas = r=>[fmtDateBR(r.data), diaSemana(r.data), ehFimDeSemana(r.data)?'Plantão':'Dia útil', plantaoDe(r.data), r.nome, formatCPF(r.cpf), r.groot_id||'', r.empresa, r.cargo, r.turno, r.horario_entrada||'', fmtBatida(r.qr_entrada_batida_em,r.data), fmtBatida(r.qr_saida_batida_em,r.data), {completo:'Completo',semsaida:'Sem saída',sembatida:'Sem batida'}[situacaoDe(r)]];
+  const colunas = r=>[fmtDateBR(r.data), diaSemana(r.data), ehFimDeSemana(r.data)?'Plantão':'Dia útil', plantaoDe(r.data), r.nome, cpfTela(r), r.groot_id||'', r.empresa, r.cargo, r.turno, r.horario_entrada||'', fmtBatida(r.qr_entrada_batida_em,r.data), fmtBatida(r.qr_saida_batida_em,r.data), {completo:'Completo',semsaida:'Sem saída',sembatida:'Sem batida'}[situacaoDe(r)]];
   const header = ['Data','Dia','Tipo','Responsável do dia','Nome','CPF','GROOT ID','Empresa','Cargo','Turno','Horário previsto','Entrada (ponto)','Saída (ponto)','Situação'];
   const ordenar = l=>[...l].sort(ordemSubida);
 
@@ -2716,7 +2740,7 @@ function renderRegistros(c){
   const empresasOpc = Array.from(new Set(['TSI','MELI','KN','HD', ...empresas]));
   function linhaEditavel(x){
     const sel = (campo, ops, v)=>`<select data-campo="${campo}" data-id="${x.id}">${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}${v&&!ops.includes(v)?`<option selected>${esc(v)}</option>`:''}</select>`;
-    return `<tr data-row="${x.id}"><td class="reg-chk-td"><input type="checkbox" class="reg-chk" data-sel="${x.id}" title="Marcar para excluir"></td><td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${formatCPF(x.cpf)}</td><td>${esc(x.groot_id||'-')}</td>
+    return `<tr data-row="${x.id}"><td class="reg-chk-td"><input type="checkbox" class="reg-chk" data-sel="${x.id}" title="Marcar para excluir"></td><td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${cpfTela(x)}</td><td>${esc(x.groot_id||'-')}</td>
       <td>${sel('empresa', empresasOpc, x.empresa||'')}</td>
       <td>${sel('turno', ['T1','T2','T3'], x.turno||'')}</td>
       <td><input type="time" data-campo="horario_entrada" data-id="${x.id}" value="${esc(String(x.horario_entrada||'').slice(0,5))}"></td>
@@ -2883,7 +2907,7 @@ function renderRegistros(c){
       ${filtrosLinhaAtivos?`<div class="small muted" style="margin:-6px 0 10px">Mostrando ${regs.length} de ${regsDia.length} diaristas (filtro aplicado).</div>`:''}
       ${isAdmin()?`<div class="reg-edit-bar"><span class="pill ativo">✎ Edição liberada</span><span class="small muted">Altere direto na tabela — cada mudança é salva no banco na hora. Marque a caixinha para excluir vários de uma vez.</span><div class="reg-del-lote" id="regDelLote"><span class="small"><b id="regSelQtd">0</b> marcado(s)</span><button type="button" class="btn secondary sm" id="regSelLimpar">Desmarcar</button><button type="button" class="btn sm perigo" id="regSelExcluir">🗑 Excluir marcados</button></div></div>`:''}
       <div class="table-wrap"><table class="${isAdmin()?'reg-editavel':''}"><thead><tr>${isAdmin()?'<th class="reg-chk-td"><input type="checkbox" class="reg-chk" id="regSelTodos" title="Marcar todos"></th>':''}<th>Nome</th><th class="reg-cpf">CPF</th><th>GROOT ID</th><th>Empresa</th><th>Turno</th><th>Previsto</th><th>Entrada</th><th>Saída</th><th>Situação</th><th>Observação</th>${isAdmin()?'<th></th>':''}</tr></thead>
-      <tbody>${vis.length?vis.map(x=>isAdmin()?linhaEditavel(x):`<tr><td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${formatCPF(x.cpf)}</td><td>${esc(x.groot_id||'-')}</td><td><span class="pill empresa ${String(x.empresa||'').toLowerCase().replace(/[^a-z0-9]/g,'')}">${esc(x.empresa||'-')}</span></td><td>${esc(x.turno||'-')}</td><td>${esc(x.horario_entrada||'-')}</td><td>${fmtBatida(x.qr_entrada_batida_em,x.data)}</td><td>${fmtBatida(x.qr_saida_batida_em,x.data)}</td><td>${situacaoHtml(x)}</td><td class="reg-obs">${esc(x.observacao||'')}</td></tr>`).join(''):`<tr><td colspan="${isAdmin()?12:10}" class="muted">Nenhum diarista encontrado.</td></tr>`}</tbody></table></div>
+      <tbody>${vis.length?vis.map(x=>isAdmin()?linhaEditavel(x):`<tr><td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${cpfTela(x)}</td><td>${esc(x.groot_id||'-')}</td><td><span class="pill empresa ${String(x.empresa||'').toLowerCase().replace(/[^a-z0-9]/g,'')}">${esc(x.empresa||'-')}</span></td><td>${esc(x.turno||'-')}</td><td>${esc(x.horario_entrada||'-')}</td><td>${fmtBatida(x.qr_entrada_batida_em,x.data)}</td><td>${fmtBatida(x.qr_saida_batida_em,x.data)}</td><td>${situacaoHtml(x)}</td><td class="reg-obs">${esc(x.observacao||'')}</td></tr>`).join(''):`<tr><td colspan="${isAdmin()?12:10}" class="muted">Nenhum diarista encontrado.</td></tr>`}</tbody></table></div>
       ${isAdmin()?addBoxHtml():''}`;
     det.querySelector('#regQ').addEventListener('input', e=>{ st.q = e.target.value; const pos = e.target.selectionStart; detalhe(); const n = wrap.querySelector('#regQ'); n.focus(); n.setSelectionRange(pos,pos); });
     det.querySelectorAll('[data-remp]').forEach(b=>b.onclick=()=>{ st.empresa=b.dataset.remp==='(sem empresa)'?'':b.dataset.remp; navigate(); });
@@ -3110,7 +3134,7 @@ async function boot(){
   IMPORTS = [];
   DIST_DIARIA = [];
   document.getElementById('content').innerHTML = '<div class="panel">Carregando dados do banco novo...</div>';
-  [DIARISTAS, HISTORICO, IMPORTS, DIST_DIARIA] = await Promise.all([sbSelect('diaristas'), sbSelect('historico_diarias'), sbSelect('importacoes'), sbSelect('distribuicao_diaria')]);
+  [DIARISTAS, HISTORICO, IMPORTS, DIST_DIARIA] = await Promise.all([sbSelect('diaristas'), sbSelect('historico_diarias'), sbSelect('importacoes'), sbSelect('distribuicao_diaria'), carregarCpfEquipe()]);
   // Sincroniza cada lançamento do histórico com os dados MAIS ATUAIS do diarista
   // (nome, GROOT ID, empresa, cargo). O histórico guarda uma cópia desses dados no
   // momento do lançamento; se o cadastro for completado/corrigido depois (ex: GROOT ID
