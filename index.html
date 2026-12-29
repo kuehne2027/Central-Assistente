@@ -307,6 +307,7 @@ function porGrupo(lista){
 function clicarApp(app){
   if(!app) return;
   if(!app.url){ if(isAdmin()){ abrirGerir(app.id); } else toast('Este app ainda não tem link cadastrado.','warn'); return; }
+  if(/^https:\/\/claude\.ai\//i.test(app.url)){ window.open(app.url,'_blank','noopener'); return; } // o Claude não abre dentro de outra página
   abrir(app); if(window.innerWidth<=860) document.body.classList.remove('side-aberta');
 }
 function desenharLista(){
