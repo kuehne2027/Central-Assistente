@@ -592,15 +592,26 @@ async function sbDelete(table, id){ if(!isAdmin()) return false; const r = await
 
 // CPF no ambiente da equipe: {id: cpf}. O banco só entrega depois de conferir a senha da equipe.
 let CPF_EQUIPE = {};
+let EQUIPE_OK = false; // senha da equipe conferida pelo banco nesta sessão
+function podeExcluir(){ return isAdmin() || EQUIPE_OK; }
+// Exclui um registro do dia. A equipe usa função própria do banco, que confere a senha dela e guarda cópia na lixeira.
+async function excluirRegistro(id){
+  if(isAdmin()) return sbDelete('historico_diarias', id);
+  if(!EQUIPE_OK) return false;
+  let s = null; try{ s = sessionStorage.getItem('kn-central-eq'); }catch(e){}
+  const {data, error} = await sb.rpc('kn_dia_excluir_equipe', {p_senha:s, p_id:String(id)});
+  if(error || !data || data.erro){ console.error('Erro ao excluir registro', error||data); toast('Não foi possível excluir: '+((error&&error.message)||(data&&data.erro)||'tente de novo'),'err'); return false; }
+  return true;
+}
 async function carregarCpfEquipe(){
-  CPF_EQUIPE = {};
+  CPF_EQUIPE = {}; EQUIPE_OK = false;
   if(!isAdmin()){
     let s = null; try{ s = sessionStorage.getItem('kn-central-eq'); }catch(e){}
     if(s){
       try{
         const {data, error} = await sb.rpc('kn_dia_cpf_equipe', {p_senha:s});
         if(error) console.error('Erro ao carregar CPF da equipe', error);
-        else if(data && !data.erro) CPF_EQUIPE = data;
+        else if(data && !data.erro){ CPF_EQUIPE = data; EQUIPE_OK = true; }
       }catch(e){ console.error('Erro ao carregar CPF da equipe', e); }
     }
   }
@@ -2771,7 +2782,7 @@ function renderRegistros(c){
           <button type="button" class="btn sm" id="addBtn">+ Adicionar</button>
         </div></div>`;
   function ligarEdicao(det){
-    if(!isAdmin()) return;
+    if(!podeExcluir()) return;
     // Observação: salva sozinha enquanto digita (sem precisar sair do campo) e tem botão de apagar
     const salvarObs = async (el, texto) => {
       const reg = HISTORICO.find(h=>String(h.id)===el.dataset.id); if(!reg) return;
@@ -2808,7 +2819,7 @@ function renderRegistros(c){
     det.querySelectorAll('[data-del-reg]').forEach(b=>b.onclick = async ()=>{
       const reg = HISTORICO.find(h=>String(h.id)===b.dataset.delReg); if(!reg) return;
       if(!confirm('Remover '+reg.nome+' do dia '+fmtDateBR(reg.data)+'? Essa ação não pode ser desfeita.')) return;
-      const ok = await sbDelete('historico_diarias', reg.id);
+      const ok = await excluirRegistro(reg.id);
       if(ok){ HISTORICO = HISTORICO.filter(h=>h.id!==reg.id); toast(reg.nome+' removido do dia.','ok'); navigate(); }
     });
     const chks = ()=>[...det.querySelectorAll('input[data-sel]')];
@@ -2834,7 +2845,7 @@ function renderRegistros(c){
       selExcluir.disabled = true; selExcluir.textContent = 'Excluindo…';
       let ok = 0, falha = 0;
       for(const r of regsSel){
-        if(await sbDelete('historico_diarias', r.id)){ ok++; HISTORICO = HISTORICO.filter(h=>h.id!==r.id); } else falha++;
+        if(await excluirRegistro(r.id)){ ok++; HISTORICO = HISTORICO.filter(h=>h.id!==r.id); } else falha++;
       }
       toast(ok+' diarista(s) excluído(s)'+(falha?' · '+falha+' não foram excluídos':'')+'.', falha?'warn':'ok');
       navigate();
@@ -2904,9 +2915,9 @@ function renderRegistros(c){
       </div>
       ${(()=>{const ec={};regsDia.forEach(x=>{const e=x.empresa||'(sem empresa)';ec[e]=(ec[e]||0)+1;});return `<div class="kn-emp-filter"><span class="small muted">Empresa:</span><button type="button" class="kn-emp-chip${!st.empresa?' on':''}" data-remp="">Todas <b>${regsDia.length}</b></button>${Object.keys(ec).sort().map(e=>`<button type="button" class="kn-emp-chip${st.empresa===e?' on':''}" data-remp="${esc(e)}">${esc(e)} <b>${ec[e]}</b></button>`).join('')}</div>`})()}
       ${filtrosLinhaAtivos?`<div class="small muted" style="margin:-6px 0 10px">Mostrando ${regs.length} de ${regsDia.length} diaristas (filtro aplicado).</div>`:''}
-      ${isAdmin()?`<div class="reg-edit-bar"><span class="pill ativo">✎ Edição liberada</span><span class="small muted">Altere direto na tabela — cada mudança é salva no banco na hora. Marque a caixinha para excluir vários de uma vez.</span><div class="reg-del-lote" id="regDelLote"><span class="small"><b id="regSelQtd">0</b> marcado(s)</span><button type="button" class="btn secondary sm" id="regSelLimpar">Desmarcar</button><button type="button" class="btn sm perigo" id="regSelExcluir">🗑 Excluir marcados</button></div></div>`:''}
-      <div class="table-wrap"><table class="${isAdmin()?'reg-editavel':''}"><thead><tr>${isAdmin()?'<th class="reg-chk-td"><input type="checkbox" class="reg-chk" id="regSelTodos" title="Marcar todos"></th>':''}<th>Nome</th><th class="reg-cpf">CPF</th><th>GROOT ID</th><th>Empresa</th><th>Turno</th><th>Previsto</th><th>Entrada</th><th>Saída</th><th>Situação</th><th>Observação</th>${isAdmin()?'<th></th>':''}</tr></thead>
-      <tbody>${vis.length?vis.map(x=>isAdmin()?linhaEditavel(x):`<tr><td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${cpfTela(x)}</td><td>${esc(x.groot_id||'-')}</td><td><span class="pill empresa ${String(x.empresa||'').toLowerCase().replace(/[^a-z0-9]/g,'')}">${esc(x.empresa||'-')}</span></td><td>${esc(x.turno||'-')}</td><td>${esc(x.horario_entrada||'-')}</td><td>${fmtBatida(x.qr_entrada_batida_em,x.data)}</td><td>${fmtBatida(x.qr_saida_batida_em,x.data)}</td><td>${situacaoHtml(x)}</td><td class="reg-obs">${esc(x.observacao||'')}</td></tr>`).join(''):`<tr><td colspan="${isAdmin()?12:10}" class="muted">Nenhum diarista encontrado.</td></tr>`}</tbody></table></div>
+      ${podeExcluir()?`<div class="reg-edit-bar">${isAdmin()?'<span class="pill ativo">✎ Edição liberada</span><span class="small muted">Altere direto na tabela — cada mudança é salva no banco na hora. Marque a caixinha para excluir vários de uma vez.</span>':'<span class="small muted">Para excluir do dia, clique no ✕ ou marque a caixinha de vários.</span>'}<div class="reg-del-lote" id="regDelLote"><span class="small"><b id="regSelQtd">0</b> marcado(s)</span><button type="button" class="btn secondary sm" id="regSelLimpar">Desmarcar</button><button type="button" class="btn sm perigo" id="regSelExcluir">🗑 Excluir marcados</button></div></div>`:''}
+      <div class="table-wrap"><table class="${podeExcluir()?'reg-editavel':''}"><thead><tr>${podeExcluir()?'<th class="reg-chk-td"><input type="checkbox" class="reg-chk" id="regSelTodos" title="Marcar todos"></th>':''}<th>Nome</th><th class="reg-cpf">CPF</th><th>GROOT ID</th><th>Empresa</th><th>Turno</th><th>Previsto</th><th>Entrada</th><th>Saída</th><th>Situação</th><th>Observação</th>${podeExcluir()?'<th></th>':''}</tr></thead>
+      <tbody>${vis.length?vis.map(x=>isAdmin()?linhaEditavel(x):`<tr data-row="${x.id}">${podeExcluir()?`<td class="reg-chk-td"><input type="checkbox" class="reg-chk" data-sel="${x.id}" title="Marcar para excluir"></td>`:''}<td class="reg-nome">${esc(x.nome)}</td><td class="reg-cpf">${cpfTela(x)}</td><td>${esc(x.groot_id||'-')}</td><td><span class="pill empresa ${String(x.empresa||'').toLowerCase().replace(/[^a-z0-9]/g,'')}">${esc(x.empresa||'-')}</span></td><td>${esc(x.turno||'-')}</td><td>${esc(x.horario_entrada||'-')}</td><td>${fmtBatida(x.qr_entrada_batida_em,x.data)}</td><td>${fmtBatida(x.qr_saida_batida_em,x.data)}</td><td>${situacaoHtml(x)}</td><td class="reg-obs">${esc(x.observacao||'')}</td>${podeExcluir()?`<td><button type="button" class="reg-del" data-del-reg="${x.id}" title="Remover este diarista do dia">✕</button></td>`:''}</tr>`).join(''):`<tr><td colspan="${podeExcluir()?12:10}" class="muted">Nenhum diarista encontrado.</td></tr>`}</tbody></table></div>
       ${isAdmin()?addBoxHtml():''}`;
     det.querySelector('#regQ').addEventListener('input', e=>{ st.q = e.target.value; const pos = e.target.selectionStart; detalhe(); const n = wrap.querySelector('#regQ'); n.focus(); n.setSelectionRange(pos,pos); });
     det.querySelectorAll('[data-remp]').forEach(b=>b.onclick=()=>{ st.empresa=b.dataset.remp==='(sem empresa)'?'':b.dataset.remp; navigate(); });
