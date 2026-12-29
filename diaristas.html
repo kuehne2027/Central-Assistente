@@ -590,8 +590,7 @@ async function sbInsertMany(table, rows){ if(!rows.length) return []; const r = 
 async function sbUpdate(table, id, patch){ const r = await kdw(table,'update',id,patch); return r.erro ? null : r.data; }
 async function sbDelete(table, id){ if(!isAdmin()) return false; const r = await kdw(table,'delete',id,null); return !r.erro; }
 
-// CPF parcial do ambiente da equipe: {id: '123.***.***-45'}. Fica separado do campo cpf para
-// nunca ser usado para identificar ou juntar pessoas. O banco confere a senha da equipe.
+// CPF no ambiente da equipe: {id: cpf}. O banco só entrega depois de conferir a senha da equipe.
 let CPF_EQUIPE = {};
 async function carregarCpfEquipe(){
   CPF_EQUIPE = {};
@@ -599,10 +598,10 @@ async function carregarCpfEquipe(){
     let s = null; try{ s = sessionStorage.getItem('kn-central-eq'); }catch(e){}
     if(s){
       try{
-        const {data, error} = await sb.rpc('kn_dia_cpf_parcial_equipe', {p_senha:s});
-        if(error) console.error('Erro ao carregar CPF parcial', error);
+        const {data, error} = await sb.rpc('kn_dia_cpf_equipe', {p_senha:s});
+        if(error) console.error('Erro ao carregar CPF da equipe', error);
         else if(data && !data.erro) CPF_EQUIPE = data;
-      }catch(e){ console.error('Erro ao carregar CPF parcial', e); }
+      }catch(e){ console.error('Erro ao carregar CPF da equipe', e); }
     }
   }
   document.body.classList.toggle('equipe-cpf', Object.keys(CPF_EQUIPE).length>0);
@@ -669,10 +668,10 @@ function formatCPF(cpf){
   if(d.length!==11) return cpf || '';
   return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
 }
-// CPF para exibir: administração vê completo; ambiente da equipe vê só uma parte (123.***.***-45).
+// CPF para exibir: administração e ambiente da equipe veem completo; sem senha aparecem bolinhas.
 function cpfTela(x){
   if(!x) return '';
-  if(!isAdmin() && !x.cpf) return CPF_EQUIPE[x.diarista_id] || CPF_EQUIPE[x.id] || formatCPF('');
+  if(!isAdmin() && !x.cpf) return formatCPF(CPF_EQUIPE[x.diarista_id] || CPF_EQUIPE[x.id] || '');
   return cpfTela(x);
 }
 function maskCPF(cpf){
@@ -851,7 +850,7 @@ function renderQrCode(c){
       if(state.onlyAtivos && d.status && d.status!=='ATIVO') return false;
       if(!d.groot_id) return false;
       if(!state.q) return true;
-      return normalizeName(d.nome).includes(q) || (qd && onlyDigits(d.cpf).includes(qd)) || (d.groot_id||'').toLowerCase().includes(state.q.toLowerCase());
+      return normalizeName(d.nome).includes(q) || (qd && onlyDigits(cpfTela(d)).includes(qd)) || (d.groot_id||'').toLowerCase().includes(state.q.toLowerCase());
     }).sort((a,b)=>normalizeName(a.nome).localeCompare(normalizeName(b.nome)));
   }
 
@@ -1294,7 +1293,7 @@ function renderBanco(c){
       if(state.q){
         const q = normalizeName(state.q);
         const qd = onlyDigits(state.q);
-        const hit = normalizeName(d.nome).includes(q) || (qd && onlyDigits(d.cpf).includes(qd)) || (d.groot_id||'').includes(state.q);
+        const hit = normalizeName(d.nome).includes(q) || (qd && onlyDigits(cpfTela(d)).includes(qd)) || (d.groot_id||'').includes(state.q);
         if(!hit) return false;
       }
       return true;
