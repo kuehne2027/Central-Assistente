@@ -893,7 +893,55 @@ const TREINOS = {
     {g:"pushdownBarra",s:3,r:"10–12",d:60,c:"1-1-2",rir:"0–1",v:35,tec:"rp"},
     {g:"francesBarra",s:3,r:"10–12",d:60,c:"1-0-3",rir:"1",v:null,tec:null},
     {g:"coice",s:3,r:"12/braço",d:45,c:"1-2-2",rir:"0",v:24,tec:"pico"}]},
-  R1:{nome:"Segunda-feira",sub:"2 costas, 1 peito, 1 ombro, 1 bíceps, 1 tríceps, 2 pernas",dur:"≈ 70 min",rot4:1,ex:[
+  H1:{nome:"Segunda · Peito + Tríceps",sub:"Peito pesado + tríceps em bi-set, final HIIT",dur:"≈ 75 min",hard:1,ex:[
+    {g:"supinoInc",s:5,r:"6–8",d:150,c:"1-0-3",rir:"1",v:null,tec:null},
+    {g:"supinoHalter",s:4,r:"8–10",d:30,c:"1-0-3",rir:"1",v:null,tec:"bi"},
+    {g:"flexao",s:4,r:"máx",d:90,c:"1-0-2",rir:"0",v:null,tec:"bi2"},
+    {g:"voadorPeitoral",s:3,r:"12–15",d:60,c:"1-1-3",rir:"0",v:null,tec:"drop"},
+    {g:"tricepsCorda",s:4,r:"10–12",d:30,c:"1-1-2",rir:"0–1",v:null,tec:"bi"},
+    {g:"francesPoliaCorda",s:4,r:"12",d:75,c:"1-0-3",rir:"0–1",v:null,tec:"bi2"},
+    {g:"tricepsUni",s:3,r:"12/braço",d:60,c:"1-1-2",rir:"0",v:null,tec:"rp"},
+    {g:"climber",s:1,r:"10 min",d:0,c:"20 s forte / 40 s leve",rir:"—",v:null,tec:null}]},
+ H2:{nome:"Terça · Costas + Bíceps",sub:"Costas larga e grossa + bíceps até a falha",dur:"≈ 75 min",hard:1,ex:[
+    {g:"puxadaAberta",s:5,r:"6–8",d:150,c:"1-1-3",rir:"1",v:null,tec:null},
+    {g:"remadaCurvada",s:4,r:"8",d:120,c:"1-1-3",rir:"1",v:null,tec:null},
+    {g:"remadaUni",s:3,r:"10/lado",d:75,c:"1-1-3",rir:"0–1",v:null,tec:"pico"},
+    {g:"pulldownReto",s:3,r:"15",d:60,c:"1-1-3",rir:"0",v:null,tec:"drop"},
+    {g:"roscaBarraW",s:4,r:"8–10",d:30,c:"1-0-3",rir:"0–1",v:null,tec:"bi"},
+    {g:"roscaMartelo",s:4,r:"12",d:75,c:"1-0-3",rir:"0",v:null,tec:"bi2"},
+    {g:"roscaBayesiana",s:3,r:"12/braço",d:60,c:"1-1-3",rir:"0",v:null,tec:"rp"},
+    {g:"prancha",s:3,r:"45 s",d:45,c:"ativa o abdômen",rir:"—",v:null,tec:null}]},
+ H3:{nome:"Quarta · Pernas",sub:"Perna completa com volume alto",dur:"≈ 80 min",hard:1,ex:[
+    {g:"agach",s:5,r:"6–8",d:180,c:"1-0-3",rir:"1",v:null,tec:null},
+    {g:"legpress",s:4,r:"12",d:120,c:"1-0-3",rir:"0–1",v:null,tec:"drop"},
+    {g:"stiff",s:4,r:"8–10",d:120,c:"1-0-3",rir:"1",v:null,tec:null},
+    {g:"extensora",s:3,r:"15",d:30,c:"1-1-3",rir:"0",v:null,tec:"bi"},
+    {g:"flexora",s:3,r:"12",d:75,c:"1-1-3",rir:"0",v:null,tec:"bi2"},
+    {g:"hipThrust",s:4,r:"10",d:90,c:"1-2-2",rir:"0–1",v:null,tec:"pico"},
+    {g:"panturrilha",s:4,r:"15",d:45,c:"1-2-2",rir:"0",v:null,tec:"drop"}]},
+ H4:{nome:"Quinta · Ombro + Braço",sub:"Ombro 3D + braço em bi-set",dur:"≈ 70 min",hard:1,ex:[
+    {g:"desenv",s:5,r:"8",d:120,c:"1-0-3",rir:"1",v:null,tec:null},
+    {g:"elevLat",s:4,r:"15",d:45,c:"1-1-3",rir:"0",v:null,tec:"drop"},
+    {g:"voadorInv",s:4,r:"15",d:45,c:"1-1-3",rir:"0",v:null,tec:"rp"},
+    {g:"remadaAlta",s:3,r:"12",d:60,c:"1-1-2",rir:"1",v:null,tec:null},
+    {g:"roscaDireta",s:3,r:"10",d:30,c:"1-0-3",rir:"0–1",v:null,tec:"bi"},
+    {g:"pushdownBarra",s:3,r:"10",d:75,c:"1-1-2",rir:"0–1",v:null,tec:"bi2"},
+    {g:"roscaConcentrada",s:3,r:"12/braço",d:30,c:"1-1-3",rir:"0",v:null,tec:"bi"},
+    {g:"tricepsTesta",s:3,r:"12",d:75,c:"1-0-3",rir:"0",v:null,tec:"bi2"}]},
+ H5:{nome:"Sexta · Full body queima",sub:"Circuito metabólico: pouco descanso, muita queima",dur:"≈ 60 min",hard:1,ex:[
+    {g:"agachGoblet",s:4,r:"15",d:45,c:"1-0-2",rir:"1",v:null,tec:null},
+    {g:"supinoMaq",s:4,r:"12",d:45,c:"1-0-2",rir:"1",v:null,tec:null},
+    {g:"remada",s:4,r:"12",d:45,c:"1-1-2",rir:"1",v:null,tec:null},
+    {g:"afundo",s:3,r:"12/perna",d:45,c:"1-0-2",rir:"1",v:null,tec:null},
+    {g:"arnold",s:3,r:"12",d:45,c:"1-0-2",rir:"1",v:null,tec:null},
+    {g:"climber",s:1,r:"15 min",d:0,c:"30 s forte / 30 s leve",rir:"—",v:null,tec:null}]},
+ H6:{nome:"Sábado · Cardio + abdômen",sub:"Queima de gordura + core seguro (bom pra diástase)",dur:"≈ 50 min",hard:1,ex:[
+    {g:"corrida",s:1,r:"25 min",d:0,c:"1 min forte / 2 min leve",rir:"—",v:null,tec:null},
+    {g:"deadBug",s:3,r:"12/lado",d:30,c:"devagar",rir:"—",v:null,tec:null},
+    {g:"pallof",s:3,r:"12/lado",d:30,c:"segura 2 s",rir:"—",v:null,tec:null},
+    {g:"prancha",s:3,r:"45 s",d:30,c:"ativa o abdômen",rir:"—",v:null,tec:null},
+    {g:"panturrilha",s:3,r:"20",d:30,c:"1-2-2",rir:"0",v:null,tec:null}]},
+ R1:{nome:"Segunda-feira",sub:"2 costas, 1 peito, 1 ombro, 1 bíceps, 1 tríceps, 2 pernas",dur:"≈ 70 min",rot4:1,ex:[
     {g:"puxadaAberta",s:4,r:"8–10",d:120,c:"1-1-3",rir:"1–2",v:42,tec:null},
     {g:"remadaCurvada",s:4,r:"8–10",d:120,c:"1-1-3",rir:"1–2",v:42,tec:null},
     {g:"supinoInc",s:4,r:"8–10",d:120,c:"1-0-3",rir:"1–2",v:42,tec:null},
@@ -1102,20 +1150,22 @@ function go(p){document.querySelectorAll(".page").forEach(e=>e.classList.toggle(
 const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 document.getElementById("hoje").textContent=today.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
 // Seg A · Ter B · Qua C · Qui A · Sex B · Sáb C · Dom G
-const PROG={rot4:{n:"Rotina 4 dias (vídeo)",d:"Seg, Ter, Qui, Sex treino · Qua leve",rot:["X","R1","R2","RQ","R3","R4","X"],tabs:["R1","R2","RQ","R3","R4","X"]},
+const PROG={puxado:{n:"🔥 Treino Puxado (corpo top rápido)",d:"Seg a Sex pesado · Sáb cardio · Dom descanso",rot:["X","H1","H2","H3","H4","H5","H6"],tabs:["H1","H2","H3","H4","H5","H6","X"]},
+  rot4:{n:"Rotina 4 dias (vídeo)",d:"Seg, Ter, Qui, Sex treino · Qua leve",rot:["X","R1","R2","RQ","R3","R4","X"],tabs:["R1","R2","RQ","R3","R4","X"]},
   vid:{n:"Meus vídeos · 3 dias",d:"Seg, Qua, Sex · Treinos A, B e C",rot:["X","V1","X","V2","X","V3","X"],tabs:["V1","V2","V3","X"]},
   fisi:{n:"Fisiculturista PRO",d:"6 dias · 1 músculo por dia · volume alto",rot:["X","D1","D2","D3","D4","D5","D6"],tabs:["D1","D2","D3","D4","D5","D6","X"]},
   abc:{n:"Fichas A, B e C",d:"6 dias · cada músculo 2x",rot:["X","A","B","C","A","B","C"],tabs:["A","B","C","X"]},
   pesado:{n:"Treino Pesado",d:"Seg, Ter, Qui, Sex · carga alta, 5–8 reps",rot:["X","P1","P2","X","P3","P4","X"],tabs:["P1","P2","P3","P4","X"]},
   fb4:{n:"Full Body 4 dias",d:"Seg, Ter, Qui, Sex · quarta descanso",rot:["X","F1","F2","X","F3","F4","X"],tabs:["F1","F2","F3","F4","X"]}};
-const progAtual=()=>PROG[S.programa]?S.programa:"rot4";
+if(!S.puxadoSet){S.programa="puxado";S.puxadoSet=1;try{localStorage.setItem("secafit",JSON.stringify(S))}catch(e){}}
+const progAtual=()=>PROG[S.programa]?S.programa:"puxado";
 const ROT=PROG[progAtual()].rot;
-const nomeT=k=>k==="X"?"Opcionais":k.startsWith("R")?TREINOS[k].nome:k.startsWith("V")?TREINOS[k].nome:k.startsWith("D")?"Dia "+k[1]+" · "+TREINOS[k].nome:k.startsWith("F")?"Full Body "+k[1]:k.startsWith("P")?"Pesado "+k[1]:"Ficha "+k;
+const nomeT=k=>k==="X"?"Opcionais":k.startsWith("H")?TREINOS[k].nome:k.startsWith("R")?TREINOS[k].nome:k.startsWith("V")?TREINOS[k].nome:k.startsWith("D")?"Dia "+k[1]+" · "+TREINOS[k].nome:k.startsWith("F")?"Full Body "+k[1]:k.startsWith("P")?"Pesado "+k[1]:"Ficha "+k;
 const hojeT=ROT[today.getDay()];
 function renderHoje(){
   const t=TREINOS[hojeT]; const doneToday=S.hist.some(h=>h.d===tkey);
   const amanha=ROT[(today.getDay()+1)%7];
-  try{document.getElementById("bigL").textContent=hojeT==="X"?"":hojeT.startsWith("R")?{R1:"S",R2:"T",RQ:"Q",R3:"Q",R4:"S"}[hojeT]:hojeT.startsWith("V")?"ABC"[hojeT[1]-1]:hojeT.replace(/^[FPD]/,"")}catch(e){}
+  try{document.getElementById("bigL").textContent=hojeT==="X"?"":hojeT.startsWith("H")?TREINOS[hojeT].nome[0]:hojeT.startsWith("R")?{R1:"S",R2:"T",RQ:"Q",R3:"Q",R4:"S"}[hojeT]:hojeT.startsWith("V")?"ABC"[hojeT[1]-1]:hojeT.replace(/^[FPD]/,"")}catch(e){}
   const h=document.getElementById("heroTitle"), sub=document.getElementById("heroSub"), tag=document.getElementById("heroTag");
   if(doneToday){tag.textContent="Treino concluído ✓";h.innerHTML="Mandou <span>bem!</span>";sub.textContent=`Amanhã: ${amanha==="X"?"descanso":nomeT(amanha)+" — "+TREINOS[amanha].sub}. Agora é comer bem e dormir 7–8 h.`}
   else{tag.textContent=`Treino de hoje · objetivo ${OBJ[objAtual()].n}`;h.innerHTML=hojeT==="X"?`Hoje <span>•</span> descanso`:/^[FPDVR]/.test(hojeT)?`${TREINOS[hojeT].nome}`:`Ficha ${hojeT} <span>•</span> ${t.nome}`;sub.textContent=hojeT==="X"?"Dia livre. Se quiser: diástase, corrida longa ou alongamento na aba Opcionais.":`${t.sub} · ${t.dur}`}
@@ -1169,7 +1219,7 @@ function renderDiast(){const el=document.getElementById("diast");if(!el)return;e
 let cur=hojeT;
 function renderSeg(){const s=document.getElementById("segTreino");s.innerHTML="";
   for(const k of PROG[progAtual()].tabs){const b=document.createElement("button");b.className=k===cur?"on":"";
-    b.textContent=k==="X"?"⭐ Opcionais":k.startsWith("R")?{R1:"Seg",R2:"Ter",RQ:"Qua leve",R3:"Qui",R4:"Sex"}[k]:k.startsWith("V")?"Treino "+"ABC"[k[1]-1]:k.startsWith("D")?TREINOS[k].nome:(k.startsWith("F")||k.startsWith("P"))?nomeT(k):`Ficha ${k} • ${TREINOS[k].nome}`;b.onclick=()=>{cur=k;renderTreino()};s.appendChild(b)}}
+    b.textContent=k==="X"?"⭐ Opcionais":k.startsWith("H")?TREINOS[k].nome.split(" · ")[0].slice(0,3):k.startsWith("R")?{R1:"Seg",R2:"Ter",RQ:"Qua leve",R3:"Qui",R4:"Sex"}[k]:k.startsWith("V")?"Treino "+"ABC"[k[1]-1]:k.startsWith("D")?TREINOS[k].nome:(k.startsWith("F")||k.startsWith("P"))?nomeT(k):`Ficha ${k} • ${TREINOS[k].nome}`;b.onclick=()=>{cur=k;renderTreino()};s.appendChild(b)}}
 function cargaInfo(e){const h=S.carga[e.g]||[];if(!h.length)return"Anote a carga da última série pra acompanhar a evolução.";
   const l=h[h.length-1],top=parseInt(String(e.r).split("–").pop());const sobe=l.rp&&top&&l.rp>=top;
   const ant=h.length>1?h[h.length-2]:null;
@@ -1181,12 +1231,13 @@ function renderVol(){const el=document.getElementById("vol");if(!el)return;const
   el.innerHTML=`<summary>📊 Volume semanal: séries por músculo</summary><p style="margin:8px 0 10px">Faixa ideal pra hipertrofia: <b style="color:var(--acc)">10 a 20 séries</b> por músculo na semana. Conta o músculo principal de cada exercício (o glúteo também trabalha no agachamento, stiff e afundo).</p>
    ${Object.entries(v).map(([m,n])=>`<div class="vrow"><span>${m}</span><div class="vbar"><i style="width:${n/max*100}%;background:${n<10?"#8a8a8a":n<=20?"var(--acc)":"#f5c451"}"></i><em style="left:${10/max*100}%"></em><em style="left:${20/max*100}%"></em></div><b>${n}</b></div>`).join("")}`}
 function renderTreino(){renderSeg();renderVol();renderDiast();const t=TREINOS[cur];
-  document.getElementById("treinoHead").innerHTML=`<h4>${cur==="X"?"⭐ "+t.nome:cur.startsWith("F")?nomeT(cur):cur.startsWith("P")?t.nome:/^[DVR]/.test(cur)?nomeT(cur):"Ficha "+cur+" — "+t.nome}<span class="time">${t.dur}</span></h4><p>${t.opc?t.sub+". Nada aqui é obrigatório: use nos dias que tiver tempo ou no domingo.":t.sub+". Aquecimento: 5 min de esteira leve + 2 séries leves (15 reps) do primeiro exercício."}</p>
+  document.getElementById("treinoHead").innerHTML=`<h4>${cur==="X"?"⭐ "+t.nome:cur.startsWith("F")?nomeT(cur):cur.startsWith("P")?t.nome:/^[DVRH]/.test(cur)?nomeT(cur):"Ficha "+cur+" — "+t.nome}<span class="time">${t.dur}</span></h4><p>${t.opc?t.sub+". Nada aqui é obrigatório: use nos dias que tiver tempo ou no domingo.":t.sub+". Aquecimento: 5 min de esteira leve + 2 séries leves (15 reps) do primeiro exercício."}</p>
     ${prog()&&!t.opc?`<div class="tec" style="margin-top:8px">📅 <b>${faseAtual().n}</b> — ${faseAtual().t}${faseAtual().extra&&cur!=="X"&&["secar","definir"].includes(objAtual())?`<br>🚶 <b>${faseAtual().extra}</b>`:""}</div>`:""}
     ${!t.opc&&objAtual()==="ganhar"?`<div class="tec" style="margin-top:8px">💪 <b>Objetivo Ganhar massa:</b> prioridade é subir a carga. Corrida no máximo 2x por semana e leve.</div>`:""}
     ${t.rot4&&!t.leve?`<div class="tec" style="margin-top:10px">📅 <b>Rotina do vídeo:</b> segunda e terça treino, quarta descanso com cardio, abdominal e panturrilha, quinta sem perna, sexta com perna. Fim de semana livre. Cada músculo recebe estímulo 4 vezes na semana, com poucos exercícios por dia.<br>🔥 <b>Pra definir:</b> objetivo Definir na Dieta + 20 min de caminhada inclinada depois do treino.</div>`:""}
     ${t.leve?`<div class="tec" style="margin-top:10px">🧘 <b>Quarta leve:</b> nada pesado hoje. Cardio, abdômen sem forçar a barriga (bom pra diástase) e panturrilha.</div>`:""}
     ${t.vid?`<img src="img/plano3dias.jpg" alt="Ficha 3 dias: Treino A, B e C" style="width:100%;border-radius:14px;margin-top:10px"><div class="tec" style="margin-top:10px">🔥 <b>Pra definir:</b> use o objetivo <b>Definir</b> na Dieta (corte leve de calorias e proteína alta), suba a carga toda semana e faça 20–30 min de caminhada inclinada depois do treino. Nos dias livres (Ter, Qui, Sáb), faça a corrida ou a caminhada dos Opcionais.<br>💪 <b>Tríceps em foco:</b> 6 exercícios na semana (A e C), uns 18 séries, no topo da faixa de hipertrofia.</div><p style="font-size:12px;margin-top:6px">Base: a ficha "3 dias na semana" + os exercícios dos seus outros vídeos (bíceps, ombro 3D e o treino pesado de peito).</p>`:""}
+    ${t.hard?`<div class="tec" style="margin-top:10px">🔥 <b>Treino Puxado:</b> 5 dias pesados + 1 de cardio. Bi-set = 2 exercícios seguidos sem descanso. Drop-set e rest-pause só na última série. Pra o corpo mudar rápido: <b>dieta Definir ou Secar</b>, proteína alta, <b>7–8 h de sono</b> e 20 min de caminhada inclinada depois do treino.<br>⚠️ Dor na articulação, tontura ou cansaço que não passa: troque o dia pelo cardio do sábado. A cada 4 semanas faça 1 semana com metade das séries pra recuperar.</div>`:""}
     ${t.pro?`<div class="tec" style="margin-top:8px">🏆 <b>Divisão de fisiculturista:</b> 1 grupo por dia com volume alto. Primeiro exercício pesado (6–8 reps), depois volume (10–15) e técnica de intensidade só na última série. Anote a carga: a regra é bater o recorde toda semana.</div>`:""}
     ${t.pesado?`<div class="tec" style="margin-top:8px">🏋️ <b>Treino pesado:</b> nos exercícios principais, carga em que você faz só 5–8 repetições com técnica perfeita. Descanse 2–3 min. Aqueça com 2–3 séries subindo a carga antes da primeira série válida. Com diástase: solte o ar na subida e não prenda a respiração.</div>`:""}
     <details class="met"><summary>Método Hipertrofia — como fazer cada série</summary><ul>
