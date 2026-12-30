@@ -211,6 +211,7 @@ html{-webkit-text-size-adjust:100%}
 .allist{display:grid;gap:4px;margin-top:8px;font-size:13px}.allist div{display:flex;gap:10px}.allist b{color:var(--acc);min-width:44px}
 #alBanner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:999;background:#0f2a1b;border:1px solid var(--acc);border-radius:16px;padding:14px;display:none;gap:4px;flex-direction:column;box-shadow:0 10px 30px #0008}
 #alBanner.on{display:flex}#alBanner b{font-size:16px}#alBanner span{font-size:13px;color:var(--mut)}#alBanner button{align-self:flex-end;background:var(--acc);color:#000;border:0;border-radius:99px;padding:6px 16px;font-weight:800}
+#saude .in{flex-wrap:wrap}#saude select{flex:1 1 100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px;font:600 14px Manrope,system-ui,sans-serif}
 .subs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .subs span{font-size:12px;color:var(--mut);width:100%}
 .subs span b{color:var(--tx)}
@@ -403,6 +404,15 @@ html{-webkit-text-size-adjust:100%}
       <h4>Registrar peso</h4>
       <div class="in"><input id="peso" type="text" inputmode="decimal" autocomplete="off" step="0.1" placeholder="Ex.: 68,5 kg"><button class="btn p" onclick="addPeso()">Salvar</button></div>
       <div class="log" id="pesoLog"></div>
+    </div>
+    <div class="card" id="saude">
+      <h4>❤️ Saúde</h4>
+      <p>Anote a pressão 1x por semana (sentado, 5 min parado) e os exames de sangue a cada 6–8 semanas. O app marca o que está fora do normal.</p>
+      <div class="in" style="margin-top:10px"><input id="paS" type="text" inputmode="numeric" placeholder="Máx. ex.: 12" autocomplete="off"><input id="paD" type="text" inputmode="numeric" placeholder="Mín. ex.: 8" autocomplete="off"><button class="btn p" onclick="addPA()">Salvar</button></div>
+      <div class="log" id="paLog"></div>
+      <div class="in" style="margin-top:14px"><select id="exK"></select><input id="exV" type="text" inputmode="decimal" placeholder="Valor" autocomplete="off"><button class="btn p" onclick="addEx()">Salvar</button></div>
+      <div id="exLog"></div>
+      <p style="font-size:11.5px;color:var(--mut);margin-top:8px">Valores de referência comuns para adultos; vale o que vem no seu laudo. Leve esta tela ao médico. Dor no peito, falta de ar, dor de cabeça forte ou pressão a partir de 18 por 12: procure atendimento na hora.</p>
     </div>
     <div class="card">
       <h4>Diástase (dedos)</h4>
@@ -1386,13 +1396,36 @@ function renderMeals(){const M=document.getElementById("meals");M.innerHTML="";
     M.appendChild(d)})}
 
 // ---------- progresso ----------
+// ---------- saude ----------
+const EXS={hemat:{n:"Hematócrito",u:"%",ok:v=>v<=50,at:v=>v>52,dica:"normal até ~50%. Acima de 52%: sangue grosso, risco de trombose"},
+ hemo:{n:"Hemoglobina",u:"g/dL",ok:v=>v<=17,at:v=>v>18,dica:"normal até ~17"},
+ hdl:{n:"HDL (colesterol bom)",u:"mg/dL",ok:v=>v>=40,at:v=>v<35,dica:"ideal acima de 40"},
+ ldl:{n:"LDL (colesterol ruim)",u:"mg/dL",ok:v=>v<130,at:v=>v>=160,dica:"ideal abaixo de 130"},
+ tgo:{n:"TGO / AST (fígado)",u:"U/L",ok:v=>v<=40,at:v=>v>80,dica:"normal até ~40 (treino pesado sobe um pouco)"},
+ tgp:{n:"TGP / ALT (fígado)",u:"U/L",ok:v=>v<=41,at:v=>v>80,dica:"normal até ~41"},
+ creat:{n:"Creatinina (rins)",u:"mg/dL",ok:v=>v<=1.3,at:v=>v>1.5,dica:"normal até ~1,3 (muito músculo sobe um pouco)"},
+ testo:{n:"Testosterona total",u:"ng/dL",ok:()=>true,at:()=>false,dica:"anote pra o médico acompanhar"},
+ estra:{n:"Estradiol",u:"pg/mL",ok:v=>v<=40,at:v=>v>60,dica:"homens: ~10–40"},
+ psa:{n:"PSA",u:"ng/mL",ok:v=>v<4,at:v=>v>=4,dica:"abaixo de 4"}};
+function nv(id){return parseFloat((document.getElementById(id).value||"").replace(",","."))}
+function addPA(){let a=nv("paS"),b=nv("paD");if(!a||!b)return;if(a<40)a*=10;if(b<30)b*=10;S.pa=(S.pa||[]).filter(x=>x.d!==tkey);S.pa.push({d:tkey,s:Math.round(a),di:Math.round(b)});save();document.getElementById("paS").value="";document.getElementById("paD").value="";renderSaude()}
+function addEx(){const k=document.getElementById("exK").value,v=nv("exV");if(!v)return;S.ex=(S.ex||[]).filter(x=>!(x.d===tkey&&x.k===k));S.ex.push({d:tkey,k,v});save();document.getElementById("exV").value="";renderSaude()}
+function paCls(x){return x.s>=180||x.di>=120?["🚨","urgente: procure atendimento","var(--acc2)"]:x.s>=140||x.di>=90?["🔴","alta","var(--acc2)"]:x.s>=130||x.di>=85?["🟡","atenção","#f5c542"]:["🟢","normal","var(--ok)"]}
+function renderSaude(){const sel=document.getElementById("exK");if(!sel)return;if(!sel.options.length)sel.innerHTML=Object.entries(EXS).map(([k,e])=>`<option value="${k}">${e.n}</option>`).join("");
+  const pa=(S.pa||[]).slice().reverse().slice(0,8);
+  document.getElementById("paLog").innerHTML=pa.length?pa.map(x=>{const[c,t,col]=paCls(x);return`<div><span>${fmt(x.d)}</span><span>${(x.s/10).toString().replace(".",",")} por ${(x.di/10).toString().replace(".",",")} <small style="color:${col}">${c} ${t}</small></span></div>`}).join(""):`<div><span>Nenhuma pressão registrada</span><span></span></div>`;
+  const ex=S.ex||[];const ks=Object.keys(EXS).filter(k=>ex.some(x=>x.k===k));
+  document.getElementById("exLog").innerHTML=ks.length?`<div class="log" style="margin-top:8px">${ks.map(k=>{const E=EXS[k],L=ex.filter(x=>x.k===k).sort((a,b)=>a.d<b.d?-1:1),u=L[L.length-1],ant=L.length>1?L[L.length-2]:null;
+    const st=E.at(u.v)?["🔴","var(--acc2)"]:E.ok(u.v)?["🟢","var(--ok)"]:["🟡","#f5c542"];
+    return`<div style="flex-wrap:wrap"><span><b>${E.n}</b><br><small style="color:var(--mut)">${E.dica}</small></span><span style="text-align:right">${String(u.v).replace(".",",")} ${E.u} <small style="color:${st[1]}">${st[0]}</small>${ant?`<br><small style="color:var(--mut)">antes: ${String(ant.v).replace(".",",")} (${fmt(ant.d)})</small>`:""}</span></div>`}).join("")}</div>`:`<p style="font-size:13px;color:var(--mut);margin-top:6px">Nenhum exame registrado. Escolha o exame, digite o valor do laudo e salve.</p>`}
+
 const fmt=d=>new Date(d+"T12:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});
 function addPeso(){const v=parseFloat(document.getElementById("peso").value.replace(",","."));if(!v)return;S.peso=S.peso.filter(p=>p.d!==tkey);S.peso.push({d:tkey,v});save();document.getElementById("peso").value="";renderProg()}
 function addCint(){const v=parseFloat(document.getElementById("cint").value.replace(",","."));if(!v)return;S.cint=S.cint.filter(p=>p.d!==tkey);S.cint.push({d:tkey,v});save();document.getElementById("cint").value="";renderProg()}
 function list(arr,u){if(!arr.length)return`<div><span>Nada registrado ainda</span><span></span></div>`;
   const f=arr[0].v;return arr.slice().reverse().slice(0,10).map(p=>{const df=(p.v-f).toFixed(1);return`<div><span>${fmt(p.d)}</span><span>${p.v} ${u} ${arr.length>1&&p!==arr[0]?`<small style="color:${df<=0?"var(--ok)":"var(--acc2)"}">(${df>0?"+":""}${df})</small>`:""}</span></div>`}).join("")}
 function addDias(){const v=parseFloat(document.getElementById("dias").value.replace(",","."));if(!v)return;S.dias=(S.dias||[]).filter(p=>p.d!==tkey);S.dias.push({d:tkey,v});save();document.getElementById("dias").value="";renderProg()}
-function renderProg(){document.getElementById("diasLog").innerHTML=list(S.dias||[],"dedos");document.getElementById("pesoLog").innerHTML=list(S.peso,"kg");document.getElementById("cintLog").innerHTML=list(S.cint,"cm");
+function renderProg(){try{renderSaude()}catch(e){}document.getElementById("diasLog").innerHTML=list(S.dias||[],"dedos");document.getElementById("pesoLog").innerHTML=list(S.peso,"kg");document.getElementById("cintLog").innerHTML=list(S.cint,"cm");
   document.getElementById("trLog").innerHTML=S.hist.length?S.hist.slice().reverse().slice(0,15).map(h=>`<div><span>${fmt(h.d)}</span><span>${TREINOS[h.t]?nomeT(h.t):"Treino "+h.t}</span></div>`).join(""):`<div><span>Nenhum treino concluído ainda</span><span></span></div>`}
 function resetDia(){S.agua=0;S.meals={};S.sets={};save();renderAll()}
 
