@@ -570,7 +570,9 @@ async function sbFindDiaristaByCPF(cpf){
    Toda gravação passa pela função kn_dia_write do banco, que confere a senha
    lá no Supabase — a senha não fica escrita neste arquivo. */
 let ADMIN_SENHA = null;
-try{ ADMIN_SENHA = sessionStorage.getItem('kn-dia-s'); }catch(e){}
+// A senha da equipe (Central) também libera tudo no Diarista; quem confere é o banco (kn_dia_login_app).
+try{ ADMIN_SENHA = sessionStorage.getItem('kn-dia-s') || sessionStorage.getItem('kn-central-eq'); }catch(e){}
+function ehEquipe(){ try{ return !!ADMIN_SENHA && ADMIN_SENHA===sessionStorage.getItem('kn-central-eq'); }catch(e){ return false; } }
 function isAdmin(){ return !!ADMIN_SENHA; }
 function sairAdmin(silencioso){
   ADMIN_SENHA = null;
@@ -3061,7 +3063,10 @@ async function abrirAcesso(){
   }
   const campo = (id, ph)=>`<div class="field"><label for="${id}">${ph}</label><input id="${id}" type="password" class="w100" autocomplete="off"></div>`;
   let corpo;
-  if(isAdmin()){
+  if(ehEquipe()){
+    corpo = `<h3>Acesso da equipe</h3><p class="muted small" style="margin:-4px 0 16px">Edição liberada: você pode editar, importar e apagar. A senha é trocada na Central, por quem tem a senha completa.</p>
+      <div class="flex between"><span></span><button class="btn secondary" id="acFechar">Fechar</button></div>`;
+  } else if(isAdmin()){
     corpo = `<h3>Administração</h3><p class="muted small" style="margin:-4px 0 16px">Você pode editar, importar e apagar. Ao fechar o navegador, volta para consulta.</p>
       <div class="about-box" style="border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--wash);margin-bottom:16px">
       <div class="label" style="font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--muted);font-weight:600;margin-bottom:10px">Trocar senha</div>
@@ -3089,7 +3094,7 @@ async function abrirAcesso(){
     const go = async ()=>{
       const s = inp.value; if(!s) return;
       $('#acEntrar').disabled = true;
-      const {data, error} = await sb.rpc('kn_dia_login', {p_senha:s});
+      const {data, error} = await sb.rpc('kn_dia_login_app', {p_senha:s});
       $('#acEntrar').disabled = false;
       if(error){ $('#acErro').textContent = error.message; return; }
       if(data===true) entrarCom(s); else { $('#acErro').textContent = 'Senha incorreta.'; inp.select(); }
@@ -3137,7 +3142,7 @@ document.addEventListener('dblclick', e=>{
 async function boot(){
   // Sempre começa a sessão sem dados em memória; os dados válidos vêm SOMENTE do Supabase novo.
   if(ADMIN_SENHA){
-    try{ const {data} = await sb.rpc('kn_dia_login', {p_senha:ADMIN_SENHA}); if(data!==true){ ADMIN_SENHA=null; try{sessionStorage.removeItem('kn-dia-s');}catch(e){} } }catch(e){}
+    try{ const {data} = await sb.rpc('kn_dia_login_app', {p_senha:ADMIN_SENHA}); if(data!==true){ ADMIN_SENHA=null; try{sessionStorage.removeItem('kn-dia-s');}catch(e){} } }catch(e){}
   }
   DIARISTAS = [];
   HISTORICO = [];
