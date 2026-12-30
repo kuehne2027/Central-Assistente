@@ -761,7 +761,7 @@ function findDiaristaByName(nome){
 const VIEWS = [
   {id:'dashboard', label:'Dashboard', icon:'&#128202;'},
   {id:'banco', label:'Banco', icon:'&#128100;'},
-  {id:'importar', label:'Importar', icon:'&#8593;', priv:true},
+  {id:'importar', label:'Importar', icon:'&#8593;'},
   {id:'registros', label:'Registros', icon:'&#128203;'},
   {id:'controle', label:'Controle', icon:'&#128197;'},
   {id:'qrcode', label:'QR Code', icon:'&#128241;', priv:true},
@@ -774,7 +774,7 @@ function toggleExtras(){
   KN_PRIVATE = !KN_PRIVATE;
   try{ localStorage.setItem('kn-diaristas-extras', KN_PRIVATE?'1':'0'); }catch(e){}
   if(!KN_PRIVATE && VIEWS.some(v=>v.priv && v.id===currentView)) currentView='dashboard';
-  toast(KN_PRIVATE?'Importar e QR Code visíveis.':'Importar e QR Code ocultos.','info');
+  toast(KN_PRIVATE?'QR Code visível.':'QR Code oculto.','info');
   navigate();
 }
 let currentView = 'dashboard';
