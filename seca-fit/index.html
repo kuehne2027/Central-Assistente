@@ -659,9 +659,21 @@ const VIDS = {
   40:{t:"Variações de rosca pro bíceps",c:"Braço"},
   41:{t:"O melhor treino de braços (polia, bayesiana, barra W)",c:"Braço"},
   42:{t:"Peito, costas, bíceps, tríceps e ombro: os básicos",c:"Peito"},
-  43:{t:"Rotina de 4 dias pra shape definido",c:"Peito"}
+  43:{t:"Rotina de 4 dias pra shape definido",c:"Peito"},
+  44:{t:"Glúteo em 3D: pull-through, elevação pélvica e búlgaro",c:"Pernas"},
+  45:{t:"Costas em 3D: 5 puxadas na polia",c:"Costas"},
+  46:{t:"Ombro com barra: sequência completa",c:"Ombro"},
+  47:{t:"Bíceps: barra W, rosca bayesiana e martelo",c:"Braço"},
+  48:{t:"Quarta-feira: pernas completas",c:"Pernas"},
+  49:{t:"Bíceps: 6 roscas (polia, halter, Scott, barra)",c:"Braço"},
+  50:{t:"Peito: halteres, máquina e crossover",c:"Peito"},
+  51:{t:"Tríceps: 5 variações na polia",c:"Braço"},
+  52:{t:"Rosca com barra: pegada aberta x fechada",c:"Braço"},
+  53:{t:"Supino com halteres: 4 pegadas",c:"Peito"},
 };
 const GUIA = {
+ pullThrough:{n:"Pull-through na polia",eq:"Polia baixa + corda",mg:"Glúteo e posterior de coxa",steps:["De costas pra polia, corda passando entre as pernas, pés na largura do quadril.","Dobra o quadril levando o bumbum pra trás, coluna reta e joelhos levemente dobrados.","Volta empurrando o quadril pra frente e aperta o glúteo no final."],err:"Erro comum: puxar com os braços ou agachar em vez de levar o quadril pra trás."},
+ agachBulgaro:{n:"Agachamento búlgaro",eq:"Banco + halteres (ou sem peso)",mg:"Glúteo e quadríceps",steps:["Pé de trás apoiado no banco, pé da frente uns 2 passos à frente.","Desce reto até o joelho de trás quase encostar no chão, tronco levemente inclinado pra frente (mais glúteo).","Sobe empurrando pelo calcanhar da frente. Faz todas de uma perna e troca."],err:"Erro comum: pé da frente perto demais do banco e joelho passando muito do pé."},
  barraFixa:{n:"Barra fixa no graviton",eq:"Graviton (barra com ajuda) ou barra fixa",mg:"Costas (largura)",steps:["Ajoelha na plataforma do graviton e segura a barra com as mãos um pouco mais abertas que os ombros.","Puxa o corpo levando o peito em direção à barra, cotovelos indo pra baixo.","Desce devagar até esticar os braços."],err:"Erro comum: subir balançando ou só com os braços, sem apertar as costas."},
  pulloverHalter:{n:"Pullover com halter",eq:"Banco reto + 1 halter",mg:"Costas (largura) e peito",steps:["Deita no banco segurando 1 halter com as duas mãos acima do peito, cotovelos levemente dobrados.","Leva o halter pra trás da cabeça, alongando as costas.","Volta puxando com as costas até a linha do peito."],err:"Erro comum: dobrar e esticar o cotovelo (vira tríceps)."},
  flexao:{n:"Flexão de braço",eq:"Chão (ou com joelhos apoiados)",mg:"Peito",steps:["Mãos no chão um pouco mais abertas que os ombros, corpo reto (ou joelhos no chão).","Desce o peito até quase encostar no chão.","Empurra o chão e volta, sem deixar o quadril cair."],err:"Erro comum: quadril caído ou cotovelos totalmente abertos."},
@@ -1026,7 +1038,7 @@ const TREINOS = {
     {g:"along",s:3,r:"30 s/lado",d:15,c:"respira fundo",rir:"—",v:null,tec:null}]}
 };
 // Trocas quando o aparelho estiver ocupado (mesmo músculo, outro equipamento)
-const SUBS={roscaPolia:["roscaDireta","rosca","roscaMartelo"],roscaBayesiana:["roscaScott","rosca","roscaBarraW"],tricepsUni:["coice","frances","mergulho"],
+const SUBS={pullThrough:["stiff","hipThrust"],agachBulgaro:["afundo","legpress"],roscaPolia:["roscaDireta","rosca","roscaMartelo"],roscaBayesiana:["roscaScott","rosca","roscaBarraW"],tricepsUni:["coice","frances","mergulho"],
  pushdownPronado:["coice","tricepsTesta","mergulho"],supinoReto:["supinoHalter","supinoMaq","flexao"],roscaDireta:["rosca","roscaPolia","roscaMartelo"],
  roscaCruzada:["roscaPolia","roscaBarraW"],encolhimento:["remadaAlta"],crucInvSentado:["crucInvCabo","voadorInv"],elevLatSentado:["elevLatPolia","remadaAlta"],
  voadorPeitoral:["crossover","crucifixoHalter","flexao"],desenvMaquina:["desenv","arnold"],roscaScott:["roscaPolia","roscaBarraW"],roscaInversa:["roscaPolia","roscaBarraW"],
@@ -1188,6 +1200,10 @@ function go(p){document.querySelectorAll(".page").forEach(e=>e.classList.toggle(
 const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 document.getElementById("hoje").textContent=today.toLocaleDateString("pt-BR",{weekday:"short",day:"2-digit",month:"short"});
 // Seg A · Ter B · Qua C · Qui A · Sex B · Sáb C · Dom G
+const VNEW={pullThrough:44,agachBulgaro:44,hipThrust:44,puxadaAberta:45,puxada:45,pulldownReto:45,triangulo:45,desenv:46,remadaAlta:46,roscaBarraW:47,roscaBayesiana:47,roscaMartelo:47,legpress:48,flexora:48,extensora:48,roscaConcentrada:49,roscaScott:49,roscaPolia:49,voadorPeitoral:50,crossover:50,supinoMaq:50,tricepsCorda:51,francesPoliaCorda:51,pushdownBarra:51,tricepsUni:51,roscaDireta:52,supinoHalter:53};
+TREINOS.H3.ex.splice(3,0,{g:"agachBulgaro",s:3,r:"10/perna",d:90,c:"1-0-3",rir:"1",v:44,tec:null});
+TREINOS.H3.ex.splice(7,0,{g:"pullThrough",s:3,r:"15",d:60,c:"1-1-2",rir:"0–1",v:44,tec:"pico"});
+Object.values(TREINOS).forEach(t=>t.ex.forEach(e=>{if(!e.v&&VNEW[e.g])e.v=VNEW[e.g]}));
 ["H1","H2","H3","H4"].forEach((k,i)=>{TREINOS["M"+(i+1)]={...TREINOS[k],hard:0,monstro:1,ex:TREINOS[k].ex.filter(e=>e.g!=="climber").map(e=>e.s>=4&&!e.tec?{...e,s:e.s+(e.r.startsWith("6")?0:0)}:{...e})}});
 const PROG={monstro:{n:"💪 Modo Monstro (ganhar massa)",d:"Seg a Sex pesado sem HIIT · Sáb leve · dieta Ganhar massa",rot:["X","M1","M2","M3","M4","M5","M6"],tabs:["M1","M2","M3","M4","M5","M6","X"]},
   puxado:{n:"🔥 Treino Puxado (corpo top rápido)",d:"Seg a Sex pesado · Sáb cardio · Dom descanso",rot:["X","H1","H2","H3","H4","H5","H6"],tabs:["H1","H2","H3","H4","H5","H6","X"]},
@@ -1497,10 +1513,10 @@ function renderProg(){try{renderSaude()}catch(e){}document.getElementById("diasL
 function resetDia(){S.agua=0;S.meals={};S.sets={};save();renderAll()}
 
 // ---------- ilustrações ----------
-const CLIPS=["roscaPolia","roscaBayesiana","tricepsUni","pushdownPronado","roscaCruzada","roscaDireta","crucInvSentado","elevLatSentado","voadorPeitoral","roscaScott","roscaMartelo","roscaInversa","roscaBarraW","pushdownBarra","remadaAlta","desenvMaquina","agach","stiff","legpress","panturrilha","supinoInc","supinoMaq","crossover","desenv","elevLat","tricepsCorda","frances","puxada","triangulo","remada","crucInv","rosca","grupado","crunch","prancha","climber","elevLatPolia","elevFront",
+const CLIPS=["pullThrough","agachBulgaro","roscaPolia","roscaBayesiana","tricepsUni","pushdownPronado","roscaCruzada","roscaDireta","crucInvSentado","elevLatSentado","voadorPeitoral","roscaScott","roscaMartelo","roscaInversa","roscaBarraW","pushdownBarra","remadaAlta","desenvMaquina","agach","stiff","legpress","panturrilha","supinoInc","supinoMaq","crossover","desenv","elevLat","tricepsCorda","frances","puxada","triangulo","remada","crucInv","rosca","grupado","crunch","prancha","climber","elevLatPolia","elevFront",
   "puxadaAberta","remadaCurvada","remadaUni","hiperext","crossTri","pulldownReto","roscaCurvadaPolia","crucInvCabo","voadorInv","francesPoliaCorda","coice"];
 const IMGS=["francesBarra","supinoFechado","coice","mergulho","tricepsSupinada","francesPoliaCorda"];
-const ILA={barraFixa:"puxada",pulloverHalter:"supinoInc",flexao:"supinoInc",abducaoCabo:"abdutora",panturrilhaLegpress:"panturrilha",roscaPolia:"rosca",roscaBayesiana:"rosca",tricepsUni:"tricepsCorda",pushdownPronado:"tricepsCorda",supinoReto:"supinoInc",roscaDireta:"rosca",roscaCruzada:"rosca",encolhimento:"panturrilha",crucInvSentado:"crucInv",elevLatSentado:"elevLat",voadorPeitoral:"crossover",desenvMaquina:"desenv",roscaScott:"rosca",roscaInversa:"rosca",roscaBarraW:"rosca",pushdownBarra:"tricepsCorda",remadaAlta:"elevLat",supinoHalter:"supinoInc",crucifixoHalter:"crossover",arnold:"desenv",roscaMartelo:"rosca",roscaConcentrada:"rosca",tricepsTesta:"frances",agachGoblet:"agach",corridaLonga:"corrida",crossTri:"crossover",puxadaAberta:"puxada",crucInvCabo:"crucInv",voadorInv:"crucInv",roscaCurvadaPolia:"rosca",francesPoliaCorda:"frances",francesBarra:"frances",tricepsSupinada:"tricepsCorda",remadaUni:"remada",remadaCurvada:"remada"};
+const ILA={pullThrough:"stiff",agachBulgaro:"afundo",barraFixa:"puxada",pulloverHalter:"supinoInc",flexao:"supinoInc",abducaoCabo:"abdutora",panturrilhaLegpress:"panturrilha",roscaPolia:"rosca",roscaBayesiana:"rosca",tricepsUni:"tricepsCorda",pushdownPronado:"tricepsCorda",supinoReto:"supinoInc",roscaDireta:"rosca",roscaCruzada:"rosca",encolhimento:"panturrilha",crucInvSentado:"crucInv",elevLatSentado:"elevLat",voadorPeitoral:"crossover",desenvMaquina:"desenv",roscaScott:"rosca",roscaInversa:"rosca",roscaBarraW:"rosca",pushdownBarra:"tricepsCorda",remadaAlta:"elevLat",supinoHalter:"supinoInc",crucifixoHalter:"crossover",arnold:"desenv",roscaMartelo:"rosca",roscaConcentrada:"rosca",tricepsTesta:"frances",agachGoblet:"agach",corridaLonga:"corrida",crossTri:"crossover",puxadaAberta:"puxada",crucInvCabo:"crucInv",voadorInv:"crucInv",roscaCurvadaPolia:"rosca",francesPoliaCorda:"frances",francesBarra:"frances",tricepsSupinada:"tricepsCorda",remadaUni:"remada",remadaCurvada:"remada"};
 const ilKey=g=>IL.EX[g]?g:ILA[g];
 const vidH=(g,cls="")=>`<video class="${cls}" src="c/${g}.mp4" poster="c/${g}.jpg" autoplay muted loop playsinline preload="auto"></video>`;
 const imgH=(g,cls="")=>`<img class="cimg ${cls}" src="img/${g}.jpg" alt="">`;
@@ -1510,7 +1526,7 @@ function mediaHTML(g){const t=pick(g,S.media==="vd"?["vd","img","il"]:["img","il
   return t==="vd"?vidH(g)+`<span class="mtag">🎬</span>`:t==="img"?imgH(g)+`<span class="mtag">🖼️</span>`:illH(g)+`<span class="mtag">✏️</span>`}
 function renderSegMedia(){document.querySelectorAll("#segMedia button").forEach(b=>{b.classList.toggle("on",b.dataset.m===S.media);
   b.onclick=()=>{S.media=b.dataset.m;save();renderSegMedia();renderTreino()}})}
-const GRP={barraFixa:"Costas",pulloverHalter:"Costas",flexao:"Peito",abducaoCabo:"Pernas",panturrilhaLegpress:"Pernas",roscaPolia:"Braço",roscaBayesiana:"Braço",tricepsUni:"Braço",pushdownPronado:"Braço",supinoReto:"Peito",roscaDireta:"Braço",roscaCruzada:"Braço",encolhimento:"Ombro",crucInvSentado:"Ombro",elevLatSentado:"Ombro",voadorPeitoral:"Peito",desenvMaquina:"Ombro",roscaScott:"Braço",roscaInversa:"Braço",roscaBarraW:"Braço",pushdownBarra:"Braço",remadaAlta:"Ombro",supinoHalter:"Peito",crucifixoHalter:"Peito",arnold:"Ombro",roscaMartelo:"Braço",roscaConcentrada:"Braço",tricepsTesta:"Braço",agachGoblet:"Pernas",afundo:"Pernas",stiff:"Pernas",corridaLonga:"Cardio",pallof:"Diástase",marchaDeitada:"Diástase",corrida:"Cardio",respTransv:"Diástase",deadBug:"Diástase",heelSlide:"Diástase",ponteSolo:"Diástase",birdDog:"Diástase",crossTri:"Peito",puxadaAberta:"Costas",remadaCurvada:"Costas",remadaUni:"Costas",pulldownReto:"Costas",voadorInv:"Ombro",crucInvCabo:"Ombro",hiperext:"Costas",roscaCurvadaPolia:"Braço",francesBarra:"Braço",supinoFechado:"Braço",coice:"Braço",mergulho:"Braço",tricepsSupinada:"Braço",francesPoliaCorda:"Braço",supinoInc:"Peito",supinoMaq:"Peito",crossover:"Peito",desenv:"Ombro",elevLat:"Ombro",elevLatPolia:"Ombro",elevFront:"Ombro",crucInv:"Ombro",
+const GRP={pullThrough:"Pernas",agachBulgaro:"Pernas",barraFixa:"Costas",pulloverHalter:"Costas",flexao:"Peito",abducaoCabo:"Pernas",panturrilhaLegpress:"Pernas",roscaPolia:"Braço",roscaBayesiana:"Braço",tricepsUni:"Braço",pushdownPronado:"Braço",supinoReto:"Peito",roscaDireta:"Braço",roscaCruzada:"Braço",encolhimento:"Ombro",crucInvSentado:"Ombro",elevLatSentado:"Ombro",voadorPeitoral:"Peito",desenvMaquina:"Ombro",roscaScott:"Braço",roscaInversa:"Braço",roscaBarraW:"Braço",pushdownBarra:"Braço",remadaAlta:"Ombro",supinoHalter:"Peito",crucifixoHalter:"Peito",arnold:"Ombro",roscaMartelo:"Braço",roscaConcentrada:"Braço",tricepsTesta:"Braço",agachGoblet:"Pernas",afundo:"Pernas",stiff:"Pernas",corridaLonga:"Cardio",pallof:"Diástase",marchaDeitada:"Diástase",corrida:"Cardio",respTransv:"Diástase",deadBug:"Diástase",heelSlide:"Diástase",ponteSolo:"Diástase",birdDog:"Diástase",crossTri:"Peito",puxadaAberta:"Costas",remadaCurvada:"Costas",remadaUni:"Costas",pulldownReto:"Costas",voadorInv:"Ombro",crucInvCabo:"Ombro",hiperext:"Costas",roscaCurvadaPolia:"Braço",francesBarra:"Braço",supinoFechado:"Braço",coice:"Braço",mergulho:"Braço",tricepsSupinada:"Braço",francesPoliaCorda:"Braço",supinoInc:"Peito",supinoMaq:"Peito",crossover:"Peito",desenv:"Ombro",elevLat:"Ombro",elevLatPolia:"Ombro",elevFront:"Ombro",crucInv:"Ombro",
   tricepsCorda:"Braço",frances:"Braço",rosca:"Braço",puxada:"Costas",triangulo:"Costas",remada:"Costas",grupado:"Abdômen",crunch:"Abdômen",prancha:"Abdômen",climber:"Cardio",caminhada:"Cardio",along:"Abdômen",agach:"Pernas",legpress:"Pernas",extensora:"Pernas",flexora:"Pernas",hipThrust:"Pernas",abdutora:"Pernas",panturrilha:"Pernas"};
 let icat="Todos", amode="il";
 function renderIl(){const s=document.getElementById("segIl");s.innerHTML="";
