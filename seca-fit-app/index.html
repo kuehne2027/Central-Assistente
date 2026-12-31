@@ -1373,7 +1373,7 @@ function renderMeals(){const M=document.getElementById("meals");M.innerHTML="";
 
 // ---------- progresso ----------
 // ---------- instalar ----------
-let instEv=null;const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+let instEv=null;const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone||/; wv\)/.test(navigator.userAgent);
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;const b=document.getElementById("instB");if(b)b.style.display=""});
 addEventListener("appinstalled",()=>{const b=document.getElementById("instB");if(b)b.style.display="none"});
 setTimeout(()=>{const b=document.getElementById("instB");if(b&&!standalone()&&location.hostname.endsWith("github.io"))b.style.display=""},800);
