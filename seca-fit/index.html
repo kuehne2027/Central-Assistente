@@ -212,6 +212,7 @@ html{-webkit-text-size-adjust:100%}
 #alBanner{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:999;background:#0f2a1b;border:1px solid var(--acc);border-radius:16px;padding:14px;display:none;gap:4px;flex-direction:column;box-shadow:0 10px 30px #0008}
 #alBanner.on{display:flex}#alBanner b{font-size:16px}#alBanner span{font-size:13px;color:var(--mut)}#alBanner button{align-self:flex-end;background:var(--acc);color:#000;border:0;border-radius:99px;padding:6px 16px;font-weight:800}
 #saude .in{flex-wrap:wrap}#saude select{flex:1 1 100%;background:var(--card2);border:1px solid var(--line);color:var(--tx);border-radius:12px;padding:11px;font:600 14px Manrope,system-ui,sans-serif}
+.shareB{border:1px solid var(--acc)!important;color:var(--acc)!important;cursor:pointer;font-weight:800}
 .subs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .subs span{font-size:12px;color:var(--mut);width:100%}
 .subs span b{color:var(--tx)}
@@ -231,13 +232,13 @@ html{-webkit-text-size-adjust:100%}
 .push img{width:100%;border-radius:18px;display:block}
 .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--mut);margin:2px 4px 2px 0}
 </style>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a0f0c">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a0f0c"><meta property="og:title" content="SECA.FIT PRO — Treino & Dieta"><meta property="og:description" content="Treino, dieta, troca de aparelho e despertador de refeição e água."><meta property="og:image" content="https://kuehne2027.github.io/Central-Assistente/seca-fit/icon-512.png">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="brand">SECA<b>.</b>FIT <span class="pro">PRO</span></div>
-    <div class="pill" id="hoje"></div>
+    <div style="display:flex;gap:6px;align-items:center"><button class="pill shareB" onclick="compartilhar()" aria-label="Compartilhar o app">📤 Compartilhar</button><div class="pill" id="hoje"></div></div>
   </div>
 
   <!-- HOJE -->
@@ -1396,6 +1397,12 @@ function renderMeals(){const M=document.getElementById("meals");M.innerHTML="";
     M.appendChild(d)})}
 
 // ---------- progresso ----------
+// ---------- compartilhar ----------
+const APP_URL="https://kuehne2027.github.io/Central-Assistente/seca-fit/";
+async function compartilhar(){const txt="SECA.FIT PRO 💪 Treino, dieta e despertador no celular. Abra e toque em Adicionar à tela inicial:";
+  try{if(navigator.share){await navigator.share({title:"SECA.FIT PRO",text:txt,url:APP_URL});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const b=document.getElementById("alBanner");b.innerHTML=`<b>📤 Compartilhar o app</b><span>${txt}</span><span style="color:var(--acc);word-break:break-all">${APP_URL}</span><div style="display:flex;gap:8px;justify-content:flex-end"><a href="https://wa.me/?text=${encodeURIComponent(txt+" "+APP_URL)}" target="_blank" rel="noopener" style="background:#25d366;color:#000;border-radius:99px;padding:6px 14px;font-weight:800;text-decoration:none">WhatsApp</a><button id="cpB">Copiar link</button><button onclick="this.closest('#alBanner').classList.remove('on')" style="background:var(--card2);color:var(--tx)">Fechar</button></div>`;
+  b.classList.add("on");b.querySelector("#cpB").onclick=async e=>{try{await navigator.clipboard.writeText(APP_URL);e.target.textContent="Copiado ✓"}catch(_){e.target.textContent="Segure o link pra copiar"}}}
 // ---------- saude ----------
 const EXS={hemat:{n:"Hematócrito",u:"%",ok:v=>v<=50,at:v=>v>52,dica:"normal até ~50%. Acima de 52%: sangue grosso, risco de trombose"},
  hemo:{n:"Hemoglobina",u:"g/dL",ok:v=>v<=17,at:v=>v>18,dica:"normal até ~17"},
