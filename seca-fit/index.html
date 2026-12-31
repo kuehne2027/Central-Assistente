@@ -238,7 +238,7 @@ html{-webkit-text-size-adjust:100%}
 <div class="wrap">
   <div class="top">
     <div class="brand">SECA<b>.</b>FIT <span class="pro">PRO</span></div>
-    <div style="display:flex;gap:6px;align-items:center"><button class="pill shareB" onclick="compartilhar()" aria-label="Compartilhar o app">📤 Compartilhar</button><div class="pill" id="hoje"></div></div>
+    <div style="display:flex;gap:6px;align-items:center"><button class="pill shareB" id="instB" onclick="instalar()" style="display:none">⬇️ Instalar</button><button class="pill shareB" onclick="compartilhar()" aria-label="Compartilhar o app">📤 Compartilhar</button><div class="pill" id="hoje"></div></div>
   </div>
 
   <!-- HOJE -->
@@ -1397,6 +1397,15 @@ function renderMeals(){const M=document.getElementById("meals");M.innerHTML="";
     M.appendChild(d)})}
 
 // ---------- progresso ----------
+// ---------- instalar ----------
+let instEv=null;const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;const b=document.getElementById("instB");if(b)b.style.display=""});
+addEventListener("appinstalled",()=>{const b=document.getElementById("instB");if(b)b.style.display="none"});
+setTimeout(()=>{const b=document.getElementById("instB");if(b&&!standalone()&&location.hostname.endsWith("github.io"))b.style.display=""},800);
+async function instalar(){if(instEv){instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;return}
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),and=/Android/.test(ua);
+  const t=ios?"No <b>Safari</b>: toque em Compartilhar (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>.":and?"No <b>Chrome</b>: toque nos 3 pontinhos ⋮ → <b>Instalar app</b>.":/Mac/.test(ua)&&/Safari/.test(ua)&&!/Chrome/.test(ua)?"No <b>Safari do Mac</b>: menu Arquivo → <b>Adicionar ao Dock</b>.":"No <b>Chrome ou Edge</b>: clique no ícone de instalar ⊕ na barra de endereço (ou menu ⋮ → <b>Instalar SECA.FIT</b>).";
+  const b=document.getElementById("alBanner");b.innerHTML=`<b>⬇️ Instalar o app</b><span>${t}</span><button onclick="this.parentNode.classList.remove('on')">OK</button>`;b.classList.add("on")}
 // ---------- compartilhar ----------
 const APP_URL="https://kuehne2027.github.io/Central-Assistente/seca-fit/";
 async function compartilhar(){const txt="SECA.FIT PRO 💪 Treino, dieta e despertador no celular. Abra e toque em Adicionar à tela inicial:";
