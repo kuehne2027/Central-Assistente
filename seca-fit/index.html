@@ -222,6 +222,11 @@ html{-webkit-text-size-adjust:100%}
 .ochips{display:flex;flex-wrap:wrap;gap:6px}.ochips button{border:1px solid var(--line);background:var(--card2);color:var(--tx);border-radius:99px;padding:8px 13px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}
 .ochips button.on{border-color:var(--acc);background:#3ddc8422;color:#fff}
 .plist{display:flex;flex-direction:column;gap:6px;margin:6px 0}.plist button{text-align:left;background:var(--card2)!important;color:var(--tx)!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:10px 12px!important;align-self:stretch!important}.plist button.on{border-color:var(--acc)!important}
+.bodys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.bodys button{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tx);font:700 11px Manrope,system-ui,sans-serif;cursor:pointer}
+.bodys button.on{border-color:var(--acc);background:#3ddc8418}.bodys svg{width:100%;max-width:64px;height:auto}
+.cmeta{display:flex;align-items:center;justify-content:center;gap:14px;margin:6px 0 12px}.cmeta div{display:flex;flex-direction:column;align-items:center;font-size:12px;color:var(--mut)}.cmeta b{font-size:26px;color:var(--acc)}
+.goog-te-banner-frame,.skiptranslate>iframe,#goog-gt-tt,.goog-te-balloon-frame{display:none!important}body{top:0!important}.goog-text-highlight{background:none!important;box-shadow:none!important}
+.btn.strava{width:100%;margin-top:10px;background:#fc4c02;color:#fff;display:flex;gap:8px;align-items:center;justify-content:center;font-weight:800}
 .subs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
 .subs span{font-size:12px;color:var(--mut);width:100%}
 .subs span b{color:var(--tx)}
@@ -246,7 +251,7 @@ html{-webkit-text-size-adjust:100%}
 <body>
 <div class="wrap">
   <div class="top">
-    <div class="brand">SECA<b>.</b>FIT <span class="pro">PRO</span></div>
+    <div class="brand notranslate">SECA<b>.</b>FIT <span class="pro">PRO</span></div>
     <div style="display:flex;gap:6px;align-items:center"><button class="pill shareB" onclick="abrirPerfis()" aria-label="Cadastros">👤</button><button class="pill shareB" id="instB" onclick="instalar()" style="display:none">⬇️ Instalar</button><button class="pill shareB" onclick="compartilhar()" aria-label="Compartilhar o app">📤</button><div class="pill" id="hoje"></div></div>
   </div>
 
@@ -262,7 +267,7 @@ html{-webkit-text-size-adjust:100%}
       </div>
     </div>
 
-    <div class="sec"><div class="card"><h4>Seu objetivo <span class="time" id="objTxt"></span></h4><div class="objSel"></div></div></div>
+    <div class="sec"><div class="card"><h4>Seu objetivo <span class="time" id="objTxt"></span></h4><div id="corpoMeta"></div><div class="objSel"></div></div></div>
     <div class="sec"><div class="card"><h4>Divisão de treino</h4><div class="progSel"></div><button class="btn g" style="width:100%;margin-top:10px" onclick="abrirOnb()">🧭 Refazer meu plano (perguntas rápidas)</button></div></div>
     <div class="sec"><div class="card proj" id="proj"></div></div>
 
@@ -311,6 +316,7 @@ html{-webkit-text-size-adjust:100%}
     <div class="card" id="diast"></div>
     <div id="exList"></div>
     <button class="btn p" style="width:100%;margin-top:8px;padding:15px" onclick="concluir()">✓ Concluir treino</button>
+    <button class="btn g" style="width:100%;margin-top:8px" onclick="compartilharTreino()">📤 Compartilhar treino (Strava, Instagram, WhatsApp)</button>
     <div class="note"><b>Carga:</b> escolha um peso em que as últimas 2 repetições fiquem difíceis, mas sem perder a forma. Quando completar todas as séries no topo das repetições, aumente um pouco. Sentiu dor na articulação (não é ardência no músculo)? Pare e fale com o professor da Smart Fit.</div>
   </section>
 
@@ -1117,7 +1123,7 @@ const OBJ={secar:{n:"Secar",d:"Perder peso e gordura"},definir:{n:"Definir",d:"P
 const objAtual=()=>OBJ[S.objetivo]?S.objetivo:"definir";
 function renderProgSel(){const pa=progAtual();document.querySelectorAll(".progSel").forEach(el=>{el.innerHTML=`<div class="objg">${Object.entries(PROG).map(([k,v])=>`<button data-p="${k}" class="${k===pa?"on":""}"><b>${v.n}</b><span>${v.d}</span></button>`).join("")}</div>`;
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>{S.programa=b.dataset.p;if(b.dataset.p==="monstro"){S.objetivo="ganhar";if(S.perfil&&S.perfil.peso&&S.perfil.alt&&S.perfil.idade)S.plano=calcCore(S.perfil)}save();location.reload()})})}
-function renderObj(){renderProgSel();const o=objAtual();
+function renderObj(){renderProgSel();try{const el=document.getElementById("corpoMeta");if(el)el.innerHTML=S.corpo&&S.meta?`<div class="cmeta"><div>${corpoSVG(CORPOS[S.corpo])}<span>Hoje: ${CORPOS[S.corpo].n}</span></div><b>→</b><div>${corpoSVG(METAS[S.meta],1)}<span>Meta: ${METAS[S.meta].n}</span></div></div>`:""}catch(e){}const o=objAtual();
   document.querySelectorAll(".objSel").forEach(el=>{el.innerHTML=`<div class="objg">${Object.entries(OBJ).map(([k,v])=>`<button data-o="${k}" class="${k===o?"on":""}"><b>${v.n}</b><span>${v.d}</span></button>`).join("")}</div>`;
     el.querySelectorAll("button").forEach(b=>b.onclick=()=>setObj(b.dataset.o))});
   const t=document.getElementById("objTxt");if(t)t.textContent=OBJ[o].d}
@@ -1316,6 +1322,7 @@ function renderTreino(){renderSeg();renderVol();renderDiast();const t=TREINOS[cu
     d.innerHTML=`<div class="exTop"><div class="media" data-g="${e.g}">${mediaHTML(e.g)}</div>
       <div class="info"><div class="mg">${i+1} • ${G.mg}</div><div class="nm">${G.n}</div><div class="eqn">🏋️ ${G.eq}</div>
       <div class="sets">${sets}<span class="reps">${e.g.startsWith("corrida")?"":ns+"×"}${e.g.startsWith("corrida")?"Semana "+semAtual():e.r}</span></div></div></div>
+      ${["corrida","corridaLonga","caminhada","climber"].includes(e.g)?`<button class="btn strava" onclick="abrirStrava('${e.g}')">🏃 Gravar no Strava</button>`:""}
       ${e.g.startsWith("corrida")?`<div class="tec" style="margin-top:10px">🏃 <b>Hoje:</b> ${corridaSemana(e.g)} <br><span style="color:var(--mut)">Aquece 5 min caminhando antes e desaquece 5 min depois.</span></div>`:""}
       <div class="chips">${e.d?`<span>⏱ ${e.d}s</span>`:""}<span>🐢 ${e.c}</span>${e.rir!=="—"?`<span>RIR ${e.rir}</span>`:""}${alts.length?`<button class="trocar">🔄 ${sw?"Outra opção":"Ocupado? Trocar"}</button>${sw?`<button class="voltar">↩ Original</button>`:""}`:""}</div>
       ${sw?`<div class="trocado">Trocado no lugar de <b>${GUIA[orig].n}</b> · agora: ${GUIA[e.g].eq}</div>`:""}
@@ -1438,31 +1445,57 @@ async function instalar(){if(instEv){instEv.prompt();await instEv.userChoice.cat
   const t=ios?"No <b>Safari</b>: toque em Compartilhar (quadrado com seta ↑) → <b>Adicionar à Tela de Início</b>.":and?"No <b>Chrome</b>: toque nos 3 pontinhos ⋮ → <b>Instalar app</b>.":/Mac/.test(ua)&&/Safari/.test(ua)&&!/Chrome/.test(ua)?"No <b>Safari do Mac</b>: menu Arquivo → <b>Adicionar ao Dock</b>.":"No <b>Chrome ou Edge</b>: clique no ícone de instalar ⊕ na barra de endereço (ou menu ⋮ → <b>Instalar SECA.FIT</b>).";
   const b=document.getElementById("alBanner");b.innerHTML=`<b>⬇️ Instalar o app</b><span>${t}</span><button onclick="this.parentNode.classList.remove('on')">OK</button>`;b.classList.add("on")}
 
+
+// ---------- corpo atual e meta ----------
+const CORPOS={magro:{n:"Magro",sh:44,w:30,a:7,m:0},medio:{n:"Médio",sh:50,w:38,a:9,m:0},gordura:{n:"Com gordura",sh:50,w:44,a:11,m:0,b:8},muita:{n:"Bastante gordura",sh:52,w:54,a:13,m:0,b:14}};
+const METAS={definido:{n:"Magro definido",sh:50,w:30,a:9,m:1},atletico:{n:"Atlético",sh:58,w:32,a:11,m:2},musculoso:{n:"Musculoso",sh:66,w:36,a:14,m:3},monstro:{n:"Monstro",sh:76,w:40,a:18,m:4}};
+function corpoSVG(c,sel){const cx=50,sh=c.sh/2,w=c.w/2,a=c.a,col=sel?"#3ddc84":"#cfd8d2";
+  const ab=c.m>=1?`<g stroke="#0a0f0c" stroke-width="1.6" opacity=".55"><line x1="${cx}" y1="44" x2="${cx}" y2="70"/><line x1="${cx-6}" y1="52" x2="${cx+6}" y2="52"/><line x1="${cx-6}" y1="60" x2="${cx+6}" y2="60"/></g>`:"";
+  return `<svg viewBox="0 0 100 130" width="70" height="91"><circle cx="${cx}" cy="14" r="9" fill="${col}"/>
+  <path d="M${cx-sh} 28 Q${cx} 22 ${cx+sh} 28 Q${cx+w+2+(c.b||0)*2} 54 ${cx+w+2} 74 Q${cx} 80 ${cx-w-2} 74 Q${cx-w-2-(c.b||0)*2} 54 ${cx-sh} 28 Z" fill="${col}"/>${ab}
+  <rect x="${cx-sh-a+2}" y="28" width="${a}" height="42" rx="${a/2}" fill="${col}"/><rect x="${cx+sh-2}" y="28" width="${a}" height="42" rx="${a/2}" fill="${col}"/>
+  <rect x="${cx-w+1}" y="74" width="${Math.max(9,w*0.8)}" height="50" rx="5" fill="${col}"/><rect x="${cx+w-1-Math.max(9,w*0.8)}" y="74" width="${Math.max(9,w*0.8)}" height="50" rx="5" fill="${col}"/></svg>`}
+function objPorCorpo(c,m){if(c==="muita")return"secar";if(c==="gordura")return["definido","atletico"].includes(m)?"secar":"definir";if(c==="medio")return["musculoso","monstro"].includes(m)?"ganhar":"definir";return"ganhar"}
+// ---------- idioma ----------
+const IDIOMAS=[["pt","🇧🇷 Português"],["en","🇺🇸 English"],["es","🇪🇸 Español"],["fr","🇫🇷 Français"],["it","🇮🇹 Italiano"]];
+function setLang(l){const ex=l==="pt"?"; expires=Thu, 01 Jan 1970 00:00:00 GMT":"";const v=l==="pt"?"":`/pt/${l}`;
+  document.cookie=`googtrans=${v}; path=/${ex}`;document.cookie=`googtrans=${v}; path=/; domain=${location.hostname}${ex}`;
+  LSset("secafit_lang",l);location.reload()}
+(function(){const l=LSget("secafit_lang")||"pt";document.documentElement.lang=l==="pt"?"pt-BR":l;if(l==="pt")return;
+  if(!document.cookie.includes("googtrans=/pt/"+l))document.cookie=`googtrans=/pt/${l}; path=/`;
+  window.gtInit=()=>{try{new google.translate.TranslateElement({pageLanguage:"pt",autoDisplay:false},"gtEl")}catch(e){}};
+  const d=document.createElement("div");d.id="gtEl";d.style.display="none";document.body.appendChild(d);
+  const sc=document.createElement("script");sc.src="https://translate.google.com/translate_a/element.js?cb=gtInit";document.body.appendChild(sc)})();
+function langHTML(){const l=LSget("secafit_lang")||"pt";return `<div class="ochips notranslate">${IDIOMAS.map(([k,t])=>`<button class="${k===l?"on":""}" onclick="setLang('${k}')">${t}</button>`).join("")}</div>`}
 // ---------- primeiro acesso ----------
 function sugerirProg(nv,dias,obj){if(dias<=3)return"vid";if(dias===4)return nv==="ini"?"fb4":nv==="int"?"rot4":"pesado";
   if(dias===5)return nv==="ini"?"rot4":obj==="ganhar"&&nv==="av"?"monstro":"puxado";return nv==="av"?(obj==="ganhar"?"monstro":"fisi"):"abc"}
 function abrirOnb(){const o=document.getElementById("onb");const P=S.perfil||{};const sel=(g,v)=>o.querySelectorAll(`[data-g="${g}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v==v));
   o.innerHTML=`<div class="onbBox"><h2>Monte seu plano</h2><p>Leva 30 segundos. O app ajusta treino, dieta e porções pra você. Dá pra mudar tudo depois.</p>
-  <label>Seu nome<input id="oNome" type="text" autocomplete="given-name" value="${(S.nome||"").replace(/"/g,"&quot;")}" placeholder="Como quer ser chamado"></label>
+  <div class="olab" style="margin-top:0">Idioma</div>${langHTML()}
+  <label style="margin-top:12px">Seu nome<input id="oNome" type="text" autocomplete="given-name" value="${(S.nome||"").replace(/"/g,"&quot;")}" placeholder="Como quer ser chamado"></label>
   <div class="olab">Sexo</div><div class="ochips">${[["F","Mulher"],["M","Homem"]].map(([v,t])=>`<button data-g="sexo" data-v="${v}">${t}</button>`).join("")}</div>
   <div class="orow"><label>Idade<input id="oId" type="text" inputmode="numeric" value="${P.idade||""}" placeholder="anos"></label><label>Peso<input id="oPe" type="text" inputmode="decimal" value="${P.peso?String(P.peso).replace(".",","):""}" placeholder="kg"></label><label>Altura<input id="oAl" type="text" inputmode="numeric" value="${P.alt||""}" placeholder="cm"></label></div>
-  <div class="olab">Objetivo</div><div class="ochips">${Object.entries(OBJ).map(([k,v])=>`<button data-g="obj" data-v="${k}">${v.n}</button>`).join("")}</div>
+  <div class="olab">Seu corpo hoje</div><div class="bodys">${Object.entries(CORPOS).map(([k,c])=>`<button data-g="corpo" data-v="${k}">${corpoSVG(c)}<span>${c.n}</span></button>`).join("")}</div>
+  <div class="olab">Como você quer ficar</div><div class="bodys">${Object.entries(METAS).map(([k,c])=>`<button data-g="meta" data-v="${k}">${corpoSVG(c)}<span>${c.n}</span></button>`).join("")}</div>
+  <div class="olab">Objetivo <small style="opacity:.7">(escolhido pelo corpo; dá pra trocar)</small></div><div class="ochips">${Object.entries(OBJ).map(([k,v])=>`<button data-g="obj" data-v="${k}">${v.n}</button>`).join("")}</div>
   <div class="olab">Experiência na academia</div><div class="ochips">${[["ini","Iniciante (até 6 meses)"],["int","Intermediário"],["av","Avançado (+2 anos)"]].map(([v,t])=>`<button data-g="nv" data-v="${v}">${t}</button>`).join("")}</div>
   <div class="olab">Dias de treino por semana</div><div class="ochips">${[3,4,5,6].map(v=>`<button data-g="dias" data-v="${v}">${v} dias</button>`).join("")}</div>
   <p id="oErr" class="err" style="display:none"></p>
   <button class="btn p" style="width:100%;margin-top:14px" id="oOk">Montar meu plano</button>
   <button class="btn g" style="width:100%;margin-top:8px" id="oPular">Pular por agora</button></div>`;
-  const st={sexo:P.sexo||"F",obj:objAtual(),nv:S.nivel||"int",dias:S.dias_sem||4};
+  const st={sexo:P.sexo||"F",corpo:S.corpo||"medio",meta:S.meta||"atletico",obj:objAtual(),nv:S.nivel||"int",dias:S.dias_sem||4};
   Object.entries(st).forEach(([g,v])=>sel(g,v));
-  o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{st[b.dataset.g]=b.dataset.g==="dias"?+b.dataset.v:b.dataset.v;sel(b.dataset.g,b.dataset.v)});
+  const paint=()=>o.querySelectorAll(".bodys button").forEach(b=>{const C=(b.dataset.g==="corpo"?CORPOS:METAS)[b.dataset.v];b.querySelector("svg").outerHTML=corpoSVG(C,b.classList.contains("on"))});paint();
+  o.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=b.dataset.g;st[g]=g==="dias"?+b.dataset.v:b.dataset.v;sel(g,b.dataset.v);if(g==="corpo"||g==="meta"){st.obj=objPorCorpo(st.corpo,st.meta);sel("obj",st.obj);paint()}});
   const n=id=>parseFloat((document.getElementById(id).value||"").replace(",","."));
   o.querySelector("#oPular").onclick=()=>{S.onb=1;save();o.classList.remove("on")};
   o.querySelector("#oOk").onclick=()=>{const id=n("oId"),pe=n("oPe"),al=n("oAl"),e=o.querySelector("#oErr");
     if(!id||!pe||!al){e.textContent="Preencha idade, peso e altura.";e.style.display="";return}
     if(id<18){e.textContent="O app é pra maiores de 18 anos. Treine com acompanhamento de um professor.";e.style.display="";return}
-    S.nome=document.getElementById("oNome").value.trim().slice(0,30);S.nivel=st.nv;S.dias_sem=st.dias;S.objetivo=st.obj;
+    S.nome=document.getElementById("oNome").value.trim().slice(0,30);S.corpo=st.corpo;S.meta=st.meta;S.nivel=st.nv;S.dias_sem=st.dias;S.objetivo=st.obj;
     S.perfil={sexo:st.sexo,peso:pe,alt:al>3?al:al*100,idade:id,ativ:st.dias>=5?1.725:st.dias>=4?1.55:1.375};S.plano=calcCore(S.perfil);
-    S.programa=sugerirProg(st.nv,st.dias,st.obj);S.onb=1;S.monstroSet=1;S.puxadoSet=1;
+    S.programa=st.meta==="monstro"&&st.nv!=="ini"&&st.dias>=5&&st.obj==="ganhar"?"monstro":sugerirProg(st.nv,st.dias,st.obj);S.onb=1;S.monstroSet=1;S.puxadoSet=1;
     if(!S.peso.some(p=>p.d===tkey))S.peso.push({d:tkey,v:pe});save();location.reload()};
   o.classList.add("on")}
 setTimeout(()=>{if(!S.onb&&!S.perfil&&!(S.hist&&S.hist.length))abrirOnb()},300);
@@ -1470,8 +1503,17 @@ setTimeout(()=>{if(!S.onb&&!S.perfil&&!(S.hist&&S.hist.length))abrirOnb()},300);
 function trocarPerfil(id){LSset("secafit_ativo",id);location.reload()}
 function novoPerfil(){const id="p"+Date.now().toString(36);PERFIS.push({id,nome:""});LSset("secafit_perfis",JSON.stringify(PERFIS));trocarPerfil(id)}
 function abrirPerfis(){save();const b=document.getElementById("alBanner");const esc=t=>String(t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
-  b.innerHTML=`<b>👤 Cadastros neste aparelho</b><span>Cada pessoa tem o próprio treino, dieta, peso e exames.</span><div class="plist">${PERFIS.map(x=>`<button data-id="${x.id}" class="${x.id===ATIVO?"on":""}">${x.id===ATIVO?"✓ ":""}${esc(x.nome||"Sem nome")}</button>`).join("")}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button id="pNovo">+ Novo cadastro</button><button onclick="this.closest('#alBanner').classList.remove('on')" style="background:var(--card2);color:var(--tx)">Fechar</button></div>`;
+  b.innerHTML=`<b>🌐 Idioma</b>${langHTML()}<b style="margin-top:8px">👤 Cadastros neste aparelho</b><span>Cada pessoa tem o próprio treino, dieta, peso e exames.</span><div class="plist">${PERFIS.map(x=>`<button data-id="${x.id}" class="${x.id===ATIVO?"on":""}">${x.id===ATIVO?"✓ ":""}${esc(x.nome||"Sem nome")}</button>`).join("")}</div><div style="display:flex;gap:8px;justify-content:flex-end"><button id="pNovo">+ Novo cadastro</button><button onclick="this.closest('#alBanner').classList.remove('on')" style="background:var(--card2);color:var(--tx)">Fechar</button></div>`;
   b.querySelectorAll(".plist button").forEach(x=>x.onclick=()=>{if(x.dataset.id!==ATIVO)trocarPerfil(x.dataset.id)});b.querySelector("#pNovo").onclick=novoPerfil;b.classList.add("on")}
+// ---------- strava ----------
+function abrirStrava(g){const and=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const web="https://www.strava.com/dashboard";
+  if(and){location.href="intent://strava.com/record#Intent;scheme=strava;package=com.strava;S.browser_fallback_url="+encodeURIComponent("https://play.google.com/store/apps/details?id=com.strava")+";end";return}
+  if(ios){const t=Date.now();location.href="strava://record";setTimeout(()=>{if(Date.now()-t<2500&&!document.hidden)location.href="https://apps.apple.com/app/strava/id426826309"},1800);return}
+  window.open(web,"_blank","noopener")}
+function compartilharTreino(){const t=TREINOS[cur];const feitos=t.ex.filter((e,i)=>(S.sets[cur+i]||0)>0).length;
+  const txt=`💪 Treino feito no SECA.FIT: ${nomeT(cur)} (${feitos}/${t.ex.length} exercícios)`;
+  if(navigator.share)navigator.share({title:"SECA.FIT",text:txt,url:APP_URL}).catch(()=>{});else{navigator.clipboard?.writeText(txt+" "+APP_URL);typeof avisoTxt==="function"&&avisoTxt("Texto copiado. Cole no Strava, Instagram ou WhatsApp.")}}
 // ---------- compartilhar ----------
 const APP_URL="https://kuehne2027.github.io/Central-Assistente/seca-fit/";
 async function compartilhar(){const txt="SECA.FIT PRO 💪 Treino, dieta e despertador no celular. Abra e toque em Adicionar à tela inicial:";
